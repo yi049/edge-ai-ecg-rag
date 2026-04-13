@@ -1,0 +1,36 @@
+Tut orials / Deploy on IoT and edge
+ONNX Runtime allows y ou t o deploy t o many IoT and Edge devices t o suppor t a v ariety o f
+use cases. Ther e ar e p ackages av ailable t o suppor t many bo ard ar chit ectur es included when
+you install ONNX Runtime . Below ar e some considerations when deciding if deploying on-
+device is right for y our use case.
+It’s fast er. That’ s right, y ou can cut infer encing time down when infer encing is done right
+on the client for models that ar e optimized t o w ork on less pow er ful har dwar e.
+It’s safer and helps with priv acy . Since the data nev er leav es the device for infer encing, it
+is a safer method o f doing infer encing.
+It w orks o ffline. If y ou lose int ernet connection, the model will still be able t o infer ence.
+It’s cheaper . Y ou can r educe cloud ser ving costs by o fflo ading infer ence t o the device.
+Model size limitation. If y ou want t o deploy on device y ou need t o hav e a model that is
+optimized and small enough t o run on the device.
+Har dwar e pr ocessing limitation. The model needs t o be optimized t o run on less
+pow er ful har dwar e.
+Raspberr y Pi on Device infer ence
+Jetson Nano embedded device: F ast model infer encing
+Int el VPU edge device with OpenVINO: Deploy small quantized model
+IoT Deployment on Raspberr y Pi
+For documentation questions, please file an issue.
+This sit e uses Just the Docs , a documentation theme for Jekyll.Deploy ML Models on IoT and Edge
+Devices
+Benefits and limitations t o doing on-device infer ence
+•
+•
+•
+•
+•
+•
+Examples
+•
+•
+•
+TABLE OF CONTENTS
+•2026/4/9 凌晨 12:40 Deploy on IoT and edge | onnxruntime
+https://onnxruntime.ai/docs/tutorials/iot-edge/ 1/1

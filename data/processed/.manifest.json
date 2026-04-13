@@ -1,0 +1,126 @@
+{
+  "Benchmark MLPerf Inference_ Tiny _ MLCommons V1.1 Results.pdf": {
+    "hash": "459e80f7a84df717746f8c259f18a53a",
+    "mtime": 1775675537.63284
+  },
+  "Benchmarking edge AI platforms for high-performance ML inference_2024.pdf": {
+    "hash": "8cf727465e970545f612afec519feca2",
+    "mtime": 1775671897.0740006
+  },
+  "Deep LearningBased ECG Arrhythmia Classification A Systematic Review_2023.pdf": {
+    "hash": "e4efadf71736493c777c46dd6c4e8661",
+    "mtime": 1775924536.462464
+  },
+  "Detecting Neurovascular Instability from Multimodal Physiological Signals Using Wearable-Compatible Edge AI_A Responsible Computational Framework_2025.pdf": {
+    "hash": "ffcfa1ed68fdce1a9f71eabe3f95c790",
+    "mtime": 1775675456.3062613
+  },
+  "ECG Foundation Models and Medical LLMs for Agentic Cardiovascular Intelligence at the Edge_A Review and Outlook_2026.pdf": {
+    "hash": "db91999536ef127296b30fd3af01b9e5",
+    "mtime": 1775675369.0289948
+  },
+  "ECG signal denoising and baseline wander correction based on the empirical mode decomposition.pdf": {
+    "hash": "05c39c75a22b5b6e4d9828f1c413a94b",
+    "mtime": 1775921674.0134554
+  },
+  "Edge AI In Wearable Health Devices.pdf": {
+    "hash": "ae4e2bd68f697e38495697d5473e644b",
+    "mtime": 1775672914.36102
+  },
+  "Edge-AI Enabled Wearable Device for Non-Invasive Type 1 Diabetes Detection Using ECG Signals_2024.pdf": {
+    "hash": "b5d9b094de779547ce0c06c8a58e5392",
+    "mtime": 1775673075.0654378
+  },
+  "Knowledge Distillation_A Survey_2021.pdf": {
+    "hash": "78b90c1d02e86bd58919b7534bb29355",
+    "mtime": 1775675641.0436146
+  },
+  "Lightweight Multi-task CNN for ECG Diagnosis with GRU-Diffusion_2025.pdf": {
+    "hash": "075902f7eca9bac95e1100d941e2d306",
+    "mtime": 1775676651.0111775
+  },
+  "LiteRT overview_overview.txt": {
+    "hash": "543cf1a489b3a41556e40ea9ef5ec205",
+    "mtime": 1775665834.0120533
+  },
+  "LiteRT_ Maximum performance, simplified - Google Developers Blog_2025.pdf": {
+    "hash": "4e3fbb5246b92f112aac7daa8c74d44a",
+    "mtime": 1775666076.3818333
+  },
+  "Machine Learning Applied to Edge Computing and Wearable Devices for Healthcare Systematic Mapping of the Literature_2024.pdf": {
+    "hash": "8d42866ddd387629c24c11491a3bf198",
+    "mtime": 1775663458.5875983
+  },
+  "MIT-BIH Arrhythmia Database v1.0.0.pdf": {
+    "hash": "7677f8960825837db195ae309c1442a6",
+    "mtime": 1775676585.8910687
+  },
+  "Model Compression for Deep Neural Networks A Survey_2023.pdf": {
+    "hash": "45b5323088b1bc3b050b162719c01d3c",
+    "mtime": 1775664206.7381952
+  },
+  "model_optimization.md.txt": {
+    "hash": "8e019ab2e843200b130ae05bff464547",
+    "mtime": 1775671008.9242678
+  },
+  "Nordic nRF 系列 ML 應用筆記.pdf": {
+    "hash": "54bf9f1ca4659765bf743c4d90d1e304",
+    "mtime": 1775675019.8280585
+  },
+  "NVIDIA Jetson_JetPack_2026.pdf": {
+    "hash": "21bd257b5d4cc953cc7a7f4b4d9869ce",
+    "mtime": 1775665338.5702043
+  },
+  "onnxruntime_Deploy on IoT and edge.pdf": {
+    "hash": "c8840f045ea698e2a9669e33ecde2078",
+    "mtime": 1775666476.4549787
+  },
+  "PhysioNet Databases.pdf": {
+    "hash": "a0696162ca44c8d4f0aaecbbb8665ea4",
+    "mtime": 1775676615.6653688
+  },
+  "post_training_quantization.md.txt": {
+    "hash": "18c9b0364a8e745dcbaa892a3a96614d",
+    "mtime": 1775674881.4104521
+  },
+  "Prune-Quantize-Distill_ An Ordered Pipeline for Efficient Neural Network Compression_2026.pdf": {
+    "hash": "82674d8694c03798bb1f5ac930f07b59",
+    "mtime": 1775664473.856859
+  },
+  "Reliable ECG Anomaly Detection on Edge Devices for Internet of Medical Things Applications_2025.pdf": {
+    "hash": "2199b30c263b10bd91aad52261c96cd6",
+    "mtime": 1775677222.5665805
+  },
+  "Review on Compressive Sensing Algorithms for ECG Signal for IoT Based Deep Learning Framework_2022.pdf": {
+    "hash": "5bb172a556f04a08df20a31b60b26f86",
+    "mtime": 1775924192.9709432
+  },
+  "Signal_Processing_Techniques_for_Removin_2019.pdf": {
+    "hash": "11c2be2472af328654086877b144b282",
+    "mtime": 1775921712.2923114
+  },
+  "STM32 X-CUBE-AI 官方文件.pdf": {
+    "hash": "9cb4d3662160415e3941df9e7c1def74",
+    "mtime": 1775676446.8029177
+  },
+  "STM_README.md": {
+    "hash": "3de62a01cb0713811e71cee682e0c80e",
+    "mtime": 1775675586.614004
+  },
+  "TensorFlow Lite Model Quantization _ Medium.pdf": {
+    "hash": "bfa88ee8a12e7b642173344cdedfae9e",
+    "mtime": 1775671175.271353
+  },
+  "Tiny Machine Learning and On-Device Inference A Survey of Applications, Challenges, and Future Directions_2025.pdf": {
+    "hash": "90285d44ed6daa44e9fa9f1aff6feba9",
+    "mtime": 1775672705.3701289
+  },
+  "Wearable AI to enhance patient safety and clinical decision-making_2025.pdf": {
+    "hash": "691c4e36457f85b39af5dd80f0bb9032",
+    "mtime": 1775666714.8607965
+  },
+  "MLOps for Medical Imaging A Cloud-Edge architecture for Experiment Tracking and Model Evaluation.txt": {
+    "hash": "d71c3a0a89a38bfa960a021b6e1164d0",
+    "mtime": 1776090979.1936338
+  }
+}

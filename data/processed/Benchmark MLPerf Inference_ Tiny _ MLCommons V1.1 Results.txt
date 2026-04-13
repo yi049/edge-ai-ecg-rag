@@ -1,0 +1,93 @@
+BENCHMARK SUITE RESULTS
+MLPerf Inference: Tiny
+The MLPerf Inference: Tiny benchmark suite measures how fast systems can process inputs and produce
+results using a trained model. Below is a short summary of the current benchmarks and metrics. Please see
+the MLPerf Inference benchmark paper for a detailed description of the motivation and guiding principles
+behind the benchmark suite. 
+Results
+The MLPerf Inference: Tiny benchmark suite measures how fast systems can process inputs and
+produce results using a trained model. Below is a short summary of the current benchmarks and
+metrics. Please see the MLPerf Inference benchmark paper for a detailed description of the motivation
+and guiding principles behind the benchmark suite. Join the Working Group
+Get Involved2026/4/9 凌晨 3:12 Benchmark MLPerf Inference: Tiny | MLCommons V1.1 Results
+https://mlcommons.org/benchmarks/inference-tiny/ 1/6
+
+MLPerf Results
+MLCommons data as of: 12/2/2025 3:1 1:00 PM
+Benchmark: Tiny
+Division: All
+Availability: All
+Round: v1.2
+1.2-0001
+1.2-0002
+1.2-0003
+1.2-0004bosch
+bosch
+bosch
+boschAvailable
+Available
+Available
+AvailableCY8CPROT O_062_
+4343W_float
+CY8CPROT O_062_
+4343W_int8
+CY8CPROT O_062_
+4343W_int8_max_perfor ..
+DISCO_F746NG_int8
+DISCO_F746NG_int8_
+max_performance
+NUCLEO_G0B1RE_int8
+NUCLEO_H7A3ZI_float
+NUCLEO_H7A3ZI_int8
+NUCLEO_H7A3ZI_int8_
+max_performance
+NUCLEO_H7A3ZI_int8_
+min_ramCY8CPROT O-062-4343W
+CY8CPROT O-062-4343W
+CY8CPROT O-062-4343W
+DISCO-F746NG
+DISCO-F746NG
+NUCLEO-G0B1RE
+NUCLEO-H7A3ZI
+NUCLEO-H7A3ZI
+NUCLEO-H7A3ZI
+NUCLEO-H7A3ZI150 MHz
+150 MHz
+150 MHz
+216 MHz
+216 MHz
+64 MHz
+280 MHz
+280 MHz
+280 MHz
+280 MHz
+Version
+v1.2Availability
+(All)Division
+closedModel MLC
+(All)
+Task Dataset Model Mode QualityLatest Version
+Available
+Image
+classificationCIFAR-10 Resnet Single-stream 85% (Top 1) v1.3
+Person Detection
+(visual wakeword)COCO MobileNet Single-stream 80% (Top-1) v1.3
+Keyword SpottingSpeech
+CommandsDS-CNNSingle-stream,
+Offline90% (Top 1) v1.3
+Anomaly
+DetectionADMOS Toy Car Dense Single-stream 0.85 (AUC) v1.3Get Involved2026/4/9 凌晨 3:12 Benchmark MLPerf Inference: Tiny | MLCommons V1.1 Results
+https://mlcommons.org/benchmarks/inference-tiny/ 2/6
+
+Task Dataset Model Mode QualityLatest Version
+Available
+Streaming
+WakewordCustom (Speech
+Commands +
+MUSAN)1D DS-CNN Streaming≤ 8 False Positive,
+≤ 8 False Negativev1.3
+All MLPerf Tiny benchmarks are single stream, meaning they measure the latency of a
+single inference. The benchmarks also measure the model quality, which is either accuracy
+or AUC depending on the benchmark. MLPerf Tiny also enables optional energy
+benchmarking. Get Involved2026/4/9 凌晨 3:12 Benchmark MLPerf Inference: Tiny | MLCommons V1.1 Results
+https://mlcommons.org/benchmarks/inference-tiny/ 3/6

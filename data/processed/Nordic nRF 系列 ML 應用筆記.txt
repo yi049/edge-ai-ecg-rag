@@ -1,0 +1,40 @@
+nRF C onnect SDK - lat est 
+
+Contents 
+Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3 
+2
+
+1. Introduction 
+Open on GitHub 
+The nRF C onnect SDK i s a modern, unified so ftware developmen t kit for building lo w-power wir eless applic ations based on the 
+Nordic Semic onduct or nRF5 2, nRF5 3, nRF54, nRF7 0, and nRF9 1 Serie s wireless devices. It supports Microsoft Windows, Linux, and 
+macO S for de velopmen t. 
+The nRF C onnect SDK has the f ollowing di stingui shing f eatures: 
+Based on Z ephyr and open sour ce 
+The nRF C onnect SDK in tegrates the Zephyr™ real-time oper ating s ystem (R TOS) and is compatible with mo st of Zephyr’s 
+applic ations and sample s. Just like Zephyr, the nRF C onnect SDK i s open sour ce and based on pr oven open-sour ce projects . 
+Middle ware and securit y 
+The nRF C onnect SDK inc ludes middle ware from Zephyr, such as M QTT or T rusted Firmware-M f or security . In addition t o that, the 
+nRF C onnect SDK adds e xtra libraries and driv ers, suc h as C oAP, LwM2M, a secur e boo tloader (M CUboo t), Mbed TLS, nRF 
+802.15.4 Radio Driv er, nRF Security , nRF P rofiler, nRF R emote procedure call libr aries, and man y mor e. 
+Pre-certified libr aries 
+The nRF C onnect SDK pr ovides pre-certified, op timized libr aries, including f or SoftDevice, Matt er, and Thr ead. 
+Robust c onnectivit y suppor t 
+The nRF C onnect SDK supports a wide r ange o f connectivity t echnologie s. In addition t o connectivity t echnologie s provided b y 
+Zephyr, such as B luetooth® Low Energy, IPv6, T CP/IP, UDP , LoRa and L oRaWAN, the nRF C onnect SDK supports ANT , Bluetooth 
+Mesh, Apple F ind M y, LTE-M/NB-Io T/GPS, DECT NR+ , Matt er, Amaz on Side walk, Thr ead, and W i-Fi®, among o thers. 
+Remote observabilit y 
+The nRF C onnect SDK pr ovides remote observability support t o main tain op timal de vice perf ormanc e and r eliability in e ver-
+changing de vice ecosystems aft er devices are deplo yed. Onc e devices are in the field, y ou can implemen t device reliability be st 
+practices such as r emote debug, monit oring, and F OTA support. 
+Scalable and e xtensible 
+The nRF C onnect SDK i s out-of-tree ready and c an be used f or projects and applic ations o f all siz es and le vels of comple xity. 
+Third-par ty integrations 
+The nRF C onnect SDK pr ovides integrations with thir d-party and Nor dic pr oducts within the SDK, suc h as A WS, nRF C loud, 
+Memfault (R emote Observability) and mor e. 
+Varied r eference designs 
+The nRF C onnect SDK c omes with ad vanced har dware reference designs f or diff erent use c ases, ranging fr om nRF D esktop for 
+3
+
+Human In terface Devices to nRF5 340 Audio f or audio de vices based on B luetooth LE A udio specific ations. 
+4

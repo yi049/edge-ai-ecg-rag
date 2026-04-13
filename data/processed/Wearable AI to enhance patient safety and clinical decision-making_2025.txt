@@ -1,0 +1,218 @@
+npj |digita lmedicine News & Views
+Published in partnership with Seoul National University Bundang Hospital
+https://doi.org/10.1038/s41746-025-01554-w
+Wearable AI to enhance patient safety and
+clinical decision-making
+Arjun Mahajan, Kimia Heydari & Dylan Powell
+ Check for updates
+Wearable arti ﬁcial intelligence (AI) technologies
+show promise in healthcare, with early applications
+demonstrating diverse bene ﬁts for patient safety.
+These systems go beyond traditional data
+collection, using advanced algorithms to providereal-time clinical guidance. From infectious disease
+monitoring to AI-powered surgical assistance,
+these technologies enable proactive, personalized
+care while addressing critical safety gaps. However,
+successful implementation requires carefulconsideration of technical, operational, and ethical
+challenges.
+In the post-pandemic era, healthcare systems face mounting challenges with
+managing increasing patient volumes and complexity, leading to persistentissues with preventable adverse events
+1. At the same time, this period has
+seen remarkable advances in and adoption of digital health capabilities2.
+Wearable arti ﬁcial intelligence (AI) technologies represent a signi ﬁcant
+opportunity in health, emerging at this critical juncture and promising toimprove consumer or citizen health and safety.
+AI-enabled wearable devices, hereinafter referred to as wearable AI, go
+beyond traditional wearable devices by not only collecting real-time health
+data, but also using advanced algorithms to analyze multiple types of patient
+data and provide guidance for clinical care decisions
+2,3.
+This article, focusing on provider-o riented applications, examines how
+such intelligent wearable systems may improve patient safety and clinical
+care across healthcare settings —from routine monitoring to complex sur-
+gical procedures —marking an important shif t from devices that merely
+collect data to those that predict and prevent errors in real time.
+Practical applications of wearable AI in healthcare
+T h ei m p l e m e n t a t i o no fw e a r a b l eA Ii nh e a l t h c a r es p a n sd i v e r s ea p p l i c a -tions, with several technologies already demonstrating signi ﬁcant impact.
+Advanced continuous glucose monit oring systems now incorporate AI
+algorithms that not only track blood sugar levels but predict dangerous
+ﬂuctuations hours in advance, enabling preemptive interventions for
+chronic conditions
+4. Similarly, AI-enhanced cardiac monitors utilize
+machine learning to detect subtle arrhyt hmias and predict potential cardiac
+events with high accuracy, signi ﬁcantly improving early detection rates5.
+A more recent development is the implementation of computer vision
+and AI-powered camera systems in operating rooms and acute-care set-tings, including those that can be ‘worn ’by providers during procedures
+6.These systems use deep learning to dete ct medication errors in real-time,
+analyzing medication labels, dosages, and administration proceduresagainst patient data and standard prot ocols. This technology addresses a
+critical gap in surgical safety, wher e traditional manual checks may fail
+amidst intense and multi-directional demands on providers
+6. These tech-
+nologies, particularly w hen applied to high-stake s or acute-care settings
+where individual decisions often swif tly shape outcomes, demonstrate the
+potential for AI to serve as an intelligent safety net, augmenting humanexpertise rather than replacing it.
+Moreover, in resource-limited se ttings, novel AI-enabled photo-
+plethysmography (PPG) wearables are now being developed to addresscritical healthcare gaps, such as in pre dicting deterioration of dengue fever
+hours in advance, marking wearable AI ’s pivotal and emerging capability to
+support clinical decision-making in se ttings where monitoring resources are
+scarce or with constrained healthcare infrastructure
+7.
+Many of these technologies have progressed beyond theoretical con-
+cepts, undergoing validation in clinical trials. Some, like certain cardiac and
+vital sign monitoring systems, hav e already received FDA approval for
+clinical use, while others remain in various stages of regulatory review or arebeing utilized under research protocols
+3.
+Potential opportunities for patient safety and care quality
+Wearable AI technologies may help imp rove patient safety protocols and
+care quality metrics through multiple mechanisms8,9.
+AI systems ’predictive analytics capabilities now enable the identi ﬁ-
+cation of subtle patterns and early warning signs that precede serious healthevents. These capabilities are powered by advancements such as transfer
+learning (a technique where insights gained from one dataset or task are
+applied to improve performance on a different but related task) and feder-
+ated learning (an approach that securely trai ns AI models using data from
+multiple sources without actually sharing patients ’raw data, addressing key
+privacy concerns while enabling collaborative model development).
+The transition from intermittent to continuous monitoring represents
+a crucial advancement in patient surveillance - where uninterrupted datastreams reveal previously undetectable physiological trends and variability
+patterns that static measurements miss, offering deeper insights into diseaseprogression and therapeutic response
+10,11. This capability spans from
+detecting early sepsis patterns in hospitalized patients to predictingexacerbations in chronic conditio ns like COPD at home, representing a
+fundamental shift from reactive to proactive healthcare delivery
+10,11.
+Second, AI-powered contextual awareness may enhance the delivery of
+personalized care by contiuously adapting interventions and therapeuticguidance based on multidimensional and thus more holistic real-timeanalysis of patient data
+12. These systems can automatically adjust medica-
+tion recommendations or lifestyle gui dance by integrating multiple data
+streams —from sleep quality, to physical activity patterns, to medication
+plan adherence —enabling personalized interve ntions that evolve with each
+npj Digital Medicine | (2025) 8:176 11234567890():,;
+1234567890():,;
+
+patient ’s unique conditions, lifestyle constraints, and preferences, more
+likely to provide patient-centered care and ensure long-term adoption andusage
+2,12.
+Third, the integration of multiple AI wearables is creating intelligent
+healthcare environments that work in concert to enhance safety. In acute
+care settings, AI-powered monitoring systems can detect medication errors
+in surgery and detect and classify bleeding lesions in real-time duringcolonoscopy, while broadly in everyd ay care, networks of connected devices
+can cross-validate readings and decisions to prevent errors and optimizetreatment responses
+6,13. These systems have progressed beyond design
+stages and are now being tested in controlled clinical environments, withongoing work to establish standards for adoption across diverse healthcarefacilities
+6,13.
+Challenges, considerations, and future directions
+As the potential of wearable AI in heal thcare expands, several critical
+challenges must be addressed across t echnical, operational, and ethical
+dimensions to ensure successful deployment and adoption
+Technical considerations . For wearable AI systems to achieve reliable
+performance, devices will need to address several critical technical chal-lenges in data collection and processing. Sensors must be able to maintainsignal quality and ﬁlter out noise from constant movement, poor contact
+points, and varying environmental conditions
+14. Devices must also ensure
+consistent and accurate readings regardless of how they are worn orpositioned on the body, and across diverse user activities from sleep toexercise
+15. Additionally, the intensive computational requirements of
+continuous AI monitoring must be balanced against the fundamental
+constraints of battery life and processing power in compact wearableforms
+15.
+Implementation considerations . The successful implementation of
+wearable AI systems requires careful consideration of both economic andhuman factors across the healthcare ecosystem. Beyond the initial hard-ware costs, healthcare systems must invest in the digital infrastructureneeded to integrate these devices with existing medical records systems,while ensuring staff receive adequate technical training to interpret and acton the AI-generated insights
+16. Provider adoption will depend not just on
+proving clinical value, but on developing streamlined work ﬂows that allow
+physicians to ef ﬁciently incorporate continuous monitoring data into theirpractice without increasing their already heavy workload16,17. Meanwhile,
+patient engagement requires devices that are not only comfortable and easyto use, but also provide meaningful, actionable feedback that motivatessustained long-term use rather than contributing to alert fatigue or anxietyabout health metrics
+18.
+Patient safety and care quality considerations . The integration of
+wearable AI technologies into clinical settings requires rigorous safetyprotocols and quality monitoring frameworks to mitigate potential risks topatient care. AI algorithms supporting diagnostic or therapeutic decisionsrequire not only thorough validation processes (i.e., clinical trialsdemonstrating ef ﬁcacy and safety), but also clear contingency protocols for
+system failures, downtimes, or algorithmic errors that could compromisepatient safety in critical care scenarios. Continuous post-implementationmonitoring is equally essential, with systematic tracking of near-misses,adverse events, and regular quality audits to identify emerging safety
+concerns. Furthermore, healthcare systems should establish clear
+accountability frameworks that delineate responsibility among technologyproviders, healthcare institutions, and clinicians when AI-augmenteddecisions contribute to adverse outcomes, ensuring appropriate oversight.
+Privacy and ethical considerations . The widespread deployment of
+wearable AI systems raises critical privacy and ethical considerations thatmust be carefully balanced against their clinical bene ﬁts. While continuous
+health monitoring generates valuable data for improving care, it requiresrobust security protocols to protect sensitive personal information duringcollection and transmission, along with secure integration pathways that
+meet stringent healthcare data compliance requirements
+19. Healthcare
+systems must also navigate the complex challenge of aggregating data toimprove AI algorithms while preserving individual privacy and patientautonomy —including giving patients meaningful control over how their
+data is shared and used
+20. Moreover, as with other AI-powered systems,
+ensuring these systems are trained on diverse and representative datasets iscrucial to prevent algorithmic bias and ensure equitable health monitoringacross different populations and demographics
+21.
+Conclusion
+While wearable AI technologies repr esent a transformative force in
+healthcare, realizing their full potential requires addressing critical technical,
+operational, and ethical challenges th rough collaborative innovation. With
+Fig. 1 | Example functions and applications of AI-
+enhanced wearable devices.
+npj |digita lmedicine News & Views
+npj Digital Medicine | (2025) 8:176 2
+
+thoughtful implementation and con tinued technological advancement,
+these systems promise to fundamentally reshape healthcare delivery byenabling truly proactive, personalized, and patient-centered care
+22(Fig. 1).
+Data availability
+No datasets were generated or analysed during the current study.
+Arjun Mahajan1, Kimia Heydari1& Dylan Powell2
+1Harvard Medical School, Boston, MA, USA.2Faculty of Health Sciences &
+Sport, University of Stirling, Stirling, UK. e-mail: dylan.powell@stir.ac.uk
+R e c e i v e d :1 8F e b r u a r y2 0 2 5 ;A c c e p t e d :4M a r c h2 0 2 5 ;
+References
+1. Bates, D. W. et al. The safety of inpatient health care. N. Engl. J. Med. 388, 142 –153 (2023).
+2. Huhn, S. et al. The impact of wearable technologies in health research: scoping review. JMIR
+Mhealth Uhealth 10, e34384 (2022).
+3. Friend, S. H., Ginsburg, G. S. & Picard, R. W. Wearable digital health technology. N. Engl. J.
+Med. 389, 2100 –2101 (2023).
+4. Veluvali, A. et al. Impact of digital health interventions on glycemic control and weight
+management. NPJ Digit. Med. 8, 20 (2025).
+5. Johnson, L. S. et al. Arti ﬁcial intelligence for direct-to-physician reporting of ambulatory
+electrocardiography. Nat. Med. https://doi.org/10.1038/s41591-025-03516-x (2025).
+6. Chan, J. et al. Detecting clinical medication errors with AI-enabled wearable cameras. NPJ
+Digit. Med. 7, 287 (2024).
+7. Ming, D. K. et al. Predicting deterioration in dengue using a low-cost wearable for continuous
+clinical monitoring. NPJ Digit. Med. 7, 306 (2024).
+8. Dayan, I. et al. Federated learning for predicting clinical outcomes in patients with COVID-19.
+Nat. Med. 27, 1735 –1743 (2021).
+9. Kim, H. E. et al. Transfer learning for medical image classi ﬁcation: a literature review. BMC Med.
+Imaging 22, 69 (2022).
+10. Downey, C., Randell, R., Brown, J. & Jayne, D. G. Continuous versus intermittent vital signs
+monitoring using a wearable, wireless patch in patients admitted to surgical wards: pilot cluster
+randomized controlled trial. J. Med. Internet Res. 20, e10802 (2018).
+11. Goh, K. H. et al. Arti ﬁcial intelligence in sepsis early prediction and diagnosis using unstructured
+data in healthcare. Nat. Commun. 12, 711 (2021).
+12. Johnson, K. B. et al. Precision medicine, AI, and the future of personalized health care. Clin.
+Transl. Sci. 14,8 6 –93 (2021).
+13. Spada, C. et al. AI-assisted capsule endoscopy reading in suspected small bowel bleeding: a
+multicentre prospective study. Lancet Digit. Health 6, e345 –e353 (2024).
+14. Lassen, M., Brusch, A., Balslev-Harder, D. & Petersen, J. C. Phase-sensitive noise suppression
+in a photoacoustic sensor based on acoustic circular membrane modes. Appl Opt 54, D38
+(2015).
+15. Shajari, S., Kuruvinashetti, K., Komeili, A. & Sundararaj, U. The emergence of AI-based
+wearable sensors for digital health technology: a review. Sensors 23, 9498 (2023).
+16. Kamel Rahimi, A. et al. Implementing AI in hospitals to achieve a learning health system:
+systematic review of current enablers and barriers. J. Med. Internet Res. 26, e49655 (2024).17. Mahajan, A. & Powell, D. Generalist medical AI reimbursement challenges and opportunities.
+npj Digit. Med. 8, 125 (2025).
+18. Tran, V.-T., Riveros, C. & Ravaud, P. Patients ’views of wearable devices and AI in healthcare:
+ﬁndings from the ComPaRe e-cohort. NPJ Digit. Med. 2, 53 (2019).
+19. Weidener, L. & Fischer, M. Role of ethics in developing AI-based applications in medicine:
+insights from expert interviews and discussion of implications. JMIR AI 3, e51204 (2024).
+20. Mahajan, A. & Powell, D. Improving authenticity and provenance in digital biomarkers: the case
+for digital watermarking. npj Digit. Med. 8, 31 (2025).
+21. Abràmoff, M. D. et al. Considerations for addressing bias in arti ﬁcial intelligence for health
+equity. NPJ Digit. Med. 6, 170 (2023).
+22. Powell, D. Walk, talk, think, see and feel: harnessing the power of digital biomarkers in
+healthcare. npj Digit. Med. 7, 45 (2024).
+Author contributions
+A.M. developed the concept and wrote the ﬁrst draft and amended the ﬁnal version. K.H. and D.P.
+provided oversight in drafting and editing of the manuscript. All authors read and approved the ﬁnal
+manuscript.
+Competing interests
+D.P. declares no competing ﬁnancial or non- ﬁnancial interests. A.M. is a News and Views fellow.
+D.P. is a News and Views editor at npj Digital Medicine . A.M. and D.P. played no role in the internal
+review or decision to publish this News and Views article.
+Additional information
+Correspondence and requests for materials should be addressed to Dylan Powell.
+Reprints and permissions information is available at
+http://www.nature.com/reprints
+Open Access This article is licensed under a Creative Commons
+Attribution 4.0 International License, which permits use, sharing,
+adaptation, distribution and reproduction in any medium or format, as longas you give appropriate credit to the original author(s) and the source,provide a link to the Creative Commons licence, and indicate if changeswere made. The images or other third party material in this article areincluded in the article ’s Creative Commons licence, unless indicated
+otherwise in a credit line to the material. If material is not included in thearticle ’s Creative Commons licence and your intended use is not permitted
+by statutory regulation or exceeds the permitted use, you will need toobtain permission directly from the copyright holder. To view a copy of thislicence, visit http://creativecommons.org/licenses/by/4.0/
+.
+© The Author(s) 2025npj |digita lmedicine News & Views
+npj Digital Medicine | (2025) 8:176 3

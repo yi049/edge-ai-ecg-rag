@@ -1,0 +1,3402 @@
+arXiv:2006.05525v7 [cs.LG] 20 May 2021Noname manuscript No.
+(will be inserted by the editor)
+Knowledge Distillation: A Survey
+Jianping Gou1·Baosheng Yu1·Stephen J. Maybank2·Dacheng Tao1
+Received: date / Accepted: date
+Abstract In recent years, deep neural networks have
+been successful in both industry and academia, es-
+pecially for computer vision tasks. The great success
+of deep learning is mainly due to its scalability to
+encode large-scale data and to maneuver billions of
+model parameters. However, it is a challenge to deploy
+these cumbersome deep models on devices with limited
+resources, e.g., mobile phones and embedded devices,
+not only because of the high computational complex-
+ity but also the large storage requirements. To this
+end, a variety of model compression and acceleration
+techniques have been developed. As a representative
+type of model compression and acceleration, knowledge
+distillationeﬀectivelylearnsasmallstudentmodelfrom
+a large teacher model. It has received rapid increas-
+ing attention from the community. This paper pro-
+vides a comprehensive survey of knowledge distillation
+from the perspectives of knowledge categories, train-
+ing schemes, teacher-student architecture, distillation
+algorithms, performance comparison and applications.
+Furthermore, challenges in knowledge distillation are
+brieﬂy reviewed and comments on future research are
+discussed and forwarded.
+Jianping Gou
+E-mail: cherish.gjp@gmail.com
+Baosheng Yu
+E-mail: baosheng.yu@sydney.edu.au
+Stephen J. Maybank
+E-mail: sjmaybank@dcs.bbk.ac.uk
+Dacheng Tao
+E-mail: dacheng.tao@sydney.edu.au
+1 UBTECH Sydney AI Centre, School of Computer Science,
+FacultyofEngineering, TheUniversityof Sydney,Darlingt on,
+NSW 2008, Australia.
+2 Department of Computer Science and Information Systems,
+Birkbeck College, University of London, UK.Keywords Deep neural networks ·Model
+compression ·Knowledge distillation ·Knowledge
+transfer·Teacher-student architecture.
+1 Introduction
+During the last few years, deep learning has been
+the basis of many successes in artiﬁcial intelligence,
+including a variety of applications in computer vi-
+sion (Krizhevsky et al. ,2012), reinforcement learning
+(Silver et al. ,2016;Ashok et al. ,2018;Lai et al. ,2020),
+and natural language processing ( Devlin et al. ,2019).
+With the help of many recent techniques, including
+residual connections ( He et al.,2016,2020b) and batch
+normalization ( Ioﬀe and Szegedy ,2015), it is easy to
+train very deep models with thousands of layers on
+powerful GPU or TPU clusters. For example, it takes
+less than ten minutes to train a ResNet model on a
+popular image recognition benchmark with millions of
+images (Deng et al. ,2009;Sun et al. ,2019); It takes no
+more than one and a half hours to train a powerful
+BERTmodelforlanguageunderstanding( Devlin et al. ,
+2019;You et al. ,2019). The large-scale deep models
+have achieved overwhelming successes, however the
+huge computational complexity and massive storage
+requirements make it a great challenge to deploy them
+in real-time applications, especially on devices with
+limited resources, such as video surveillance and au-
+tonomous driving cars.
+To develop eﬃcient deep models, recent works usu-
+allyfocuson1)eﬃcientbuildingblocksfordeepmodels,
+including depthwise separable convolution, as in Mo-
+bileNets ( Howard et al. ,2017;Sandler et al. ,2018) and
+ShuﬄeNets ( Zhang et al. ,2018a;Ma et al. ,2018); and
+
+2 Jianping Gou1et al.
+DataTeacherModel
+StudentModel
+KnowledgeKnowledge
+Distill TransferKnowledgeTransfer
+Fig. 1The generic teacher-student framework for knowledge disti llation.
+2) model compression and acceleration techniques, in
+the following categories ( Cheng et al. ,2018).
+•Parameter pruning and sharing: These methods fo-
+cus on removing inessential parameters from deep
+neural networks without any signiﬁcant eﬀect on the
+performance. This category is further divided into
+model quantization ( Wu et al. ,2016), model bina-
+rization ( Courbariaux et al. ,2015), structural matri-
+ces (Sindhwani et al. ,2015) and parameter sharing
+(Han et al. ,2015;Wang et al. ,2019f).
+•Low-rank factorization: These methods identify re-
+dundant parameters of deep neural networks by em-
+ployingthematrixandtensordecomposition( Yu et al. ,
+2017;Denton et al. ,2014).
+•Transferredcompactconvolutionalﬁlters:Thesemeth-
+ods remove inessential parameters by transferring
+or compressing the convolutional ﬁlters ( Zhai et al. ,
+2016).
+•Knowledge distillation (KD): These methods distill
+the knowledgefrom a largerdeep neural networkinto
+a small network ( Hinton et al. ,2015).
+A comprehensive review on model compression and
+acceleration is outside the scope of this paper. The
+focus of this paper is knowledge distillation, which
+has received increasing attention from the research
+community in recent years. Large deep neural networks
+have achieved remarkable success with good perfor-
+mance, especiallyin the real-worldscenarioswith large-
+scale data, because the over parameterization improves
+the generalization performance when new data is con-
+sidered ( Zhang et al. ,2018;Brutzkus and Globerson ,
+2019;Allen-Zhu et al. ,2019;Arora et al. ,2018;Tu et al.,
+2020). However, the deployment of deep models in mo-
+bile devices and embedded systems is a great challenge,due to the limited computational capacity and memory
+of the devices. To address this issue, Bucilua et al.
+(2006) ﬁrst proposed model compression to transfer
+the information from a large model or an ensem-
+ble of models into training a small model without a
+signiﬁcant drop in accuracy. The knowledge transfer
+between a fully-supervised teacher model and a stu-
+dent model using the unlabeled data is also intro-
+duced for semi-supervised learning ( Urner et al. ,2011).
+The learning of a small model from a large model
+is later formally popularized as knowledge distilla-
+tion (Hinton et al. ,2015). In knowledge distillation, a
+small student model is generally supervised by a large
+teacher model ( Bucilua et al. ,2006;Ba and Caruana ,
+2014;Hinton et al. ,2015;Urban et al. ,2017).Themain
+ideaisthatthestudentmodelmimicstheteachermodel
+in order to obtain a competitive or even a superior
+performance. The key problem is how to transfer the
+knowledgefromalargeteachermodeltoasmallstudent
+model. Basically, a knowledge distillation system is
+composed of three key components: knowledge, dis-
+tillation algorithm, and teacher-student architecture.
+A general teacher-student framework for knowledge
+distillation is shown in Fig. 1.
+Although the greatsuccess in practice, there are not
+too many works on either the theoretical or empirical
+understanding of knowledge distillation ( Urner et al. ,
+2011;Cheng et al. ,2020;Phuong and Lampert ,2019a;
+Cho and Hariharan ,2019).Speciﬁcally, Urner et al. (2011)
+proved that the knowledge transfer from a teacher
+model to a student model using unlabeled data is
+PAC learnable. To understand the working mecha-
+nisms of knowledge distillation, Phuong & Lampert
+obtained a theoretical justiﬁcation for a generalization
+
+Knowledge Distillation: A Survey 3
+Knowledge
+DistillationTeacher-Student
+ArchitectureKnowledgeDistillation
+OfflineDistillation
+OnlineDistillation
+Self-DistillationResponse-BasedKnowledge
+Feature-BasedKnowledge
+Relation-BasedKnowledge
+Challenges DirectionsAdversarialKDMulti-Teacher
+KD
+Graph-Based
+KDAttention-Based
+KDCross-Modal KDKDAlgorithms
+VisualRecognitionNaturalLanguage
+Processing
+SpeechRecognition OtherApplicationsKDApplicationsSec.2
+Sec.3Sec.4Sec.6
+Sec.8Sec.5
+Data-FreeKD
+QuantizedKD LifelongKD NAS-BasedKDPerformanceComparison
+Sec.7Sec.3.1
+Sec.3.2
+Sec.3.3Sec.2.1
+Sec.2.2
+Sec.2.3
+Sec.8.2 Sec.8.1Sec.7.1 Sec.7.2
+Sec.7.3 Sec.7.4Sec.5.1 Sec.5.2 Sec.5.3
+Sec.5.4 Sec.5.5 Sec.5.6
+Sec.5.7 Sec.5.8 Sec.5.9
+Fig. 2 The schematic structure of knowledge distillation and the r elationship between the adjacent sections. The body of
+this survey mainly contains the fundamentals of knowledge d istillation, knowledge types, distillation schemes, teac her-student
+architecture, distillation algorithms, performance comp arison, applications, discussions, challenges, and futur e directions. Note
+that ‘Section’ is abbreviated as ‘Sec.’ in this ﬁgure.
+bound with fast convergence of learning distilled stu-
+dent networks in the scenario of deep linear classi-
+ﬁers (Phuong and Lampert ,2019a). This justiﬁcation
+answers what and how fast the student learns and
+reveals the factors of determining the success of dis-
+tillation. Successful distillation relies on data geometry,
+optimization bias of distillation objective and strong
+monotonicity of the student classiﬁer. Cheng et al.
+quantiﬁed the extraction of visual concepts from the
+intermediate layersof a deep neural network,to explain
+knowledge distillation ( Cheng et al. ,2020). Ji & Zhu
+theoretically explained knowledge distillation on a wide
+neural network from the respective of risk bound, data
+eﬃciency and imperfect teacher ( Ji and Zhu. ,2020).
+Cho & Hariharan empirically analyzed in detail the
+eﬃcacy of knowledge distillation ( Cho and Hariharan ,
+2019). Empirical results show that a larger model may
+not be a better teacher because of model capacity gap
+(Mirzadeh et al. ,2020). Experiments also show that
+distillation adversely aﬀects the student learning. The
+empirical evaluation of diﬀerent forms of knowledge
+distillation about knowledge, distillation and mutual
+aﬀection between teacher and student is not covered by
+Cho and Hariharan (2019). Knowledge distillation has
+alsobeen exploredforlabelsmoothing,forassessingthe
+accuracyof the teacherand for obtaining a priorfor the
+optimal output layer geometry ( Tang et al. ,2020).
+Knowledgedistillationformodelcompressionissim-
+ilar to the way in which human beings learn. Inspiredby this, recent knowledge distillation methods have
+extended to teacher-student learning ( Hinton et al. ,
+2015), mutual learning ( Zhang et al. ,2018b), assis-
+tant teaching ( Mirzadeh et al. ,2020), lifelong learn-
+ing (Zhai et al. ,2019), and self-learning ( Yuan et al. ,
+2020). Most of the extensions of knowledge distilla-
+tion concentrate on compressing deep neural networks.
+The resulting lightweight student networks can be
+easily deployed in applications such as visual recog-
+nition, speech recognition, and natural language pro-
+cessing (NLP). Furthermore, the knowledge transfer
+from one model to another in knowledge distillation
+can be extended to other tasks, such as adversar-
+ial attacks ( Papernot et al. ,2016), data augmenta-
+tion (Lee et al. ,2019a;Gordon and Duh ,2019), data
+privacy and security ( Wang et al. ,2019a). Motivated
+by knowledge distillation for model compression, the
+idea of knowledge transfer has been further applied in
+compressing the training data, i.e., dataset distillation,
+which transfers the knowledge from a large dataset into
+a small dataset to reduce the training loads of deep
+models (Wang et al. ,2018c;Bohdal et al. ,2020).
+In this paper, we present a comprehensive survey
+on knowledge distillation. The main objectives of this
+survey are to 1) provide an overview on knowledge
+distillation, including several typical knowledge, distil-
+lation and architectures; 2) review the recent progress
+of knowledge distillation, including algorithms and
+applications to diﬀerent real-world scenarios; and 3)
+
+4 Jianping Gou1et al.
+Data
+TeacherModel
+Response-BasedKnowledge Response-BasedKnowledgeOutputLayerHintLayers
+InputLayer
+Feature-BasedKnowledge Feature-BasedKnowledgeRelation-BasedKnowledge Relation-BasedKnowledge
+Distill
+Fig. 3 The schematic illustrations of sources of response-based k nowledge, feature-based knowledge and relation-based
+knowledge in a deep teacher network.
+addresssome hurdlesand provideinsights to knowledge
+distillation basedondiﬀerent perspectives ofknowledge
+transfer, including diﬀerent types of knowledge, train-
+ing schemes, distillation algorithms and structures, and
+applications. Recently, there is also a similar survey on
+knowledge distillation ( Wang and Yoon. ,2020), which
+presents the comprehensive progress from diﬀerent
+perspective of teacher-student learning for vision and
+its challenges. Diﬀerent from ( Wang and Yoon. ,2020),
+our survey mainly focuses on knowledge distillation
+from a wide perspective of knowledge types, distillation
+schemes, distillation algorithms, performance compari-
+son and diﬀerent application areas.
+The organization of this paper is shown in Fig. 2.
+The diﬀerent kinds of knowledge and of distillation
+are summarized in Section 2and3, respectively. The
+existing studies about the teacher-student structures
+in knowledge distillation are illustrated in Section
+4. The latest knowledge distillation approaches are
+comprehensively summarized in Section 5. The perfor-
+mance comparison of knowledge distillation is reported
+in Section 6. The many applications of knowledge
+distillation are illustrated in Section 7. Challenging
+problemsandfuture directionsinknowledgedistillation
+are discussed and conclusion is given in Section 8.2 Knowledge
+In knowledge distillation, knowledge types, distilla-
+tion strategies and the teacher-student architectures
+play the crucial role in the student learning. In this
+section, we focus on diﬀerent categories of knowl-
+edge for knowledge distillation. A vanilla knowledge
+distillation uses the logits of a large deep model as
+the teacher knowledge ( Hinton et al. ,2015;Kim et al. ,
+2018;Ba and Caruana ,2014;Mirzadeh et al. ,2020).
+The activations, neurons or features of intermediate
+layers also can be used as the knowledge to guide the
+learning of the student model ( Romero et al. ,2015;
+Huang and Wang ,2017;Ahn et al. ,2019;Heo et al. ,
+2019c;Zagoruyko and Komodakis ,2017). The relation-
+ships between diﬀerent activations, neurons or pairs of
+samplescontain rich information learned by the teacher
+model(Yim et al. ,2017;Lee and Song ,2019;Liu et al. ,
+2019g;Tung and Mori ,2019;Yu et al. ,2019). Further-
+more, the parameters of the teacher model (or the
+connectionsbetweenlayers)alsocontainanotherknowl-
+edge (Liu et al. ,2019c). We discuss diﬀerent forms of
+knowledge in the following categories: response-based
+knowledge,feature-basedknowledge,andrelation-based
+knowledge. An intuitive example of diﬀerent categories
+of knowledge within a teacher model is shown in Fig. 3.
+
+Knowledge Distillation: A Survey 5
+Teacher
+StudentLogits
+Distillation
+LossResponse-BasedKnowledgeDistillation
+Data
+Logits
+Fig. 4The generic response-based knowledge distillation.
+2.1 Response-Based Knowledge
+Response-based knowledge usually refers to the neural
+response of the last output layer of the teacher model.
+The main idea is to directly mimic the ﬁnal prediction
+of the teacher model. The response-based knowledge
+distillation is simple yet eﬀective for model compres-
+sion, and has been widely used in diﬀerent tasks and
+applications. Given a vector of logitszas the outputs
+of the last fully connected layer of a deep model, the
+distillation loss for response-based knowledge can be
+formulated as
+LResD(zt,zs) =LR(zt,zs), (1)
+whereLR(.) indicates the divergence loss of logits, and
+ztandzsare logits of teacher and student, respectively.
+A typical response-based KD model is shown in Fig. 4.
+The response-based knowledge can be used for diﬀerent
+types of model predictions. For example, the response
+in object detection task may contain the logits together
+with the oﬀset of a bounding box ( Chen et al. ,2017).
+In semantic landmark localization tasks, e.g., human
+pose estimation, the response of the teacher model may
+include a heatmap for each landmark ( Zhang et al. ,
+2019a). Recently, response-based knowledge has been
+further explored to address the information of ground-
+truth label as the conditional targets ( Meng et al. ,
+2019).
+The most popular response-basedknowledgefor im-
+ageclassiﬁcationisknownassofttargets( Hinton et al. ,
+2015;Ba and Caruana ,2014). Speciﬁcally, soft targets
+are the probabilities that the input belongs to the
+classes and can be estimated by a softmax function as
+p(zi,T) =exp(zi/T)∑
+jexp(zj/T), (2)
+whereziis the logit for the i-th class, and a tempera-
+turefactorTisintroducedtocontroltheimportanceof
+each soft target. As stated in ( Hinton et al. ,2015), soft
+targets contain the informative dark knowledge from
+the teacher model. Accordingly, the distillation loss for
+soft logits can be rewritten as
+LResD(p(zt,T),p(zs,T)) =LR(p(zt,T),p(zs,T)).(3)Generally, LR(p(zt,T),p(zs,T))oftenemploysKullback-
+Leibler divergence loss. Clearly, optimizing Eq. ( 1)
+or (3) can make the logits zsof student match the
+onesztof teacher. To easily understand the response-
+based knowledge distillation, the benchmark model of a
+vanilla knowledge distillation, which is the joint of the
+distillation and student losses, is given in Fig. 5. Note
+that the student loss is always deﬁned as the cross-
+entropy loss LCE(y,p(zs,T= 1)) between the ground
+truth label and the soft logits of the student model.
+Theideaoftheresponse-basedknowledgeisstraight-
+forward and easy to understand, especially in the con-
+text of “dark knowledge”. From another perspective,
+the eﬀectiveness of the soft targets is analogous to
+label smoothing ( Kim and Kim ,2017) or regulariz-
+ers (Muller et al. ,2019;Ding et al. ,2019). However,
+the response-based knowledge usually relies on the
+output of the last layer, e.g., soft targets, and thus fails
+to address the intermediate-level supervision from the
+teacher model, which turns out to be very important
+for representation learning using very deep neural
+networks( Romero et al. ,2015). Since the soft logits are
+in fact the class probability distribution, the response-
+based knowledge distillation is also limited to the
+supervised learning.
+2.2 Feature-Based Knowledge
+Deep neural networks are good at learning multi-
+ple levels of feature representation with increasing
+abstraction. This is known as representation learn-
+ing (Bengio et al. ,2013). Therefore, both the output of
+thelastlayerandthe output ofintermediatelayers, i.e.,
+featuremaps,canbeusedastheknowledgetosupervise
+the training of the student model. Speciﬁcally, feature-
+based knowledge from the intermediate layers is a good
+extension of response-based knowledge, especially for
+the training of thinner and deeper networks.
+The intermediate representations were ﬁrst intro-
+duced in Fitnets ( Romero et al. ,2015), to provide
+hints1toimprovethetrainingofthestudentmodel.The
+main idea is to directly match the feature activations of
+the teacher and the student. Inspired by this, a variety
+of other methods have been proposed to match the
+features indirectly ( Zagoruyko and Komodakis ,2017;
+Kim et al. ,2018;Heo et al. ,2019c;Passban et al. ,2021;
+Chen et al. ,2021;Wang et al. ,2020b). To be speciﬁc,
+Zagoruyko and Komodakis (2017) derived an “atten-
+tion map” from the original feature maps to express
+knowledge. The attention map was generalized by
+1A hint means the output of a teacher’s hidden layer that
+supervises the student’s learning.
+
+6 Jianping Gou1et al.
+Layer1 Layer2 Layern ĂĂ
+Layer1 Layer2 LayermLL ĂĂTeacherModel(pre-trained)
+StudentModel (to be trained)Transfer
+DataSetSoftmax
+T=t
+Softmax
+T=t
+Softmax
+T=1Soft
+Targets
+Soft
+Targets
+Soft
+TargetsDistillation
+Loss
+Student
+LossGround
+TruthLabelDistillation Knowledge
+Fig. 5The speciﬁc architecture of the benchmark knowledge distil lation (Hinton et al. ,2015).
+Table 1 A summay of feature-based knowledge.
+Feature-based knowledge
+Methods Knowledge Types Knowledge Sources Distillation losses
+Fitnet (Romero et al. ,2015) Feature representation Hint layer L2(.)
+NST (Huang and Wang ,2017) Neuron selectivity patterns Hint layer LMMD(.)
+AT (Zagoruyko and Komodakis ,2017) Attention maps Multi-layer group L2(.)
+FT (Kim et al. ,2018) Paraphraser Multi-layer group L1(.)
+Rocket Launching ( Zhou et al. ,2018) Sharing parameters Hint layer L2(.)
+KR (Liu et al. ,2019c) Parameters distribution Multi-layer group LCE(.)
+AB (Heo et al. ,2019c) Activation boundaries Pre-ReLU L2(.)
+Shen et al. (2019a) Knowledge amalgamation Hint layer L2(.)
+Heo et al. (2019a) Margin ReLU Pre-ReLU L2(.)
+FN (Xu et al. ,2020b) Feature representation Fully-connected layer LCE(.)
+DFA (Guan et al. ,2020) Feature aggregation Hint layer L2(.)
+AdaIN ( Yang et al. ,2020a) Feature statistics Hint layer L2(.)
+FN (Xu et al. ,2020b) Feature representation Penultimate layer LCE(.)
+EC-KD ( Wang et al. ,2020b) Feature representation Hint layer L2(.)
+ALP-KD ( Passban et al. ,2021)Attention-based layer projection Hint layer L2(.)
+SemCKD ( Chen et al. ,2021) Feature maps Hint layer L2(.)
+Huang and Wang (2017) usingneuron selectivitytrans-
+fer.Passalis and Tefas (2018) transferred knowledge by
+matching the probability distribution in feature space.
+To make it easier to transfer the teacher knowledge,
+Kim et al. (2018) introduced so called “factors” as
+a more understandable form of intermediate repre-
+sentations. To reduce the performance gap between
+teacher and student, Jin et al. (2019) proposed route
+constrained hint learning, which supervises student by
+outputs of hint layers of teacher. Recently, Heo et al.
+(2019c) proposed to use the activation boundary of the
+hidden neurons for knowledge transfer. Interestingly,
+the parameter sharing of intermediate layers of the
+teacher model together with response-based knowledge
+is also used as the teacher knowledge ( Zhou et al. ,
+2018).Tomatchthesemanticsbetweenteacherandstu-
+dent,Chen et al. (2021)proposedcross-layerknowledge
+distillation, which adaptively assigns proper teacher
+layers for each student layer via attention allocation.
+Generally, the distillation loss for feature-based
+knowledge transfer can be formulated as
+LFeaD(
+ft(x),fs(x))
+=LF(
+Φt(ft(x)),Φs(fs(x)))
+,(4)Layer1 Layer2 Layern ĂĂ
+Layer1 Layer2 LayermLL ĂĂTeacherModel
+StudentModelLogits
+LogitsFeature-BasedKnowledgeDistillation
+DataDistillationLoss
+Fig. 6The generic feature-based knowledge distillation.
+whereft(x) andfs(x) are the feature maps of the
+intermediate layers of teacher and student models, re-
+spectively. The transformation functions, Φt(ft(x)) and
+Φs(fs(x)), are usually applied when the feature maps of
+teacher and student models are not in the same shape.
+LF(.) indicates the similarity function used to match
+the feature maps of teacher and student models. A gen-
+eralfeature-basedKDmodel isshown in Fig. 6. We also
+summarize diﬀerent types of feature-based knowledge
+in Table 1from the perspective of feature types, source
+layers, and distillation loss. Speciﬁcally, L2(.),L1(.),
+LCE(.) andLMMD(.) indicate l2-norm distance, l1-
+
+Knowledge Distillation: A Survey 7
+norm distance, cross-entropy loss and maximum mean
+discrepancy loss, respectively. Though feature-based
+knowledge transfer provides favorable information for
+the learning of the student model, how to eﬀectively
+choose the hint layers from the teacher model and the
+guided layers from the student model remains to be
+further investigated ( Romero et al. ,2015). Due to the
+signiﬁcant diﬀerences between sizes of hint and guided
+layers, how to properly match feature representations
+of teacher and student also needs to be explored.
+2.3 Relation-Based Knowledge
+Both response-based and feature-based knowledge use
+the outputs of speciﬁc layers in the teacher model.
+Relation-basedknowledge further exploresthe relation-
+ships between diﬀerent layers or data samples.
+To explore the relationships between diﬀerent fea-
+turemaps, Yim et al. (2017) proposedaﬂowofsolution
+process (FSP), which is deﬁned by the Gram matrix
+between two layers. The FSP matrix summarizes the
+relations between pairs of feature maps. It is calculated
+using the inner products between featuresfrom twolay-
+ers. Using the correlations between feature maps as the
+distilled knowledge, knowledge distillation via singular
+value decomposition was proposed to extract key infor-
+mation in the feature maps ( Lee et al. ,2018). To use
+the knowledge from multiple teachers, Zhang and Peng
+(2018)formedtwographbyrespectivelyusingthelogits
+and features of each teachermodel as the nodes. Specif-
+ically, the importance and relationships of the diﬀerent
+teachers are modeled by the logits and representation
+graphsbefore the knowledgetransfer( Zhang and Peng ,
+2018). Multi-head graph-based knowledge distillation
+was proposed by Lee and Song (2019). The graph
+knowledge is the intra-data relations between any two
+feature maps via multi-head attention network. To
+explore the pairwise hint information, the student
+model also mimics the mutual information ﬂow from
+pairs of hint layersof the teacher model ( Passalis et al. ,
+2020b). In general,the distillation lossof relation-based
+knowledge based on the relations of feature maps can
+be formulated as
+LRelD(ft,fs) =LR1(
+Ψt(ˆft,ˇft),Ψs(ˆfs,ˇfs))
+, (5)
+whereftandfsare the feature maps of teacher and
+student models, respectively. Pairs of feature maps are
+chosen from the teacher model, ˆftandˇft, and from
+the student model, ˆfsandˇfs.Ψt(.) andΨs(.) are
+the similarity functions for pairs of feature maps from
+the teacher and student models. LR1(.) indicates the
+correlation function between the teacher and student
+feature maps.Traditional knowledge transfer methods often in-
+volve individual knowledge distillation. The individual
+soft targets of a teacher are directly distilled into
+student. In fact, the distilled knowledge contains not
+only feature information but also mutual relations
+of data samples ( You et al. ,2017;Park et al. ,2019).
+Speciﬁcally, Liu et al. (2019g) proposed a robust and
+eﬀective knowledge distillation method via instance re-
+lationshipgraph.Thetransferredknowledgeininstance
+relationship graph contains instance features, instance
+relationshipsandthefeaturespacetransformationcross
+layers.Park et al. (2019) proposed a relational knowl-
+edge distillation, which transfers the knowledge from
+instance relations. Based on idea of manifold learning,
+the student network is learned by feature embedding,
+which preserves the feature similarities of samples
+in the intermediate layers of the teacher networks
+(Chen et al. ,2021).Therelationsbetweendatasamples
+are modelled as probabilistic distribution using fea-
+ture representations of data ( Passalis and Tefas ,2018;
+Passalis et al. ,2020a). The probabilistic distributions
+of teacher and student are matched by knowledge
+transfer. ( Tung and Mori ,2019) proposed a similarity-
+preservingknowledgedistillationmethod.Inparticular,
+similarity-preserving knowledge, which arises from the
+similar activations of input pairs in the teacher net-
+works, is transferred into the student network, with
+the pairwise similarities preserved. Peng et al. (2019a)
+proposed a knowledge distillation method based on
+correlationcongruence,inwhichthedistilledknowledge
+contains both the instance-level information and the
+correlations between instances. Using the correlation
+congruence for distillation, the student network can
+learn the correlation between instances.
+Teacher
+StudentRelation-BasedKnowledgeDistillation
+Datat1t2tn...
+s1s2sn...Distillation
+LossInstanceRelations
+InstanceRelations
+Fig. 7 The generic instance relation-based knowledge
+distillation.
+As described above, the distillation loss of relation-
+based knowledge based on the instance relations can be
+formulated as
+LRelD(Ft,Fs) =LR2(
+ψt(ti,tj),ψs(si,sj))
+, (6)
+
+8 Jianping Gou1et al.
+Table 2 A summary of relation-based knowledge
+Relation-based knowledge
+Methods Knowledge Types Knowledge Sources Distillation losses
+FSP (Yim et al. ,2017) FSP matrix End of multi-layer group L2(.)
+You et al. (2017) Instance relation Hint layers L2(.)
+Zhang and Peng (2018)Logits graph, Representation graph Softmax layers, Hint layers LEM(.),LMMD(.)
+DarkRank ( Chen et al. ,2018c) Similarity DarkRank Fully-connected layers LKL(.)
+MHGD ( Lee and Song ,2019) Multi-head graph Hint layers LKL(.)
+RKD (Park et al. ,2019) Instance relation Fully-connected layers LH(.),LAW(.)
+IRG (Liu et al. ,2019g) Instance relationship graph Hint layers L2(.)
+SP (Tung and Mori ,2019) Similarity matrix Hint layers ∥.∥F
+CCKD ( Peng et al. ,2019a) Instance relation Hint layers L2(.)
+MLKD ( Yu et al. ,2019) Instance relation Hint layers ∥.∥F
+PKT(Passalis et al. ,2020a)Similarity probability distribution Fully-connected layers LKL(.)
+Passalis et al. (2020b) Mutual information ﬂow Hint layers LKL(.)
+LP (Chen et al. ,2021) Instance relation Hint layers L2(.)
+where (ti,tj)∈Ftand (si,sj)∈Fs, andFtandFs
+are the sets of feature representations from the teacher
+andstudentmodels,respectively. ψt(.)andψs(.)arethe
+similarity functions of ( ti,tj) and (si,sj).LR2(.) is the
+correlation function between the teacher and student
+feature representations. A typical instance relation-
+based KD model is shown in Fig. 7.
+Distilled knowledge can be categorized from diﬀer-
+ent perspectives, such as structured knowledge of the
+data (Liu et al. ,2019g;Chen et al. ,2021;Peng et al. ,
+2019a;Tung and Mori ,2019;Tian et al. ,2020), privi-
+legedinformationaboutinputfeatures( Lopez-Paz et al. ,
+2016;Vapnik and Izmailov ,2015).Asummaryofdiﬀer-
+net categories of relation-based knowledge is shown in
+Table2. Speciﬁcally, LEM(.),LH(.),LAW(.) and∥.∥F
+are Earth Mover distance, Huber loss, Angle-wise loss
+and Frobenius norm, respectively. Although some types
+of relation-based knowledge are provided recently, how
+to model the relation information from feature maps or
+data samples as knowledge still deserves further study.
+3 Distillation Schemes
+In this section, we discuss the distillation schemes
+(i.e.training schemes) for both teacher and student
+models. According to whether the teacher model is
+updated simultaneously with the student model or
+not, the learning schemes of knowledge distillation
+can be directly divided into three main categories:
+oﬄine distillation ,online distillation andself-
+distillation , as shown in Fig. 8.
+3.1 Oﬄine Distillation
+Most of previous knowledge distillation methods work
+oﬄine. In vanilla knowledge distillation ( Hinton et al. ,Teacher Student
+Teacher Student
+Teacher/StudentOnlineDistillationOfflineDistillation
+Self-Distillation
+Pre-trained
+Tobetrained
+Fig. 8Diﬀerent distillations. The red color for “pre-trained”
+means networks are learned before distillation and the yell ow
+color for “to be trained” means networks are learned during
+distillation
+2015), the knowledge is transferred from a pre-trained
+teacher model into a student model. Therefore, the
+whole training process has two stages, namely: 1) the
+large teacher model is ﬁrst trained on a set of training
+samples before distillation; and 2) the teacher model is
+used to extract the knowledge in the forms of logits or
+the intermediate features, which are then used to guide
+the training of the student model during distillation.
+The ﬁrst stage in oﬄine distillation is usually not
+discussed as part of knowledge distillation, i.e., it is
+assumedthattheteachermodelispre-deﬁned.Littleat-
+tentionispaidtotheteachermodelstructureanditsre-
+lationshipwiththestudentmodel.Therefore,theoﬄine
+methods mainly focus on improving diﬀerent parts of
+the knowledge transfer, including the design of knowl-
+edge (Hinton et al. ,2015;Romero et al. ,2015) and the
+loss functions for matching features or distributions
+matching ( Huang and Wang ,2017;Passalis and Tefas ,
+
+Knowledge Distillation: A Survey 9
+2018;Zagoruyko and Komodakis ,2017;Mirzadeh et al. ,
+2020;Li et al.,2020d;Heo et al. ,2019b;Asif et al. ,
+2020). The main advantage of oﬄine methods is that
+they are simple and easy to be implemented. For
+example, the teacher model may contain a set of mod-
+els trained using diﬀerent software packages, possibly
+located on diﬀerent machines. The knowledge can be
+extracted and stored in a cache.
+The oﬄine distillation methods usually employ one-
+way knowledge transfer and two-phase training pro-
+cedure. However, the complex high-capacity teacher
+model with huge training time can not be avoided,
+while the training of the student model in oﬄine
+distillation is usually eﬃcient under the guidance of
+the teacher model. Moreover, the capacity gap between
+large teacher and small student always exists, and
+student often largely relies on teacher.
+3.2 Online Distillation
+Although oﬄine distillation methods are simple and
+eﬀective, some issues in oﬄine distillation have at-
+tracted increasing attention from the research commu-
+nity(Mirzadeh et al. ,2020).Toovercomethelimitation
+of oﬄine distillation, online distillation is proposed
+to further improve the performance of the student
+model, especially when a large-capacity high perfor-
+mance teacher model is not available ( Zhang et al. ,
+2018b;Chen et al. ,2020a). In online distillation, both
+the teacher model and the student model are updated
+simultaneously, and the whole knowledge distillation
+framework is end-to-end trainable.
+A variety of online knowledge distillation methods
+have been proposed, especially in the last few years
+(Zhang et al. ,2018b;Chen et al. ,2020a;Xie et al. ,2019;
+Anil et al. ,2018;Kim et al. ,2019b;Zhou et al. ,2018;
+Walawalkar et al. ,2020;Wu and Gong ,2021;Zhang et al. ,
+2021a).Speciﬁcally,indeepmutuallearning( Zhang et al. ,
+2018b), multiple neural networks work in a collab-
+orative way. Any one network can be the student
+model and other models can be the teacher during the
+trainingprocess.Toimprovegeneralizationability,deep
+mutual learning is extended by using ensemble of soft
+logits (Guo et al. ,2020).Chen et al. (2020a) further
+introduced auxiliary peers and a group leader into deep
+mutual learningto forma diverseset ofpeermodels. To
+reduce the computational cost, Zhu and Gong (2018)
+proposed a multi-branch architecture, in which each
+branchindicatesastudentmodelanddiﬀerentbranches
+share the same backbone network. Rather than using
+the ensemble of logits, Kim et al. (2019b) introduced
+a feature fusion module to construct the teacher clas-
+siﬁer.Xie et al. (2019) replaced the convolution layerwith cheap convolution operations to form the student
+model.Anil et al. (2018) employed online distillation
+to train large-scale distributed neural network, and
+proposed a variant of online distillation called co-
+distillation. Co-distillation in parallel trains multiple
+models with the same architectures and any one model
+is trained by transferring the knowledge from the
+othermodels.Recently,anonlineadversarialknowledge
+distillation method is proposed to simultaneously train
+multiple networks by the discriminators using knowl-
+edgefromboththeclassprobabilitiesandafeaturemap
+(Chung et al. ,2020).Adversarialco-distillationislately
+devised by using GAN to generate divergent examples
+(Zhang et al. ,2021a).
+Online distillation is a one-phase end-to-end train-
+ing scheme with eﬃcient parallel computing. However,
+existing online methods ( e.g., mutual learning) usually
+fails to address the high-capacity teacher in online
+settings, making it an interesting topic to further ex-
+plore the relationships between the teacher and student
+model in online settings.
+3.3 Self-Distillation
+In self-distillation, the same networks are used for the
+teacher and the student models ( Zhang et al. ,2019b;
+Hou et al. ,2019;Zhang and Sabuncu ,2020;Yang et al. ,
+2019b;Lee et al. ,2019a;Phuong and Lampert ,2019b;
+Lan et al. ,2018;Xu and Liu ,2019;Mobahi et al. ,2020).
+This can be regarded as a special case of online
+distillation. Speciﬁcally, Zhang et al. (2019b) proposed
+a new self-distillation method, in which knowledge
+from the deeper sections of the network is distilled
+into its shallow sections. Similar to the self-distillation
+in (Zhang et al. ,2019b), a self-attention distillation
+method was proposed for lane detection ( Hou et al. ,
+2019). The network utilizes the attention maps of
+its own layers as distillation targets for its lower
+layers. Snapshot distillation ( Yang et al. ,2019b) is
+a special variant of self-distillation, in which knowl-
+edge in the earlier epochs of the network (teacher)
+is transferred into its later epochs (student) to sup-
+port a supervised training process within the same
+network. To further reduce the inference time via
+the early exit, Phuong and Lampert (2019b) proposed
+distillation-based training scheme, in which the early
+exit layer tries to mimic the output of later exit layer
+during the training. Recently, self-distillation has been
+theoretically analyzed in ( Mobahi et al. ,2020), and
+its improvedperformanceexperimentallydemonstrated
+in (Zhang and Sabuncu ,2020).
+Furthermore,someinterestingself-distillationmeth-
+odsarerecentlyproposed( Yuan et al. ,2020;Yun et al. ,
+
+10 Jianping Gou1et al.
+2020;Hahn and Choi ,2019). To be speciﬁc, Yuan et
+al.proposed teacher-free knowledge distillation meth-
+ods based on the analysis of label smoothing reg-
+ularization ( Yuan et al. ,2020). Hahn and Choi pro-
+posed a novel self-knowledge distillation method, in
+which the self-knowledge consists of the predicted
+probabilities instead of traditional soft probabilities
+(Hahn and Choi ,2019). These predicted probabilities
+are deﬁned by the feature representations of the train-
+ing model. They reﬂect the similarities of data in
+feature embedding space. Yun et al.proposed class-
+wise self-knowledge distillation to match the output
+distributions of the training model between intra-
+class samples and augmented samples within the same
+source with the same model ( Yun et al. ,2020). In
+addition, the self-distillation proposed by Lee et al.
+(2019a) is adopted for data augmentation and the self-
+knowledge of augmentation is distilled into the model
+itself. Self distillation is also adopted to optimize deep
+models (the teacher or student networks) with the
+same architecture one by one ( Furlanello et al. ,2018;
+Bagherinezhad et al. ,2018). Each network distills the
+knowledge of the previous network using a teacher-
+student optimization.
+Besides, oﬄine, online and self distillation can also
+be intuitively understood from the perspective of hu-
+manbeingsteacher-studentlearning.Oﬄinedistillation
+means the knowledgeable teacher teaches a student
+knowledge; online distillation means both teacher and
+student study together with each other; self-distillation
+means student learn knowledge by oneself. Moreover,
+just like the human beings learning, these three kinds
+of distillation can be combined to complement each
+other due to their own advantages. For example, both
+self-distillation and online distillation are properly in-
+tegrated via the multiple knowledge transfer frame-
+work (Sun et al. ,2021).
+4 Teacher-Student Architecture
+In knowledge distillation, the teacher-student architec-
+ture is a generic carrier to form the knowledge transfer.
+Inotherwords,thequalityofknowledgeacquisitionand
+distillation from teacher to student is also determined
+by how to design the teacher and student networks.
+In terms of the habits of human beings learning, we
+hope that a student can ﬁnd a right teacher. Thus,
+to well ﬁnish capturing and distilling knowledge in
+knowledge distillation, how to select or design proper
+structures of teacher and student is very important but
+diﬃcult problem. Recently, the model setups of teacher
+and student are almost pre-ﬁxed with unvaried sizes
+and structures during distillation, so as to easily causethe model capacity gap. However, how to particulary
+design the architectures of teacher and student and
+why their architectures are determined by these model
+setups are nearly missing. In this section, we discuss
+the relationship between the structures of the teacher
+model and the student model as illustrated in Fig. 9.
+TeacherModel StudentModelModelSetup
+KnowledgeDistillation
+SimplifiedStructure
+Same Structure
+Small Structure (opitimazed/condensed)QuantizedStructure
+Fig. 9Relationship of the teacher and student models.
+Knowledge distillation was previously designed to
+compress an ensemble of deep neural networks in
+(Hinton et al. ,2015). The complexity of deep neural
+networksmainlycomesfromtwodimensions:depth and
+width. It is usually required to transfer knowledge from
+deeperandwiderneuralnetworkstoshallowerandthin-
+ner neural networks ( Romero et al. ,2015). The student
+network is usually chosen to be: 1) a simpliﬁed version
+of a teacher network with fewer layers and fewer chan-
+nels in each layer ( Wang et al. ,2018a;Zhu and Gong ,
+2018;Li et al.,2020d); or 2) a quantized version of a
+teachernetworkin whichthe structureofthe networkis
+preserved ( Polino et al. ,2018;Mishra and Marr ,2018;
+Wei et al. ,2018;Shin et al. ,2019); or 3) a small net-
+work with eﬃcient basic operations ( Howard et al. ,
+2017;Zhang et al. ,2018a;Huang et al. ,2017); or 4)
+a small network with optimized global network struc-
+ture (Liu et al. ,2019i;Xie et al. ,2020;Gu and Tresp ,
+2020); or 5) the same network as teacher ( Zhang et al. ,
+2018b;Furlanello et al. ,2018;Tarvainen and Valpola ,
+2017).
+The model capacity gap between the large deep
+neural network and a small student neural network
+can degrade knowledge transfer ( Mirzadeh et al. ,2020;
+Gao et al. ,2021). To eﬀectively transfer knowledge to
+student networks, a variety of methods have been
+proposed for a controlled reduction of the model com-
+plexity ( Zhang et al. ,2018b;Nowak and Corso ,2018;
+Crowley et al. ,2018;Liu et al. ,2019a,i;Wang et al. ,
+2018a;Gu and Tresp ,2020).Speciﬁcally, Mirzadeh et al.
+
+Knowledge Distillation: A Survey 11
+(2020) introduced a teacher assistant to mitigate the
+training gapbetween teachermodel and student model.
+The gap is further reduced by residual learning, i.e.,
+the assistant structure is used to learn the residual
+error (Gao et al. ,2021). On the other hand, several re-
+cent methods also focus on minimizing the diﬀerence in
+structure of the student model and the teacher model.
+For example, Polino et al. (2018) combined network
+quantization with knowledge distillation, i.e., the stu-
+dentmodelissmallandquantizedversionoftheteacher
+model.Nowak and Corso (2018) proposed a structure
+compression method which involves transferring the
+knowledge learned by multiple layers to a single layer.
+Wang et al. (2018a) progressivelyperformed block-wise
+knowledge transfer from teacher networks to student
+networks while preserving the receptive ﬁeld. In online
+setting, the teacher networks are usually ensembles
+of student networks, in which the student models
+share similar structure (or the same structure) with
+each other ( Zhang et al. ,2018b;Zhu and Gong ,2018;
+Furlanello et al. ,2018;Chen et al. ,2020a).
+Recently,depth-wiseseparableconvolutionhasbeen
+widely used to design eﬃcient neural networks for mo-
+bile or embedded devices ( Chollet,2017;Howard et al. ,
+2017;Sandler et al. ,2018;Zhang et al. ,2018a;Ma et al. ,
+2018). Inspired by the success of neural architecture
+search (or NAS), the performances of small neural
+networks have been further improved by searching
+for a global structure based on eﬃcient meta oper-
+ations or blocks ( Wu et al. ,2019;Tan et al. ,2019;
+Tan and Le ,2019;Radosavovic et al. ,2020). Further-
+more, the idea of dynamically searching for a knowl-
+edge transfer regime also appears in knowledge dis-
+tillation, e.g., automatically removing redundant lay-
+ers in a data-driven way using reinforcement learn-
+ing (Ashok et al. ,2018), and searching for optimal
+studentnetworksgiventheteachernetworks( Liu et al. ,
+2019i;Xie et al. ,2020;Gu and Tresp ,2020).
+Most previous works focus on designing either the
+structures of teacher and student models or the knowl-
+edge transfer scheme between them. To make a small
+student model well match a large teacher model for im-
+proving knowledge distillation performance, the adap-
+tive teacher-student learning architecture is necessary.
+Recently, the idea of a neural architecture search in
+knowledge distillation, i.e., a joint search of student
+structure and knowledge transfer under the guidance
+of the teacher model, will be an interesting subject of
+future study.5 Distillation Algorithms
+A simple yet very eﬀective idea for knowledge trans-
+fer is to directly match the response-based knowl-
+edge, feature-based knowledge ( Romero et al. ,2015;
+Hinton et al. ,2015) or the representation distributions
+in feature space ( Passalis and Tefas ,2018) between the
+teacher model and the student model. Many diﬀerent
+algorithms have been proposed to improve the process
+of transferring knowledge in more complex settings. In
+this section, we review recently proposed typical types
+of distillation methods for knowledge transfer within
+the ﬁeld of knowledge distillation.
+5.1 Adversarial Distillation
+In knowledge distillation, it is diﬃcult for the teacher
+model to perfectly learn from the true data distri-
+bution. Simultaneously, the student model has only
+a small capacity and so cannot mimic the teacher
+model accurately ( Mirzadeh et al. ,2020). Are there
+other ways of training the student model in order to
+mimictheteachermodel?Recently,adversariallearning
+has received a great deal of attention due to its great
+success in generative networks, i.e., generative ad-
+versarial networks or GANs ( Goodfellow et al. ,2014).
+Speciﬁcally, the discriminator in a GAN estimates the
+probability that a sample comes from the training
+data distribution while the generator tries to fool the
+discriminatorusinggenerateddatasamples.Inspiredby
+this, many adversarial knowledge distillation methods
+have been proposed to enable the teacher and stu-
+dent networks to have a better understanding of the
+true data distribution ( Wang et al. ,2018e;Xu et al. ,
+2018a;Micaelli and Storkey ,2019;Xu et al. ,2018b;
+Liu et al. ,2018;Wang et al. ,2018f;Chen et al. ,2019a;
+Shen et al. ,2019d;Shu et al. ,2019;Liu et al. ,2020a;
+Belagiannis et al. ,2018).
+As shown in Fig. 10, adversarial learning-based
+distillation methods, especially those methods using
+GANs, can be divided into three main categories as
+follows. In the ﬁrst category, an adversarial genera-
+tor is trained to generate synthetic data, which is
+eitherdirectlyused asthe trainingdataset( Chen et al. ,
+2019a;Ye et al.,2020) or used to augment the train-
+ing dataset ( Liu et al. ,2018), shown in Fig. 10(a).
+Furthermore, Micaelli and Storkey (2019) utilized an
+adversarial generator to generate hard examples for
+knowledge transfer. Generally, the distillation loss used
+in this GAN-based KD category can be formulated as
+LKD=LG(
+Ft(G(z)),Fs(G(z)))
+, (7)
+
+12 Jianping Gou1et al.
+T/D SDistillation
+G Data
+(a)
+T SDistillation
+D
+(c)GS/G TDistillation
+D
+(b)
+T:Teacher
+S:Student
+D:Discriminator
+G:Generator
+Fig. 10 The diﬀerent categories of the main adversarial
+distillation methods. (a) Generator in GAN produces traini ng
+data to improve KD performance; the teacher may be used
+as discriminator. (b) Discriminator in GAN ensures that the
+student (also as generator) mimics the teacher. (c) Teacher
+and student form a generator; online knowledge distillatio n
+is enhanced by the discriminator.
+whereFt(.) andFs(.) are the outputs of the teacher
+and student models, respectively. G(z) indicates the
+trainingsamplesgeneratedbythegenerator Ggiventhe
+random input vector z, andLGis a distillation loss to
+force the match between the predicted and the ground-
+truth probability distributions, e.g., the cross entropy
+loss or the Kullback-Leibler (KL) divergence loss.
+Tomakestudentwellmatchteacher,adiscriminator
+in the second category is introduced to distinguish
+the samples from the student and the teacher models
+by using either the logits ( Xu et al. ,2018a,b) or the
+features ( Wang et al. ,2018f), shown in Fig. 10(b).
+Speciﬁcally, Belagiannis et al. (2018) used unlabeled
+data samples to form the knowledge transfer. Multi-
+ple discriminators were used by Shen et al. (2019d).
+Furthermore,aneﬀective intermediatesupervision, i.e.,
+the squeezed knowledge, was used by Shu et al. (2019)
+to mitigate the capacity gap between the teacher
+and the student. A representative model proposed by
+Wang et al. (2018f) falls into this category, which can
+be formulated as
+LGANKD=LCE(
+G(Fs(x)),y)
++αLKL(
+G(Fs(x)),Ft(x))
++βLGAN(
+Fs(x),Ft(x))
+,
+(8)
+whereGis a student network and LGAN(.) indicates
+a typical loss function used in generative adversarial
+network to make the outputs between student and
+teacher as similar as possible.
+In the third category, adversarial knowledge dis-
+tillation is carried out in an online manner, i.e., the
+teacherand the student arejointly optimized in each it-
+eration (Wang et al. ,2018e;Chung et al. ,2020), shown
+in Fig.10(c). Besides, using knowledge distillation to
+compress GANs, a learned small GAN student networkmimics a larger GAN teacher network via knowledge
+transfer ( Aguinaldo et al. ,2019;Li et al.,2020c).
+In summary, three main points can be concluded
+from the adversarial distillation methods above as
+follows: GAN is an eﬀective tool to enhance the power
+of student learning via the teacher knowledge transfer;
+joint GAN and KD can generate the valuable data for
+improving the KD performance and overcoming the
+limitations of unusable and unaccessible data; KD can
+be used to compress GANs.
+5.2 Multi-Teacher Distillation
+Diﬀerent teacher architectures can provide their own
+useful knowledge for a student network. The multiple
+teacher networks can be individually and integrally
+used for distillation during the period of training a
+student network. In a typical teacher-student frame-
+work, the teacher usually has a large model or an
+ensemble of large models. To transfer knowledge from
+multiple teachers, the simplest way is to use the aver-
+aged response from all teachers as the supervision sig-
+nal (Hinton et al. ,2015). Several multi-teacher knowl-
+edge distillation methods have recently been proposed
+(Sau and Balasubramanian ,2016;You et al. ,2017;Chen et al. ,
+2019b;Furlanello et al. ,2018;Yang et al. ,2019a;Zhang et al. ,
+2018b;Lee et al. ,2019c;Park and Kwak ,2020;Papernot et al. ,
+2017;Fukuda et al. ,2017;Ruder et al. ,2017;Wu et al. ,
+2019a;Yang et al. ,2020d;Vongkulbhisal et al. ,2019;
+Zhao et al. ,2020a;Yuan et al. ,2021). A generic frame-
+work for multi-teacher distillation is shown in Fig. 11.
+Student
+KnowledgeTransferTeacher1Data
+Teacher2 TeachernĂĂ
+Fig. 11 The generic framework for multi-teacher distillation.
+Multiple teacher networks have turned out to be
+eﬀective for training student model usually using logits
+and feature representation as the knowledge. In addi-
+tion to the averaged logits from all teachers, You et al.
+(2017) further incorporated features from the inter-
+mediate layers in order to encourage the dissimilarity
+among diﬀerent training samples. To utilize both logits
+and intermediate features, Chen et al. (2019b) used
+
+Knowledge Distillation: A Survey 13
+two teacher networks, in which one teacher trans-
+fers response-based knowledge to the student and the
+other teacher transfers feature-based knowledge to the
+student. Fukuda et al. (2017) randomly selected one
+teacher from the pool of teacher networks at each it-
+eration. To transfer feature-based knowledge from mul-
+tiple teachers, additional teacher branches are added
+to the student networks to mimic the intermediate
+features of teachers ( Park and Kwak ,2020;Asif et al. ,
+2020). Born again networks address multiple teach-
+ers in a step-by-step manner, i.e., the student at
+thetstep is used as the teacher of the student at
+thet+1 step ( Furlanello et al. ,2018), and similar
+ideas can be found in ( Yang et al. ,2019a). To eﬃ-
+ciently perform knowledge transfer and explore the
+power of multiple teachers, several alternative meth-
+ods have been proposed to simulate multiple teach-
+ers by adding diﬀerent types of noise to a given
+teacher ( Sau and Balasubramanian ,2016) or by us-
+ing stochastic blocks and skip connections ( Lee et al. ,
+2019c). Using multiple teacher models with feature
+ensembles, knowledge amalgamation is designed in
+(Shen et al. ,2019a;Luo et al. ,2019;Shen et al. ,2019b;
+Luo et al. ,2020). Through knowledge amalgamation,
+many public available trained deep models as teachers
+can be reused. More interestingly, due to the special
+characteristics of multi-teacher distillation, its exten-
+sions are used for domain adaptation via knowledge
+adaptation ( Ruder et al. ,2017), and to protect the pri-
+vacy and security of data ( Vongkulbhisal et al. ,2019;
+Papernot et al. ,2017).
+A summary of typical multi-teacher distillation
+methods using diﬀerent types of knowledge and distil-
+lation schemes is shown in Table 3. Generally, multi-
+teacher knowledge distillation can provide rich knowl-
+edge and tailor a versatile student model because of
+the diverseknowledge from diﬀerent teachers.However,
+how to eﬀectively integratediﬀerent types ofknowledge
+from multiple teachers needs to be further studied.
+5.3 Cross-Modal Distillation
+The data or labels for some modalities might not be
+available during training or testing ( Gupta et al. ,2016;
+Garcia et al. ,2018;Zhao et al. ,2018;Roheda et al. ,
+2018;Zhao et al. ,2020b).Forthisreasonitisimportant
+to transfer knowledge between diﬀerent modalities.
+Several typical scenarios using cross-modal knowledge
+transfer are reviewed as follows.
+Given a teacher model pretrained on one modality
+(e.g., RGB images) with a large number of well-
+annotated data samples, Gupta et al. (2016) trans-
+ferred the knowledge from the teacher model to theTable 3 A summary of multi-teacher distillation using
+diﬀerent types of knowledge and distillation schemes. The
+response-based knowledge, feature-based knowledge and
+relation-based knowledge are abbreviated as ‘ResK’, ‘FeaK ’
+and ‘RelK’, respectively.
+Oﬄine Distillation
+Methods ResK FeaK RelK
+You et al. (2017)/enc-34/enc-36/enc-34
+Fukuda et al. (2017)/enc-34/enc-36/enc-36
+Shen et al. (2019b)/enc-34/enc-34/enc-36
+Wu et al. (2019a)/enc-36/enc-36/enc-34
+Park and Kwak (2020)/enc-36/enc-34/enc-36
+Yang et al. (2020d)/enc-34/enc-36/enc-36
+Luo et al. (2020)/enc-34/enc-34/enc-36
+Kwon et al. (2020)/enc-34/enc-36/enc-36
+Liu et al. (2020c)/enc-34/enc-34/enc-36
+Zhao et al. (2020a)/enc-34/enc-34/enc-36
+Yuan et al. (2021)/enc-34/enc-36/enc-36
+Online Distillation
+Methods ResK FeaK RelK
+Papernot et al. (2017)/enc-34/enc-36/enc-36
+Furlanello et al. (2018)/enc-34/enc-36/enc-36
+Zhang et al. (2018b)/enc-34/enc-36/enc-36
+Yang et al. (2019a)/enc-34/enc-36/enc-36
+Lee et al. (2019c)/enc-34/enc-34/enc-36
+student model with a new unlabeled input modality,
+such as a depth image and optical ﬂow. Speciﬁcally,
+the proposed method relies on unlabeled paired sam-
+ples involving both modalities, i.e., both RGB and
+depth images. The features obtained from RGB im-
+ages by the teacher are then used for the super-
+vised training of the student ( Gupta et al. ,2016). The
+idea behind the paired samples is to transfer the
+annotation or label information via pair-wise sam-
+ple registration and has been widely used for cross-
+modal applications ( Albanie et al. ,2018;Zhao et al. ,
+2018;Thoker and Gall ,2019). To perform human pose
+estimation through walls or with occluded images,
+Zhao et al. (2018) used synchronized radio signals and
+cameraimages.Knowledgeistransferredacrossmodali-
+tiesforradio-basedhumanposeestimation. Thoker and Gall
+(2019) obtained paired samples from two modalities:
+RGB videos and skeleton sequence. The pairs are
+used to transfer the knowledge learned on RGB videos
+to a skeleton-based human action recognition model.
+To improve the action recognition performance using
+onlyRGBimages, Garcia et al. (2018) performedcross-
+modality distillation on an additional modality, i.e.,
+depth image, to generate a hallucination stream for
+RGB image modality. Tian et al. (2020) introduced
+a contrastive loss to transfer pair-wise relationship
+acrossdiﬀerentmodalities.Toimprovetargetdetection,
+Roheda et al. (2018) proposed cross-modality distil-
+
+14 Jianping Gou1et al.
+Table 4 A summary of cross-modal distillation with modalities, typ es of knowledge and distillation.
+Methods Modality for Teacher Modality for Student Knowledge Distillation
+Hoﬀman et al. (2016) RGB images Depth images FeaK Oﬄine
+Gupta et al. (2016) RGB images Depth images ResK Oﬄine
+Passalis and Tefas (2018) Textual modality Visual modality RelK Oﬄine
+Garcia et al. (2018) Depth and RGB videos RGB videos ResK, FeaK Oﬄine
+Zhao et al. (2018) RGB frames Radio frequency heatmaps ResK Oﬄine
+Roheda et al. (2018) Temporal data Spatial data FeaK Online
+Albanie et al. (2018) Vision Sound ResK Oﬄine
+Thoker and Gall (2019) RGB videos Skeleton data ResK Oﬄine
+Do et al. (2019)Images, question, answer
+informationImage-questions ResK Oﬄine
+Tian et al. (2020) RGB images Depth images ResK Oﬄine
+Gao et al. (2020) Multi-modal images Single-mode images ResK, FeaK Oﬄine
+lation among the missing and available modelities
+using GANs. The generic framework of cross-modal
+distillation is shown in Fig. 12.
+StudentDistillationTeacher Modality1
+Data
+Modality 2
+Fig. 12 The generic framework for cross-modal distillation.
+For simplicity, only two modalities are shown.
+Moreover, Do et al. (2019) proposed a knowledge
+distillation-based visual question answering method,
+in which knowledge from trilinear interaction teacher
+model with image-question-answeras inputs is distilled
+into the learning of a bilinear interaction student
+model with image-question as inputs. The probabilistic
+knowledge distillation proposed by Passalis and Tefas
+(2018) is also used for knowledge transfer from the tex-
+tual modality into the visual modality. Hoﬀman et al.
+(2016) proposed a modality hallucination architecture
+based on cross-modality distillation to improve detec-
+tion performance. Besides, these cross-model distilla-
+tion methods also transfer the knowledge among mul-
+tiple domains ( Kundu et al. ,2019;Chen et al. ,2019c;
+Su and Maji ,2017).
+Asummaryofcross-modaldistillationwithdiﬀerent
+modalities, types of knowledge and distillation schemes
+is shown in Table 4. Speciﬁcally, it can be seen that
+knowledge distillation performs well in visual recogni-
+tion tasks in the cross-modal scenarios. However, cross-
+modal knowledge transfer is a challenging study when
+there is a modality gap, e.g., lacking of the paired
+samples between diﬀerent modalities.5.4 Graph-Based Distillation
+Most of knowledge distillation algorithms focus on
+transferring individual instance knowledge from the
+teacher to the student, while some recent methods have
+been proposed to explore the intra-data relationships
+usinggraphs( Chen et al. ,2021;Zhang and Peng ,2018;
+Lee and Song ,2019;Park et al. ,2019;Yao et al. ,2020;
+Ma and Mei ,2019;Hou et al. ,2020). The main ideas of
+these graph-baseddistillation methods are 1) to use the
+graph as the carrier of teacher knowledge; or 2) to use
+the graph to control the message passing of the teacher
+knowledge. A generic framework for graph-based distil-
+lation is shown in Fig. 13. As described in Section 2.3,
+the graph-based knowledge falls in line of relation-
+based knowledge. In this section, we introduce typical
+deﬁnitionsofthegraph-basedknowledgeandthegraph-
+based message passing distillation algorithms.
+StudentDistillationTeacherRelationKnowledge
+Data
+Fig. 13 A generic framework for graph-based distillation.
+Speciﬁcally, in ( Zhang and Peng ,2018), each vertex
+represents a self-supervised teacher. Two graphs are
+thenconstructedusinglogitsandintermediatefeatures,
+i.e., thelogitsgraphandrepresentationgraph,totrans-
+fer knowledge from multiple self-supervised teachers
+to the student. In ( Chen et al. ,2021), the graph is
+used to maintain the relationship between samples in
+the high-dimensional space. Knowledge transfer is then
+
+Knowledge Distillation: A Survey 15
+carried out using a proposed locality preserving loss
+function. Lee and Song (2019) analysed intra-datarela-
+tionsusingamulti-headgraph,inwhichtheverticesare
+the features from diﬀerent layers in CNNs. Park et al.
+(2019) directly transferred the mutual relations of data
+samples, i.e., to match edges between a teacher graph
+and a student graph. Tung and Mori (2019) used the
+similarity matrix to represent the mutual relations of
+the activationsofthe input pairs in teacherand student
+models. The similarity matrix of student matches that
+of teacher. Furthermore, Peng et al. (2019a) not only
+matched the response-based and feature-based knowl-
+edge, but also used the graph-based knowledge. In
+(Liu et al. ,2019g), the instance features and instance
+relationships are modeled as vertexes and edges of the
+graph, respectively.
+Rather than using the graph-based knowledge, sev-
+eral methods control knowledge transfer using a graph.
+Speciﬁcally, Luo et al. (2018) considered the modal-
+ity discrepancy to incorporate privileged information
+from the source domain. A directed graph, referred
+to as a distillation graph is introduced to explore
+the relationship between diﬀerent modalities. Each
+vertex represent a modality and the edges indicate
+the connection strength between one modality and
+another. Minami et al. (2019) proposed a bidirectional
+graph-based diverse collaborative learning to explore
+diverse knowledge transfer patterns. Yao et al. (2020)
+introduced GNNs to deal with the knowledge trans-
+fer for graph-based knowledge. Besides, using knowl-
+edge distillation, the topological semantics of a graph
+convolutional teacher network as the topology-aware
+knowledge are transferred into the graph convolutional
+student network ( Yang et al. ,2020b)
+Graph-based distillation can transfer the informa-
+tivestructureknowledgeofdata.However,howtoprop-
+erly construct graph to model the structure knowledge
+of data is a still challenging study.
+5.5 Attention-Based Distillation
+Since attention can well reﬂect the neuron activa-
+tions of convolutional neural network, some atten-
+tion mechanisms are used in knowledge distillation
+to improve the performance of the student network
+(Zagoruyko and Komodakis ,2017;Huang and Wang ,
+2017;Srinivas and Fleuret ,2018;Crowley et al. ,2018;
+Song et al. ,2018). Among these attention-based KD
+methods( Crowley et al. ,2018;Huang and Wang ,2017;
+Srinivas and Fleuret ,2018;Zagoruyko and Komodakis ,
+2017), diﬀerent attention transfer mechanisms are de-
+ﬁned for distilling knowledge from the teacher network
+to the student network. The core of attention transferis to deﬁne the attention maps for feature embedding in
+thelayersofaneuralnetwork.Thatistosay,knowledge
+about feature embedding is transferred using attention
+map functions. Unlike the attention maps, a diﬀerent
+attentive knowledge distillation method was proposed
+bySong et al. (2018). An attention mechanism is used
+to assign diﬀerent conﬁdence rules ( Song et al. ,2018).
+5.6 Data-Free Distillation
+Some data-free KD methods have been proposed to
+overcome problems with unavailable data arising from
+privacy,legality,securityandconﬁdentialityconcerns( Chen et al. ,
+2019a;Lopes et al. ,2017;Nayak et al. ,2019;Micaelli and Storkey ,
+2019;Haroush et al. ,2020;Ye et al.,2020;Nayak et al. ,
+2021;Chawla et al. ,2021). Just as “data free” implies,
+there is no training data. Instead, the data is newly or
+synthetically generated.
+StudentDistillationTeacher
+SythesisDataKnowledgeforGeneratingData
+Fig. 14 A generic framework for data-free distillation.
+Speciﬁcally, in ( Chen et al. ,2019a;Ye et al.,2020;
+Micaelli and Storkey ,2019;Yoo et al. ,2019;Hu et al. ,
+2020), the transfer data is generated by a GAN. In
+the proposed data-free knowledge distillation method
+(Lopes et al. ,2017), the transfer data to train the
+student network is reconstructed by using the layer ac-
+tivationsorlayerspectralactivationsofthe teachernet-
+work.Yin et al. (2020) proposed DeepInversion, which
+uses knowledge distillation to generate synthesized
+images for data-free knowledge transfer. Nayak et al.
+(2019) proposed zero-shot knowledge distillation that
+does not use existing data. The transfer data is pro-
+duced by modelling the softmax space using the pa-
+rameters of the teacher network. In fact, the target
+datain(Micaelli and Storkey ,2019;Nayak et al. ,2019)
+is generated by using the information from the fea-
+ture representations of teacher networks. Similar to
+zero-shot learning, a knowledge distillation method
+
+16 Jianping Gou1et al.
+with few-shot learning is designed by distilling knowl-
+edge from a teacher model into a student neural
+network ( Kimura et al. ,2018;Shen et al. ,2021). The
+teacher uses limited labelled data. Besides, there is a
+new type of distillation called data distillation, which
+is similar to data-free distillation ( Radosavovic et al. ,
+2018;Liu et al. ,2019d;Zhang et al. ,2020d). In data
+distillation, new training annotations of unlabeled data
+generatedfrom the teachermodel areemployedto train
+a student model.
+In summary, the synthesis data in data-free distil-
+lation is usually generated from the feature representa-
+tions from the pre-trained teacher model, as shown in
+Fig.14. Although the data-free distillation has shown a
+great potential under the condition of unavailable data,
+it remains a very challenging task, i.e., how to generate
+high quality diverse training data to improve the model
+generalizability.
+5.7 Quantized Distillation
+Network quantization reduces the computation com-
+plexity of neural networks by converting high-precision
+networks ( e.g., 32-bit ﬂoating point) into low-precision
+networks ( e.g., 2-bit and 8-bit). Meanwhile, knowledge
+distillation aims to train a small model to yield a
+performance comparable to that of a complex model.
+Some KD methods have been proposed using the
+quantization process in the teacher-student framework
+(Polino et al. ,2018;Mishra and Marr ,2018;Wei et al. ,
+2018;Shin et al. ,2019;Kim et al. ,2019a).Aframework
+for quantized distillation methods is shown in Fig. 15.
+Speciﬁcally, Polino et al. (2018) proposed a quan-
+tized distillation method to transfer the knowledge to a
+weight-quantizedstudentnetwork.In( Mishra and Marr ,
+2018), the proposed quantized KD is called the “ap-
+prentice”. A high precision teacher network transfers
+knowledge to a small low-precision student network. To
+ensure that a small student network accurately mim-
+ics a large teacher network, the full-precision teacher
+network is ﬁrst quantized on the feature maps, and
+then the knowledge is transferred from the quantized
+teacher to a quantized student network ( Wei et al. ,
+2018).Kim et al. (2019a) proposed quantization-aware
+knowledge distillation, which is based on self-study of
+a quantized student network and on the co-studying of
+teacher and student networks with knowledge transfer.
+Furthermore, Shin et al. (2019) carried out empirical
+analysis of deep neural networks using both distilla-
+tion and quantization, taking into account the hyper-
+parametersforknowledgedistillation,suchasthesizeof
+teacher networks and the distillation temperature. Re-
+cently, unlike the quantized distillation methods above,a self-distillation training schemes is designed to im-
+provethe performance of quantized deep models, where
+teachersharesmodel parametersof student ( Boo et al. ,
+2021).
+Low-precision
+studentnetwork
+Quantization
+Full-precision
+teachernetworkAlargenetworkKnowledgetransfer
+Quantization
+Fig. 15 A generic framework for quantized distillation.
+5.8 Lifelong Distillation
+Lifelong learning, including continual learning, contin-
+uous learning and meta-learning, aims to learn in a
+similar way to human. It accumulates the previously
+learnedknowledgeand alsotransfersthe learnedknowl-
+edge into future learning ( Chen and Liu ,2018). Knowl-
+edge distillation provides an eﬀective way to preserve
+and transfer learned knowledge without catastrophic
+forgetting. Recently, an increasing number of KD vari-
+ants, which are based on lifelong learning, have been
+developed ( Jang et al. ,2019;Flennerhag et al. ,2019;
+Peng et al. ,2019b;Liu et al. ,2019e;Lee et al. ,2019b;
+Zhai et al. ,2019;Zhou et al. ,2020;Shmelkov et al. ,
+2017;Li and Hoiem ,2017;Caccia et al. ,2020). The
+methods proposed in ( Jang et al. ,2019;Peng et al. ,
+2019b;Liu et al. ,2019e;Flennerhag et al. ,2019) adopt
+meta-learning. Jang et al. (2019)designedmeta-transfer
+networks that can determine what and where to trans-
+ferintheteacher-studentarchitecture. Flennerhag et al.
+(2019) proposed a light-weight framework called Leap
+for meta-learning over task manifolds by transfer-
+ring knowledge from one learning process to another.
+Peng et al. (2019b) designed a new knowledge transfer
+network architecture for few-shot image recognition.
+The architecture simultaneously incorporates visual in-
+formation from images and prior knowledge. Liu et al.
+(2019e) proposedthe semantic-awareknowledgepreser-
+vation method for image retrieval. The teacher knowl-
+edge obtained from the image modalities and semantic
+information are preserved and transferred.
+Moreover, to address the problem of catastrophic
+forgettinginlifelonglearning,globaldistillation( Lee et al. ,
+2019b),knowledgedistillation-basedlifelongGAN( Zhai et al. ,
+
+Knowledge Distillation: A Survey 17
+Table 5 Performance comparison of diﬀerent knowledge distillatio n methods on CIFAR10. Note that ↑indicates the
+performance improvement of the student network learned by e ach method comparing with the corresponding baseline model .
+Oﬄine Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+FSP (Yim et al. ,2017) RelK ResNet26 (91.91) ResNet8 (87.91) 88.70 (0.79 ↑)
+FT (Kim et al. ,2018) FeaK ResNet56 (93.61) ResNet20 (92.22) 93.15 (0.93 ↑)
+IRG (Liu et al. ,2019g) RelK ResNet20 (91.45) ResNet20-x0.5 (88.36) 90.69 (2.33 ↑)
+SP (Tung and Mori ,2019) RelK WRN-40-1 (93.49) WRN-16-1 (91.26) 91.87 (0.61 ↑)
+SP (Tung and Mori ,2019) RelK WRN-40-2 (95.76) WRN-16-8 (94.82) 95.45 (0.63 ↑)
+FN (Xu et al. ,2020b) FeaK ResNet110 (94.29) ResNet56 (93.63) 94.14 (0.51 ↑)
+FN (Xu et al. ,2020b) FeaK ResNet56 (93.63) ResNet20 (92.11) 92.67 (0.56 ↑)
+AdaIN ( Yang et al. ,2020a) FeaK ResNet26 (93.58) ResNet8 (87.78) 89.02 (1.24 ↑)
+AdaIN ( Yang et al. ,2020a) FeaK WRN-40-2 (95.07) WRN-16-2 (93.98) 94.67 (0.69 ↑)
+AE-KD ( Du et al. ,2020) FeaK ResNet56 (—) MobileNetV2 (75.97) 77.07 (1.10 ↑)
+JointRD ( Li et al.,2020b) FeaK ResNet34 (95.39) plain-CNN 34 (93.73) 94.78 (1.05 ↑)
+TOFD ( Zhang et al. ,2020a) FeaK ResNet152 (—) ResNeXt50-4 (94.49) 97.09 (2.60 ↑)
+TOFD ( Zhang et al. ,2020a) FeaK ResNet152 (—) MobileNetV2 (90.43) 93.34 (2.91 ↑)
+CTKD ( Zhao et al. ,2020a)RelK, FeaK WRN-40-1 (93.43) WRN-16-1 (91.28) 92.50 (1.22 ↑)
+CTKD ( Zhao et al. ,2020a)RelK, FeaK WRN-40-2 (94.70) WRN-16-2 (93.68) 94.42 (0.74 ↑)
+Online Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+Rocket-KD ( Zhou et al. ,2018)FeaK WRN-40-1 (93.42) WRN-16-1 (91.23) 92.48 (1.25 ↑)
+DML (Zhang et al. ,2018b) ResK WRN-28-10 (95.01) ResNet32 (92.47) 95.75, 93.18 (0.71 ↑)
+DML (Zhang et al. ,2018b) ResK MobileNet (93.59) ResNet32 (92.47) 94.24, 93.32 (0.85 ↑)
+DML (Zhang et al. ,2018b) ResK ResNet32 (92.47) ResNet32 (92.47) 92.68, 92.80 (0.33 ↑)
+ONE (Zhu and Gong ,2018) ResK ResNet32+ONE ResNet32 (93.07) 94.01 (0.84 ↑)
+ONE (Zhu and Gong ,2018) ResK ResNet110+ONE ResNet110 (94.44) 94.83 (0.39 ↑)
+PCL (Wu and Gong ,2021) ResK Student ensemble ResNet110 (94.91) 95.53 (0.62 ↑)
+PCL (Wu and Gong ,2021) ResK Student ensemble DenseNet-40-12 (93.19) 94.13 (0.94 ↑)
+PCL (Wu and Gong ,2021) ResK Student ensemble VGG16 (93.96) 94.74 (0.78 ↑)
+ACNs (Zhang et al. ,2021a) ResK ResNet14 (90.66) ResNet14 (90.66) 92.09 (1.43 ↑)
+ACNs (Zhang et al. ,2021a) ResK VGG11 (91.25) VGG11 (91.25) 92.65 (1.40 ↑)
+ACNs (Zhang et al. ,2021a) ResK AlexNet (73.24) AlexNet (73.24 78.57 (5.33 ↑)
+Self-Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+Xu and Liu (2019) ResK, FeaK — ResNet32 (92.78) 93.68 (0.90 ↑)
+Xu and Liu (2019) ResK, FeaK — DenseNe40(94.53) 94.80 (0.27 ↑)
+2019), multi-model distillation ( Zhou et al. ,2020) and
+the other KD-based methods ( Li and Hoiem ,2017;
+Shmelkov et al. ,2017) have been developed to extract
+the learned knowledge and teach the student network
+on new tasks.
+5.9 NAS-Based Distillation
+Neural architecture search (NAS), which is one of
+the most popular auto machine learning (or AutoML)
+techniques, aims to automatically identify deep neural
+models and adaptively learn appropriate deep neural
+structures. In knowledge distillation, the success of
+knowledge transfer depends on not only the knowledge
+from the teacher but also the architecture of the stu-
+dent. However, there might be a capacity gap between
+the large teacher model and the small student model,
+making it diﬃcult for the student to learn well from
+the teacher. To address this issue, neural architecture
+searchhasbeen adoptedtoﬁnd theappropriatestudentarchitecture in oracle-based ( Kang et al. ,2020) and
+architecture-aware knowledge distillation ( Liu et al. ,
+2019i). Furthermore,knowledgedistillation is employed
+to improve the eﬃciency of neural architecture search,
+such as AdaNAS ( Macko et al. ,2019), NAS with dis-
+tilled architecture knowledge ( Li et al.,2020a), teacher
+guidedsearchforarchitecturesorTGSA( Bashivan et al. ,
+2019),andone-shotNAS ( Peng et al. ,2020).InTGSA,
+each architecture search step is guided to mimic the
+intermediate feature representations of the teacher
+network. The possible structures for the student are
+eﬃcientlysearchedandthefeaturetransferiseﬀectively
+supervised by the teacher.
+6 Performance Comparison
+Knowledge distillation is an excellent technique for
+model compression. Through capturing the teacher
+knowledgeandusingdistillationstrategieswithteacher-
+student learning, it provides eﬀective performance of
+
+18 Jianping Gou1et al.
+Table 6 Performance comparison of diﬀerent knowledge distillatio n methods on CIFAR100. Note that ↑indicates the
+performance improvement of the student network learned by e ach method comparing with the corresponding baseline model .
+Oﬄine Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+FSP (Yim et al. ,2017) RelK ResNet32 (64.06) ResNet14 (58.65) 63.33 (4.68 ↑)
+FT (Kim et al. ,2018) FeaK ResNet110 (73.09) ResNet56 (71.96) 74.48 (2.52 ↑)
+RKD (Park et al. ,2019)RelK, FeaK ResNet50 (77.76) VGG11 (71.26) 74.66 (3.40 ↑)
+IRG (Liu et al. ,2019g) RelK ResNet20 (78.40) ResNet20-x0.5 (72.51) 74.64 (2.13 ↑)
+CCKD ( Peng et al. ,2019a)RelK, ResK ResNet110 (—) ResNet20 (68.40) 72.40 (4.00 ↑)
+KR (Liu et al. ,2019c) FeaK ResNet32 (64.06) ResNet14 (58,65) 63.95 (5.30 ↑)
+LKD (Li et al.,2020e) RelK ResNet110 (75.76) ResNet20 (69.47) 72.63 (3.16 ↑)
+LKD (Li et al.,2020e) RelK WRN-40-2 (75.61) WRN-16-2 (73.10) 75.44 (2.34 ↑)
+SSKD (Xu et al. ,2020a)RelK, ResK VGG13 (75.38) MobileNetV2 (65.79) 71.53 (5.74 ↑)
+SSKD (Xu et al. ,2020a)RelK, ResK ResNet50 (79.10) MobileNetV2 (65.79) 72.57 (6.78 ↑)
+FN (Xu et al. ,2020b) FeaK ResNet110 (82.01) ResNet56 (81.73) 82.23 (0.50 ↑)
+AdaIN ( Yang et al. ,2020a) FeaK WRN-40-4 (78.31) WRN-16-4 (75.68) 78.25 (2.57 ↑)
+AdaIN ( Yang et al. ,2020a) FeaK ResNet34 (77.26) MobileNetV2 (68.36) 70.66 (2.30 ↑)
+PAD-L2(Zhang et al. ,2020e)FeaK ResNet18 (75.86) MobileNetV2 (68.16) 74.06 (5.90 ↑)
+MGD (Yue et al. ,2020) FeaK WRN-28-4 (78.91) WRN-28-2 (75.12) 78.82 (3.70 ↑)
+AE-KD ( Du et al. ,2020) FeaK ResNet56 (—) ResNet20 (69.06) 70.55 (1.49 ↑)
+JointRD ( Li et al.,2020b) FeaK ResNet18 (77.92) plain-CNN 18 (77.44) 78.24 (0.80 ↑)
+TOFD ( Zhang et al. ,2020a) FeaK ResNet152 (—) ResNet50 (77.42) 84.74 (7.32 ↑)
+TOFD ( Zhang et al. ,2020a) FeaK ResNet152 (—) ShuﬄeNetV2 (72.38) 76.68 (4.30 ↑)
+CTKD ( Zhao et al. ,2020a)RelK, FeaK ResNet110 (72.65) ResNet20 (68.33) 70.75 (2.42 ↑)
+CTKD ( Zhao et al. ,2020a)RelK, FeaK WRN-40-2 (75.42) WRN-16-2 (72.27) 74.70 (2.43 ↑)
+SemCKD ( Chen et al. ,2021) FeaK ResNet-32x4 (79.42) VGG13 (74.82) 79.43 (4.61 ↑)
+SemCKD ( Chen et al. ,2021) FeaK WRN-40-2 (75.61) MobileNetV2 (65.43) 69.61 (4.18 ↑)
+SemCKD ( Chen et al. ,2021) FeaK VGG13 (74.64) ShuﬄeNetV2 (72.60) 76.39 (3.79 ↑)
+RKD (Gao et al. ,2021) FeaK ResNet34 (73.05) ResNet18 (68.06) 72.82 (4.76 ↑)
+Online Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+Rocket-KD ( Zhou et al. ,2018)FeaK WRN-40-1 (—) WRN-16-1 (56.30) 67.00 (10.07 ↑)
+DML (Zhang et al. ,2018b) ResK WRN-28-10 (78.69) MobileNet (73.65) 80.28, 77.39 (3.74 ↑)
+DML (Zhang et al. ,2018b) ResK MobileNet (73.65) ResNet32 (68.99) 76.13, 71.10 (8.11 ↑)
+ONE (Zhu and Gong ,2018) ResK ResNet32+ONE ResNet32 (68.82) 73.39 (4.57 ↑)
+ONE (Zhu and Gong ,2018) ResK ResNet110+ONE ResNet110 (74.67) 78.38 (3.71 ↑)
+DCM (Yao and Sun ,2020) ResK WRN-28-10 (81.28) ResNet110 (73.45) 82.18, 77.01 (3.56 ↑)
+DCM (Yao and Sun ,2020) ResK WRN-28-10 (81.28) MobileNet (73.70) 83.17, 78.57 (4.87 ↑)
+KDCL ( Guo et al. ,2020) ResK WRN-16-2 (72.20) ResNet32 (69.90) 75.50, 74.30 (4.40 ↑)
+PCL (Wu and Gong ,2021) ResK Student ensemble ResNet110 (76.21) 79.98 (3.77 ↑)
+PCL (Wu and Gong ,2021) ResK Student ensemble DenseNet-40-12 (71.03) 73.09 (2.06 ↑)
+ACNs (Zhang et al. ,2021a) ResK ResNet14 (66.88) ResNet14 (66.88) 68.40 (1.52 ↑)
+ACNs (Zhang et al. ,2021a) ResK VGG11 (67.38) VGG11 (67.38) 70.11 (2.73 ↑)
+ACNs (Zhang et al. ,2021a) ResK AlexNet (39.45) AlexNet (39.45 46.27 (6.82 ↑)
+Self-Distillation
+Methods Knowledge Teacher (baseline) Student (baseline) Accuracies
+Xu and Liu (2019) ResK, FeaK — DenseNet (74.80) 76.32 (1.52 ↑)
+SD (Yang et al. ,2019b) ResK — ResNet32 (68.39) 71.29 (2.90 ↑)
+Tf-KD ( Yuan et al. ,2020) ResK — ResNet18 (75.87) 77.10 (1.23 ↑)
+Tf-KD ( Yuan et al. ,2020) ResK — ShuﬄeNetV2 (70.34) 72.23 (1.89 ↑)
+Tf-KD ( Yuan et al. ,2020) ResK — ResNeXt29 (81.03) 82.08 (1.05 ↑)
+CS-KD ( Yun et al. ,2020) ResK — ResNet18 (75.29) 78.01 (2.72 ↑)
+the lightweight student model. Recently, many knowl-
+edge distillation methods focus on improving the per-
+formance, especially in image classiﬁcation tasks. In
+this section, to clearly demonstrate the eﬀectiveness of
+knowledge distillation, we summarize the classiﬁcation
+performance of some typical KD methods on two
+popular image classiﬁcation datasets.The two datasets are CIFAR10 and CIFAR100
+(Krizhevsky and Hinton ,2009) that are composed of
+32×32 RGB images taken from 10 and 100 classes,
+respectively. Both have 50000 training images and
+10000 testing images, and each class has the same
+numbers of training and testing images. For fair com-
+parison,the experimentalclassiﬁcationaccuracyresults
+
+Knowledge Distillation: A Survey 19
+(%) of the KD methods are directly derived from the
+corresponding original papers, as shown in Table 5for
+CIFAR10 and Table 6for CIFAR100. We report the
+performance of diﬀerent methods when using diﬀerent
+types of knowledge, distillation schemes, and structures
+of teacher/student models. Speciﬁcally, the accuracies
+in parentheses are the classiﬁcation results of the
+teacher and student models, which are trained individ-
+ually. It should be noted that the pairs of accuracies of
+DML (Zhang et al. ,2018b), DCM ( Yao and Sun ,2020)
+and KDCL ( Guo et al. ,2020) are the performance of
+teacher and student after online distillation.
+From the performance comparison in Table 5and
+Table6, several observations can be summarized as
+•Knowledge distillation can be realized on diﬀerent
+deep models.
+•Model compression of diﬀerent deep models can be
+achieved by knowledge distillation.
+•The online knowledge distillation through collabo-
+rative learning ( Zhang et al. ,2018b;Yao and Sun ,
+2020) can signiﬁcantly improve the performance of
+the deep models.
+•The self-knowledge distillation ( Yang et al. ,2019b;
+Yuan et al. ,2020;Xu and Liu ,2019;Yun et al. ,2020)
+canwellimprovetheperformanceofthe deepmodels.
+•The oﬄine and online distillation methods often
+transfer feature-based knowledge and response-based
+knowledge, respectively.
+•The performance of the lightweight deep models
+(student) can be improved by the knowledge transfer
+from the high-capacity teacher models.
+Throughtheperformancecomparisonofdiﬀerentknowl-
+edge distillation methods, it can be easily concluded
+that knowledge distillation is an eﬀective and eﬃcient
+technique of compressing deep models.
+7 Applications
+As an eﬀective technique for the compression and
+acceleration of deep neural networks, knowledge distil-
+lation has been widely used in diﬀerent ﬁelds of arti-
+ﬁcial intelligence, including visual recognition, speech
+recognition, natural language processing (NLP), and
+recommendation systems. Furthermore, knowledge dis-
+tillation also can be used for other purposes, such as
+the data privacy and as a defense against adversarial
+attacks. This section brieﬂy reviews applications of
+knowledge distillation.7.1 KD in Visual Recognition
+In last few years, a variety of knowledge distillation
+methods have been widely used for model compression
+in diﬀerent visual recognition applications. Speciﬁcally,
+most of the knowledge distillation methods were previ-
+ously developed for image classiﬁcation ( Li and Hoiem ,
+2017;Peng et al. ,2019b;Bagherinezhad et al. ,2018;
+Chen et al. ,2018a;Wang et al. ,2019b;Mukherjee et al. ,
+2019;Zhu et al. ,2019) and then extended to other vi-
+sual recognitionapplications,including face recognition
+(Luo et al. ,2016;Kong et al. ,2019;Yan et al. ,2019;
+Ge et al. ,2018;Wang et al. ,2018b,2019c;Duong et al. ,
+2019;Wu et al. ,2020;Wang et al. ,2017;Zhang et al. ,
+2020b;Wang et al. ,2020b), image/video segmentation
+(He et al.,2019;Mullapudi et al. ,2019;Dou et al. ,2020;
+Liu et al. ,2019h;Siam et al. ,2019;Hou et al. ,2020;
+Bergmann et al. ,2020), action recognition ( Luo et al. ,
+2018;Hao and Zhang ,2019;Thoker and Gall ,2019;
+Garcia et al. ,2018;Wang et al. ,2019e;Wu et al. ,2019b;
+Zhang et al. ,2020c;Cui et al. ,2020), object detection
+(Li et al.,2017;Shmelkov et al. ,2017;Cun and Pun ,
+2020;Wang et al. ,2019d;Huang et al. ,2020;Wei et al. ,
+2018;Hong and Yu ,2019;Chawla et al. ,2021), lane
+detection ( Hou et al. ,2019), person re-identiﬁcation
+(Wu et al. ,2019a), pedestrian detection ( Shen et al. ,
+2016),faciallandmarkdetection( Dong and Yang ,2019),
+pose estimation ( Nie et al. ,2019;Zhang et al. ,2019a;
+Zhao et al. ,2018), video captioning ( Pan et al. ,2020;
+Zhang et al. ,2020f),personsearch( Munjal et al. ,2019;
+Zhang et al. ,2021c), image retrieval( Liu et al. ,2019e),
+shadow detection ( Chen et al. ,2020c), saliency estima-
+tion (Li et al.,2019), depth estimation ( Pilzer et al. ,
+2019;Ye et al.,2019), visual odometry ( Saputra et al. ,
+2019), text-to-image synthesis ( Yuan and Peng ,2020;
+Tan et al. ,2021), video classiﬁcation( Zhang and Peng ,
+2018;Bhardwaj et al. ,2019), visual question answering
+(Mun et al. ,2018;Aditya et al. ,2019) and anomaly
+detection ( Bergmann et al. ,2020). Since knowledge
+distillation in classiﬁcation task is fundamental for
+other tasks, we brieﬂy review knowledge distillation in
+challenging image classiﬁcation settings, such as face
+recognition and action recognition.
+Existing KD-based face recognition methods focus
+on not only eﬃcient deployment but also competi-
+tive recognitionaccuracy( Luo et al. ,2016;Kong et al. ,
+2019;Yan et al. ,2019;Ge et al. ,2018;Wang et al. ,
+2018b,2019c;Duong et al. ,2019;Wang et al. ,2017,
+2020b;Zhang et al. ,2020b). Speciﬁcally, in ( Luo et al. ,
+2016), the knowledge from the chosen informative
+neuronsoftophintlayeroftheteachernetworkistrans-
+ferred into the student network. A teacher weighting
+strategy with the loss of feature representations from
+
+20 Jianping Gou1et al.
+hint layerswas designed for knowledgetransfer to avoid
+the incorrect supervision by the teacher ( Wang et al. ,
+2018b). A recursive knowledge distillation method was
+designed by using a previous student network to ini-
+tialize the next one ( Yan et al. ,2019). Since most face
+recognition methods perform the open-set recognition,
+i.e., the classes/identities on test set are unknown to
+the training set, the face recognitioncriteria areusually
+distance metrics between feature representations of
+positive and negtive samples, e.g., the angular loss in
+(Duong et al. ,2019) and the correlated embedding loss
+in (Wu et al. ,2020).
+Toimprovelow-resolutionfacerecognitionaccuracy,
+the knowledge distillation framework is developed by
+usingarchitecturesbetweenhigh-resolutionfaceteacher
+and low-resolution face student for model accelera-
+tionandimprovedclassiﬁcationperformance( Ge et al. ,
+2018;Wang et al. ,2019c;Kong et al. ,2019;Ge et al. ,
+2020). Speciﬁcally, Ge et al. (2018) proposeda selective
+knowledge distillation method, in which the teacher
+network for high-resolution face recognition selectively
+transfers its informative facial features into the student
+network for low-resolution face recognition through
+sparsegraphoptimization.In( Kong et al. ,2019),cross-
+resolution face recognition was realized by designing a
+resolution invariant model unifying both face halluci-
+nation and heterogeneous recognition sub-nets. To get
+eﬃcient and eﬀective low resolution face recognition
+model, the multi-kernel maximum mean discrepancy
+between student and teacher networks was adopted
+as the feature loss ( Wang et al. ,2019c). In addition,
+the KD-based face recognition can be extended to face
+alignment and veriﬁcation by changing the losses in
+knowledge distillation ( Wang et al. ,2017).
+Recently, knowledge distillation has been used suc-
+cessfully for solving the complex image classiﬁcation
+problems ( Zhu et al. ,2019;Bagherinezhad et al. ,2018;
+Peng et al. ,2019b;Li and Hoiem ,2017;Chen et al. ,
+2018a;Wang et al. ,2019b;Mukherjee et al. ,2019). For
+incomplete, ambiguous and redundant image labels,
+the label reﬁnery model through self-distillation and
+label progression is proposed to learn soft, informative,
+collective and dynamic labels for complex image classi-
+ﬁcation ( Bagherinezhad et al. ,2018). To address catas-
+trophic forgetting with CNN in a variety of image clas-
+siﬁcation tasks, a learning without forgetting method
+for CNN, including both knowledge distillation and
+lifelong learning is proposed to recognize a new image
+task and to preserve the original tasks ( Li and Hoiem ,
+2017). For improving image classiﬁcation accuracy,
+Chen et al. (2018a) proposed the feature maps-based
+knowledge distillation method with GAN. It transfers
+knowledge from feature maps to a student. Usingknowledgedistillation, a visual interpretation and diag-
+nosisframeworkthatuniﬁestheteacher-studentmodels
+for interpretation and a deep generative model for
+diagnosis is designed for image classiﬁers ( Wang et al. ,
+2019b). Similar to the KD-based low-resolution face
+recognition, Zhu et al. (2019) proposed deep feature
+distillation for the low-resolution image classiﬁcation,
+in which the output features of a student match that of
+teacher.
+AsarguedinSection 5.3,knowledgedistillationwith
+the teacher-student structure can transfer and preserve
+the cross-modality knowledge. Eﬃcient and eﬀective
+action recognition under its cross-modal task scenarios
+can be successfully realized ( Thoker and Gall ,2019;
+Luo et al. ,2018;Garcia et al. ,2018;Hao and Zhang ,
+2019;Wu et al. ,2019b;Zhang et al. ,2020c). These
+methods are the examples of spatiotemporal modality
+distillation with a diﬀerent knowledge transfer for
+action recognition. Examples include mutual teacher-
+student networks ( Thoker and Gall ,2019), multiple
+stream networks ( Garcia et al. ,2018), spatiotemporal
+distilled dense-connectivity network ( Hao and Zhang ,
+2019), graph distillation ( Luo et al. ,2018) and multi-
+teacher to multi-student networks ( Wu et al. ,2019b;
+Zhang et al. ,2020c). Among these methods, the light-
+weight student can distill and share the knowledge
+information from multiple modalities stored in the
+teacher.
+Wesummarizetwomainobservationsofdistillation-
+based visual recognition applications, as follows.
+•Knowledgedistillation provides eﬃcient and eﬀective
+teacher-student learning for a variety of diﬀerent vi-
+sual recognition tasks, because a lightweight student
+network can be easily trained under the guidance of
+the high-capacity teacher networks.
+•Knowledge distillation can make full use of the
+diﬀerent types of knowledge in complex data sources,
+such as cross-modality data, multi-domain data and
+multi-task data and low-resolution data, because of
+ﬂexible teacher-student architectures and knowledge
+transfer.
+7.2 KD in NLP
+Conventional language models such as BERT are very
+time consuming and resource consuming with com-
+plex cumbersome structures. Knowledge distillation is
+extensively studied in the ﬁeld of natural language
+processing (NLP), in order to obtain the lightweight,
+eﬃcient and eﬀective language models. More and more
+KD methods are proposed for solving the numer-
+ous NLP tasks ( Liu et al. ,2019b;Gordon and Duh ,
+
+Knowledge Distillation: A Survey 21
+2019;Haidar and Rezagholizadeh ,2019;Yang et al. ,
+2020d;Tang et al. ,2019;Hu et al. ,2018;Sun et al. ,
+2019;Nakashole and Flauger ,2017;Jiao et al. ,2020;
+Wang et al. ,2018d;Zhou et al. ,2019a;Sanh et al. ,2019;
+Turc et al. ,2019;Arora et al. ,2019;Clark et al. ,2019;
+Kim and Rush ,2016;Mou et al. ,2016;Liu et al. ,2019f;
+Hahn and Choi ,2019;Tan et al. ,2019;Kuncoro et al. ,
+2016;Cui et al. ,2017;Wei et al. ,2019;Freitag et al. ,
+2017;Shakeri et al. ,2019;Aguilar et al. ,2020;Fu et al.,
+2021;Yang et al. ,2020d;Zhang et al. ,2021b;Chen et al. ,
+2020b;Wang and Du ,2021). The existing NLP tasks
+using KD contain neural machine translation (NMT)
+(Hahn and Choi ,2019;Zhou et al. ,2019a;Li et al.,
+2021;Kim and Rush ,2016;Gordon and Duh ,2019;
+Tan et al. ,2019;Wei et al. ,2019;Freitag et al. ,2017;
+Zhang et al. ,2021b),textgeneration( Chen et al. ,2020b;
+Haidar and Rezagholizadeh ,2019), question answering
+system(Hu et al. ,2018;Wang et al. ,2018d;Arora et al. ,
+2019;Yang et al. ,2020d), event detection ( Liu et al. ,
+2019b), document retrieval ( Shakeri et al. ,2019), text
+recognition ( Wang and Du ,2021) and so on. Among
+these KD-based NLP methods, most of them belong to
+natural language understanding (NLU), and many of
+these KD methods for NLU are designed as the task-
+speciﬁc distillation( Tang et al. ,2019;Turc et al. ,2019;
+Mou et al. ,2016) and multi-task distillation ( Liu et al. ,
+2019f;Yang et al. ,2020d;Sanh et al. ,2019;Clark et al. ,
+2019). In what follows, we describe KD research works
+for neural machine translation and then for extending
+a typical multilingual representation model entitled
+bidirectionalencoderrepresentationsfromtransformers
+( or BERT) ( Devlin et al. ,2019) in NLU.
+In natural language processing, neural machine
+translation is the hottest application. However, the
+existing NMT models with competitive performance is
+very large. To obtain lightweight NMT, there are many
+extended knowledgedistillation methods forneuralma-
+chine translation ( Hahn and Choi ,2019;Zhou et al. ,
+2019a;Kim and Rush ,2016;Gordon and Duh ,2019;
+Wei et al. ,2019;Freitag et al. ,2017;Tan et al. ,2019).
+Recently, Zhou et al. (2019a) empirically proved the
+better performanceofthe KD-basednon-autoregressive
+machine translation (NAT) model largely relies on its
+capacity and the distilled data via knowledge transfer.
+Gordon and Duh (2019) explained the good perfor-
+mance of sequence-level knowledge distillation from
+the perspective of data augmentation and regulariza-
+tion. In ( Kim and Rush ,2016), the eﬀective word-level
+knowledge distillation is extended to the sequence-
+level one in the sequence generation scenario of NMT.
+The sequence generation student model mimics the
+sequence distribution of the teacher. To overcome the
+multilingualdiversity, Tan et al. (2019)proposedmulti-teacherdistillation,inwhich multipleindividual models
+for handling bilingual pairs are teacher and a mul-
+tilingual model is student. To improve the transla-
+tion quality, an ensemble of mutiple NMT models
+as teacher supervise the student model with a data
+ﬁltering method Freitag et al. (2017). To improve the
+performance of machine translation and machine read-
+ing tasks, ( Wei et al. ,2019) proposed a novel online
+knowledge distillation method, which addresses the
+unstableness of the training process and the decreasing
+performance on each validation set. In this online KD,
+the best evaluated model during training is chosen as
+teacherandupdated byanysubsequentbettermodel.If
+the next model had the poor performance, the current
+teacher model would guide it.
+As a multilingual representation model, BERT has
+attracted attention in natural language understand-
+ing (Devlin et al. ,2019), but it is also a cumber-
+some deep model that is not easy to be deployed.
+To address this problem, several lightweight variations
+of BERT (called BERT model compression) using
+knowledge distillation are proposed ( Sun et al. ,2019;
+Jiao et al. ,2020;Tang et al. ,2019;Sanh et al. ,2019;
+Wang et al. ,2020a;Liu et al. ,2020b;Fu et al.,2021).
+Sun et al. (2019) proposed patient knowledge distilla-
+tionforBERTmodelcompression(BERT-PKD),which
+is used for sentiment classiﬁcation, paraphrase similar-
+ity matching, natural language inference, and machine
+reading comprehension. In the patient KD method, the
+feature representations of the [CLS] token from the
+hint layers of teacher are transferred to the student.
+To accelerate language inference, Jiao et al. (2020)
+proposed TinyBERT that is two-stage transformer
+knowledge distillation. It contains general-domain and
+task-speciﬁc knowledge distillation. For sentence clas-
+siﬁcation and matching, Tang et al. (2019) proposed
+task-speciﬁc knowledge distillation from the BERT
+teacher model into a bidirectional long short-term
+memory network (BiLSTM). In ( Sanh et al. ,2019), a
+lightweight student model called DistilBERT with the
+samegenericstructureasBERTisdesignedandlearned
+on a variety of tasks of NLP. In ( Aguilar et al. ,2020),
+a simpliﬁed student BERT is proposed by using the
+internal representations of a large teacher BERT via
+internal distillation.
+Furthermore, some typical KD methods for NLP
+with diﬀerent perspectives are represented below. For
+question answering, to improve the eﬃciency and ro-
+bustness of machine reading comprehension, Hu et al.
+(2018) proposedan attention-guided answerdistillation
+method, which fuses generic distillation and answer
+distillation to avoid confusing answers. For a task-
+speciﬁc distillation ( Turc et al. ,2019), the performance
+
+22 Jianping Gou1et al.
+of knowledge distillation with the interactions among
+pre-training, distillation and ﬁne-tuning for the com-
+pact student model is studied. The proposed pre-
+trained distillation performs well in sentiment classiﬁ-
+cation, natural language inference, textual entailment.
+For a multi-task distillation in the context of natu-
+ral language understanding, Clark et al. (2019) pro-
+posed the single-multi born-again distillation, which is
+based on born-again neural networks ( Furlanello et al. ,
+2018). Single-task teachers teach a multi-task stu-
+dent. For multilingual representations, knowledge dis-
+tillation transfers knowledge among the multi-lingual
+word embeddings for bilingual dictionary induction
+(Nakashole and Flauger ,2017). For low-resource lan-
+guages, knowledge transfer is eﬀective across ensembles
+of multilingual models ( Cui et al. ,2017).
+Several observations about knowledge distillation
+for natural language processing are summarized as
+follows.
+•Knowledge distillation provides eﬃcient and eﬀective
+lightweightlanguagedeepmodels.Thelarge-capacity
+teacher model can transfer the rich knowledge from
+a large number of diﬀerent kinds of language data to
+train a small student model, so that the student can
+quickly complete many language tasks with eﬀective
+performance.
+•The teacher-student knowledge transfer can easily
+and eﬀectively solve many multilingual tasks, consid-
+ering that knowledge from multilingual models can
+be transferred and shared by each other.
+•Indeeplanguagemodels,thesequenceknowledgecan
+be eﬀectively transferred from large networks into
+small networks.
+7.3 KD in Speech Recognition
+In the ﬁeld of speech recognition, deep neural acous-
+tic models have attracted attention and interest due
+to their powerful performance. However, more and
+more real-time speech recognition systems are de-
+ployed in embedded platforms with limited compu-
+tational resources and fast response time. The state-
+of-the-art deep complex models cannot satisfy the
+requirement of such speech recognition scenarios. To
+satisfy these requirements, knowledge distillation is
+widely studied and applied in many speech recog-
+nition tasks. There are many knowledge distillation
+systems for designing lightweight deep acoustic models
+for speech recognition ( Chebotar and Waters ,2016;
+Wong and Gales ,2016;Chan et al. ,2015;Price et al. ,
+2016;Fukuda et al. ,2017;Bai et al. ,2019;Ng et al. ,
+2018;Albanie et al. ,2018;Lu et al.,2017;Shi et al. ,2019a;Roheda et al. ,2018;Shi et al. ,2019b;Gao et al. ,
+2019;Ghorbani et al. ,2018;Takashima et al. ,2018;
+Watanabe et al. ,2017;Shi et al. ,2019c;Asami et al. ,
+2017;Huang et al. ,2018;Shen et al. ,2018;Perez et al. ,
+2020;Shen et al. ,2019c;Oord et al. ,2018;Kwon et al. ,
+2020;Shen et al. ,2020). In particular, these KD-based
+speech recognition applications have spoken language
+identiﬁcation ( Shen et al. ,2018,2019c,2020), audio
+classiﬁcation( Gao et al. ,2019;Perez et al. ,2020),text-
+independentspeakerrecognition( Ng et al. ,2018),speech
+enhancement ( Watanabe et al. ,2017), acoustic event
+detection( Price et al. ,2016;Shi et al. ,2019a,b),speech
+synthesis ( Oord et al. ,2018) and so on.
+Most existing knowledge distillation methods for
+speech recognition, use teacher-student architectures
+to improve the eﬃciency and recognition accuracy of
+acoustic models ( Chan et al. ,2015;Watanabe et al. ,
+2017;Chebotar and Waters ,2016;Shen et al. ,2019c;
+Lu et al.,2017;Shen et al. ,2018,2020;Gao et al. ,2019;
+Shi et al. ,2019c,a;Perez et al. ,2020). Using a recur-
+rent neural network (RNN) for holding the temporal
+informationfrom speech sequences,the knowledgefrom
+the teacher RNN acoustic model is transferred into a
+small student DNN model ( Chan et al. ,2015). Better
+speech recognition accuracy is obtained by combining
+multiple acoustic modes. The ensembles of diﬀerent
+RNNs with diﬀerent individual training criteria are
+designed to train a student model through knowledge
+transfer( Chebotar and Waters ,2016). Thelearnedstu-
+dent model performs well on 2,000-hour large vocabu-
+lary continuous speech recognition (LVCSR) tasks in
+5 languages. To strengthen the generalization of the
+spoken language identiﬁcation (LID) model on short
+utterances, the knowledge of feature representations of
+the long utterance-based teacher network is transferred
+intotheshortutterance-basedstudentnetworkthatcan
+discriminate short utterances and perform well on the
+short duration utterance-based LID tasks ( Shen et al. ,
+2018). To further improve the performance of short
+utterance-based LID, an interactive teacher-student
+online distillation learning is proposed to enhance the
+performance of the feature representations of short
+utterances ( Shen et al. ,2019c). The LID performance
+on short utterances is also improved by distilling in-
+ternal representation knowledge of teacher on longer
+utterances into the one of student on short utterances
+(Shen et al. ,2020).
+Meanwhile,foraudioclassiﬁcation,amulti-levelfea-
+turedistillation method is developedand an adversarial
+learning strategy is adopted to optimize the knowledge
+transfer ( Gao et al. ,2019). To improve noise robust
+speech recognition, knowledge distillation is employed
+as the tool of speech enhancement ( Watanabe et al. ,
+
+Knowledge Distillation: A Survey 23
+2017). In (Perez et al. ,2020), a audio-visual multi-
+modalknowledgedistillationmethodisproposed.knowl-
+edge is transferred from the teacher models on visual
+and acoustic data into a student model on audio
+data. In essence, this distillation shares the cross-
+modal knowledge among the teachers and students
+(Perez et al. ,2020;Albanie et al. ,2018;Roheda et al. ,
+2018).Foreﬃcientacousticeventdetection,aquantized
+distillation method is proposed by using both knowl-
+edge distillation and quantization ( Shi et al. ,2019a).
+The quantized distillation transfers knowledge from
+a large CNN teacher model with better detection
+accuracy into a quantized RNN student model.
+Unlike most existing traditional frame-level KD
+methods,sequence-levelKDcanperformbetterin some
+sequence models for speech recognition,such as connec-
+tionisttemporalclassiﬁcation(CTC)( Wong and Gales ,
+2016;Takashima et al. ,2018;Huang et al. ,2018). In
+(Huang et al. ,2018), sequence-level KD is introduced
+into connectionist temporal classiﬁcation, in order to
+match an output label sequence used in the training
+of teacher model and the input speech frames used
+in distillation. In ( Wong and Gales ,2016), the eﬀect
+of speech recognition performance on frame-level and
+sequence-level student-teacher training is studied and a
+new sequence-level student-teacher training method is
+proposed. The teacher ensemble is constructed by using
+sequence-level combination instead of frame-level com-
+bination. To improve the performance of unidirectional
+RNN-based CTC for real-time speech recognition, the
+knowledge of a bidirectional LSTM-based CTC teacher
+model is transferred into a unidirectional LSTM-based
+CTC student model via frame-level KD and sequence-
+level KD ( Takashima et al. ,2018).
+Moreover, knowledge distillation can be used to
+solvesomespecialissuesinspeechrecognition( Bai et al. ,
+2019;Asami et al. ,2017;Ghorbani et al. ,2018). To
+overcome overﬁtting issue of DNN acoustic models
+when data are scarce, knowledge distillation is em-
+ployed as a regularization way to train adapted model
+with the supervision of the source model ( Asami et al. ,
+2017). The ﬁnal adapted model achieves better perfor-
+mance on three real acoustic domains. To overcome the
+degradation of the performance of non-native speech
+recognition, an advanced multi-accent student model
+is trained by distilling knowledge from the multi-
+ple accent-speciﬁc RNN-CTC models ( Ghorbani et al. ,
+2018).Inessence,knowledgedistillationin( Asami et al. ,
+2017;Ghorbani et al. ,2018) realizes the cross-domain
+knowledge transfer. To solve the complexity of fus-
+ing the external language model (LM) into sequence-
+to-sequence model (Seq2seq) for speech recognition,
+knowledgedistillationisemployedasaneﬀectivetooltointegrate a LM (teacher) into Seq2seq model (student)
+(Bai et al. ,2019). The trained Seq2seq model can
+reduce character error rates in sequence-to-sequence
+speech recognition.
+In summary, several observations on knowledge
+distillation-based speech recognition can be concluded
+as follows.
+•The lightweight student model can satisfy the practi-
+cal requirements of speech recognition, such as real-
+time responses, use of limited resources and high
+recognition accuracy.
+•Manyteacher-studentarchitecturesarebuilt onRNN
+models because of the temporal property of speech
+sequences. In general, the RNN models are chosen
+as the teacher, which can well preserve and transfer
+the temporal knowledge from real acoustic data to a
+student model.
+•Sequence-level knowledge distillation can be well
+applied to sequence models with good performance.
+In fact, the frame-level KD always uses the response-
+based knowledge, but sequence-level KD usually
+transfers the feature-based knowledge from hint lay-
+ers of teacher models.
+•Knowledge distillation using teacher-student knowl-
+edge transfer can easily solve the cross-domain or
+cross-modal speech recognition in applications such
+as multi-accent and multilingual speech recognition.
+7.4 KD in Other Applications
+The full and correct leverages of external knowledge,
+such as in a user review or in images, play a very
+important role in the eﬀectiveness of deep recommen-
+dation models. Reducing the complexity and improving
+the eﬃciency of deep recommendation models is also
+very necessary. Recently, knowledge distillation has
+been successfully applied in recommender systems for
+deep model compression and acceleration ( Chen et al. ,
+2018b;Tang and Wang ,2018;Pan et al. ,2019). In
+(Tang and Wang ,2018), knowledge distillation is ﬁrst
+introduced into the recommender systems and called
+ranking distillation because the recommendation is
+expressed as a ranking problem. Chen et al. (2018b)
+proposed an adversarial knowledge distillation method
+for eﬃcient recommendation. A teacher as the right
+review predication network supervises the student as
+user-item prediction network (generator). The student
+learning is adjusted by adversarial adaption between
+teacher and student networks. Unlike distillation in
+(Chen et al. ,2018b;Tang and Wang ,2018),Pan et al.
+(2019) designed a enhanced collaborative denoising
+autoencoder (ECAE) model for recommender systems
+
+24 Jianping Gou1et al.
+via knowledge distillation to capture useful knowledge
+from user feedbacks and to reduce noise. The uniﬁed
+ECAE framework contains a generation network, a
+retraining network and a distillation layer that trans-
+fers knowledge and reduces noise from the generation
+network.
+Using the natural characteristic of knowledge dis-
+tillation with teacher-student architectures, knowledge
+distillation is used as an eﬀective strategy to solve
+adversarial attacks or perturbations of deep models
+(Papernot et al. ,2016;Ross and Doshi-Velez ,2018;Goldblum et al. ,
+2020;Gil et al. ,2019) and the issue of the unavailable
+data due to the privacy, conﬁdentiality and secu-
+rity concerns ( Lopes et al. ,2017;Papernot et al. ,2017;
+Wang et al. ,2019a;Bai et al. ,2020;Vongkulbhisal et al. ,
+2019). To be speciﬁc, the perturbations of the adversar-
+ial samples can be overcome by the robust outputs of
+theteachernetworksviadistillation( Ross and Doshi-Velez ,
+2018;Papernot et al. ,2016). To avoid exposing the
+private data, multiple teachers access subsets of the
+sensitive or unlabelled data and supervise the student
+(Papernot et al. ,2017;Vongkulbhisal et al. ,2019). To
+address the issue of privacy and security, the data to
+train the student network is generated by using the
+layer activations or layer spectral activations of the
+teacher network via data-free distillation ( Lopes et al. ,
+2017). To protect data privacy and prevent intellec-
+tual piracy, Wang et al. (2019a) proposed a private
+model compression framework via knowledge distil-
+lation. The student model is applied to public data
+while the teacher model is applied to both sensitive
+and public data. This private knowledge distillation
+adopts privacy loss and batch loss to further improve
+privacy. To consider the compromise between privacy
+and performance, Bai et al. (2020) developed a few
+shot network compression method via a novel layer-
+wise knowledge distillation with few samples per class.
+Of course, there are other special interesting applica-
+tions of knowledge distillation, such as neural architec-
+ture search ( Macko et al. ,2019;Bashivan et al. ,2019),
+interpretability of deep neural networks ( Liu et al. ,
+2018b), and federated learning ( Bistritz et al. ,2020;
+Lin et al. ,2020;Seo et al. ,2020;He et al.,2020a).
+8 Conclusion and Discussion
+Knowledgedistillationanditsapplicationshavearoused
+considerable attention in recent few years. In this
+paper,wepresentacomprehensivereviewonknowledge
+distillation,fromtheperspectivesofknowledge,distilla-
+tion schemes, teacher-student architectures, distillation
+algorithms, performance comparison and applications.Below, we discuss the challenges of knowledge distilla-
+tion and provide some insights on the future research
+of knowledge distillation.
+8.1 Challenges
+For knowledge distillation, the key is to 1) extract
+rich knowledge from the teacher and 2) to transfer
+the knowledge from the teacher to guide the training
+of the student. Therefore, we discuss the challenges
+in knowledge distillation from the followings aspects:
+the quality of knowledge, the types of distillation, the
+design of the teacher-student architectures, and the
+theory behind knowledge distillation.
+Most KD methods leverage a combination of dif-
+ferent kinds of knowledge, including response-based,
+feature-based, and relation-based knowledge. There-
+fore, it is important to know the inﬂuence of each
+individual type of knowledge and to know how dif-
+ferent kinds of knowledge help each other in a com-
+plementary manner. For example, the response-based
+knowledge has a similar motivation to label smoothing
+and the model regularization ( Kim and Kim ,2017;
+Muller et al. ,2019;Ding et al. ,2019); The featured-
+based knowledge is often used to mimic the interme-
+diate process of the teacher and the relation-based
+knowledge is used to capture the relationships across
+diﬀerent samples. To this end, it is still challenging
+to model diﬀerent types of knowledge in a uniﬁed and
+complementaryframework.Forexample,theknowledge
+from diﬀerent hint layers may have diﬀerent inﬂuences
+on the training of the student model: 1) response-
+based knowledge is from the last layer; 2) feature-based
+knowledge from the deeper hint/guided layers may
+suﬀer from over-regularization ( Romero et al. ,2015).
+How to transfer the rich knowledgefrom the teacher
+to a student is a key step in knowledge distillation.
+Generally, the existing distillation methods can be
+categorized into oﬄine distillation, online distillation
+and self distillation. Oﬄine distillation is usually used
+to transfer knowledge from a complex teacher model,
+while the teacher model and the student model are
+comparable in the settings of online distillation and
+self distillation. To improve the eﬃcacy of knowledge
+transfer, the relationships between the model complex-
+ity and existing distillation schemes or other novel
+distillation schemes ( Sun et al. ,2021) should be further
+investigated.
+Currently, most KD methods focus on new types
+of knowledge or distillation loss functions, leaving the
+designoftheteacher-studentarchitecturespoorlyinves-
+tigated ( Nowak and Corso ,2018;Crowley et al. ,2018;
+Kang et al. ,2020;Liu et al. ,2019i;Ashok et al. ,2018;
+
+Knowledge Distillation: A Survey 25
+Liu et al. ,2019a). In fact, apart from the knowledge
+and distillation algorithms, the relationship between
+the structures of the teacher and the student also
+signiﬁcantly inﬂuences the performance of knowledge
+distillation. For example, on one hand, some recent
+works ﬁnd that the student model can learn little
+from some teacher models due to the model capac-
+ity gap between the teacher model and the student
+model (Zhang et al. ,2019b;Kang et al. ,2020); On the
+other hand, from some early theoretical analysis on
+the capacity of neural networks, shallow networks are
+capable of learning the same representation as deep
+neural networks ( Ba and Caruana ,2014). Therefore,
+the design of an eﬀective student model or construction
+of a proper teacher model are still challenging problems
+in knowledge distillation.
+Despite a huge number of the knowledge distil-
+lation methods and applications, the understanding
+of knowledge distillation including theoretical expla-
+nations and empirical evaluations remains insuﬃcient
+(Lopez-Paz et al. ,2016;Phuong and Lampert ,2019a;
+Cho and Hariharan ,2019). For example, distillation
+can be viewed as a form of learning with privileged
+information ( Lopez-Paz et al. ,2016). The assumption
+of linear teacher and student models enables the study
+of the theoretical explanations of characteristics of the
+student learning via distillation ( Phuong and Lampert ,
+2019a). Furthermore, some empirical evaluations and
+analysis on the eﬃcacy of knowledge distillation were
+performed by Cho and Hariharan (2019). However, a
+deep understanding of generalizability of knowledge
+distillation, especially how to measure the quality
+of knowledge or the quality of the teacher-student
+architecture, is still very diﬃcult to attain.
+8.2 Future Directions
+In order to improve the performance of knowledge
+distillation, the most important factors include what
+kindofteacher-studentnetworkarchitecture,whatkind
+of knowledge is learned from the teacher network, and
+where is distilled into the student network.
+The model compression and acceleration methods
+for deep neural networks usually fall into four diﬀerent
+categories, namely parameter pruning and sharing,
+low-rank factorization, transferred compact convolu-
+tional ﬁlters and knowledge distillation ( Cheng et al. ,
+2018). In existing knowledge distillation methods, there
+are only a few related works discussing the combi-
+nation of knowledge distillation and other kinds of
+compressing methods. For example, quantized knowl-
+edge distillation, which can be seen as a parameter
+pruning method, integrates network quantization intothe teacher-student architectures ( Polino et al. ,2018;
+Mishra and Marr ,2018;Wei et al. ,2018). Therefore,
+to learn eﬃcient and eﬀective lightweight deep models
+for the deployment on portable platforms, the hybrid
+compression methods via both knowledge distillation
+and other compressing techniques are necessary, since
+most compressing techniques require a re-training/ﬁne-
+tuning process. Furthermore, how to decide the proper
+orders for applying diﬀerent compressing methods will
+be an interesting topic for future study.
+Apart from model compression for acceleration for
+deep neural networks, knowledge distillation also can
+be used in other problems because of the natural
+characteristics of knowledge transfer on the teacher-
+student architecture. Recently, knowledge distillation
+has been applied to the data privacy and security
+(Wang et al. ,2019a), adversarial attacks of deep mod-
+els(Papernot et al. ,2016),cross-modalities( Gupta et al. ,
+2016), multiple domains ( Asami et al. ,2017), catas-
+trophicforgetting( Lee et al. ,2019b),acceleratinglearn-
+ing of deep models ( Chen et al. ,2016), eﬃciency of
+neural architecture search ( Bashivan et al. ,2019), self-
+supervision ( Noroozi et al. ,2018), and data augmen-
+tation (Lee et al. ,2019a;Gordon and Duh ,2019). An-
+otherinterestingexampleisthattheknowledgetransfer
+from the small teacher networks to a large student net-
+work can accelerate the student learning ( Chen et al. ,
+2016). This is very quite diﬀerent from vanilla knowl-
+edge distillation. The feature representations learned
+from unlabelled data by a large model can also super-
+vise the target model via distillation ( Noroozi et al. ,
+2018). To this end, the extensions of knowledge dis-
+tillation for other purposes and applications might be
+a meaningful future direction.
+The learning of knowledge distillation is similar
+to the human beings learning. It can be practicable
+to popularize the knowledge transfer to the classic
+and traditional machine learning methods ( Zhou et al. ,
+2019b;Gong et al. ,2018;You et al. ,2018;Gong et al. ,
+2017). For example, traditional two-stage classiﬁca-
+tion is felicitous cast to a single teacher single stu-
+dent problem based on the idea of knowledge dis-
+tillation ( Zhou et al. ,2019b). Furthermore, knowledge
+distillation can be ﬂexibly deployed to various excel-
+lent learning schemes, such as the adversarial learning
+(Liu et al. ,2018), auto machine learning ( Macko et al. ,
+2019;Fakoor et al. ,2020), label noise ﬁltering learn-
+ing (Xia et al. ,2018), lifelong learning ( Zhai et al. ,
+2019), and reinforcement learning ( Ashok et al. ,2018;
+Xu et al. ,2020c;Zhao and Hospedales ,2020). There-
+fore, it will be useful to integrate knowledge distillation
+with other learning schemes for practical challenges in
+the future.
+
+26 Jianping Gou1et al.
+References
+Aditya, S., Saha, R., Yang, Y. & Baral, C. (2019).
+Spatial knowledgedistillation to aidvisual reasoning.
+In:WACV.
+Aguilar, G., Ling, Y., Zhang, Y., Yao, B., Fan, X. &
+Guo, E. (2020). Knowledge distillation from internal
+representations. In: AAAI.
+Aguinaldo, A., Chiang, P. Y., Gain, A., Patil,
+A., Pearson, K. & Feizi, S. (2019). Compressing
+gans using knowledge distillation. arXiv preprint
+arXiv:1902.00159 .
+Ahn, S., Hu, S., Damianou, A., Lawrence, N. D. &
+Dai,Z.(2019).Variationalinformationdistillationfor
+knowledge transfer. In: CVPR.
+Albanie, S., Nagrani, A., Vedaldi, A. & Zisserman, A.
+(2018). Emotion recognition in speech using cross-
+modal transfer in the wild. In: ACM MM .
+Allen-Zhu, Z., Li, Y., & Liang, Y. (2019). Learning and
+generalization in overparameterizedneural networks,
+going beyond two layers. In: NeurIPS .
+Anil, R.,Pereyra,G., Passos,A., Ormandi,R.,Dahl, G.
+E.. & Hinton, G. E. (2018). Large scale distributed
+neural network training through online distillation.
+In:ICLR.
+Arora, S., Cohen, N., & Hazan, E. (2018). On the
+optimization of deep networks: Implicit acceleration
+by overparameterization. In: ICML.
+Arora, S., Khapra, M. M. & Ramaswamy,H. G. (2019).
+On knowledge distillation from complex networks for
+response prediction. In: NAACL-HLT .
+Asami, T., Masumura, R., Yamaguchi, Y., Masataki,
+H. & Aono, Y. (2017). Domain adaptation of dnn
+acoustic models using knowledge distillation. In:
+ICASSP.
+Ashok, A., Rhinehart, N., Beainy, F. & Kitani, K. M.
+(2018). N2N learning: Network to network compres-
+sion via policy gradient reinforcement learning. In:
+ICLR.
+Asif, U., Tang, J. & Harrer, S. (2020). Ensemble
+knowledge distillation for learning improved and
+eﬃcient networks. In: ECAI.
+Ba, J. & Caruana, R. (2014). Do deep nets really need
+to be deep? In: NeurIPS .
+Bagherinezhad, H., Horton, M., Rastegari, M. &
+Farhadi, A. (2018). Label reﬁnery: Improving
+imagenet classiﬁcation through label progression.
+arXiv preprint arXiv:1805.02641 .
+Bai, H., Wu, J., King, I. & Lyu, M. (2020). Few shot
+network compression via cross distillation. In: AAAI.
+Bai,Y.,Yi,J.,Tao,J.,Tian,Z.&Wen,Z.(2019).Learn
+spelling from teachers: transferring knowledge from
+language models to sequence-to-sequence speechrecognition. In: Interspeech .
+Bashivan, P., Tensen, M. & DiCarlo, J. J. (2019).
+Teacher guided architecture search. In: ICCV.
+Belagiannis, V., Farshad, A. & Galasso, F. (2018).
+Adversarial network compression. In: ECCV.
+Bengio, Y., Courville, A., & Vincent, P. (2013). Rep-
+resentation learning: A review and new perspectives.
+IEEE TPAMI 35(8): 1798–1828.
+Bergmann, P., Fauser, M., Sattlegger, D., & Steger,
+C. (2020). Uninformed students: Student-teacher
+anomaly detection with discriminative latent embed-
+dings. In: CVPR.
+Bhardwaj, S., Srinivasan, M. & Khapra, M. M. (2019).
+Eﬃcient video classiﬁcation using fewer frames. In:
+CVPR.
+Bistritz, I., Mann, A., & Bambos, N. (2020). Dis-
+tributed Distillation for On-Device Learning. In:
+NeurIPS .
+Bohdal,O.,Yang,Y., &Hospedales,T.(2020).Flexible
+Dataset Distillation: Learn Labels Instead of Images.
+arXiv preprint arXiv:2006.08572 .
+Boo,Y., Shin, S., Choi, J., & Sung, W. (2021).Stochas-
+tic Precision Ensemble: Self-Knowledge Distillation
+for Quantized Deep Neural Networks. In: AAAI.
+Brutzkus, A., & Globerson, A. (2019). Why do Larger
+Models Generalize Better? A TheoreticalPerspective
+via the XOR Problem. In: ICML.
+Bucilua, C., Caruana, R. & Niculescu-Mizil, A. (2006).
+Model compression. In: SIGKDD .
+Caccia, M., Rodriguez, P., Ostapenko, O., Normandin,
+F., Lin, M., Caccia, L., Laradji, I., Rish, I., Lacoste,
+A., Vazquez D., & Charlin, L. (2020). Online
+Fast Adaptation and Knowledge Accumulation
+(OSAKA): a New Approach to Continual Learning.
+In:NeurIPS .
+Chan, W., Ke, N. R. & Lane, I. (2015). Transferring
+knowledge from a rnn to a DNN. arXiv preprint
+arXiv:1504.01483 .
+Chawla, A., Yin, H., Molchanov, P., & Alvarez, J.
+(2021). Data-Free Knowledge Distillation for Object
+Detection. In: WACV.
+Chebotar,Y. & Waters, A. (2016).Distilling knowledge
+from ensembles of neural networks for speech
+recognition. In: Interspeech .
+Chen, D., Mei, J. P., Wang, C., Feng, Y. & Chen, C.
+(2020a) Online knowledge distillation with diverse
+peers. In: AAAI.
+Chen, D., Mei, J. P., Zhang, Y., Wang, C., Wang, Z.,
+Feng, Y., & Chen, C. (2021).Cross-LayerDistillation
+with Semantic Calibration. In: AAAI.
+Chen, G., Choi, W., Yu, X., Han, T., & Chandraker,
+M. (2017). Learning eﬃcient object detection models
+with knowledge distillation. In: NeurIPS.
+
+Knowledge Distillation: A Survey 27
+Chen, H., Wang, Y., Xu, C., Yang, Z., Liu, C., Shi, B.,
+Xu,C.,Xu,C.,&Tian,Q.(2019a).Data-freelearning
+of student networks. In: ICCV.
+Chen, H., Wang, Y., Xu, C., Xu, C. & Tao, D. (2021).
+Learning student networks via feature embedding.
+IEEE TNNLS 32(1): 25-35.
+Chen, T., Goodfellow, I. & Shlens, J. (2016) Net2net:
+Accelerating learning via knowledge transfer. In:
+ICLR.
+Chen, W. C., Chang, C. C. & Lee, C. R. (2018a).
+Knowledge distillation with feature maps for image
+classiﬁcation. In: ACCV.
+Chen,X., Zhang,Y., Xu,H., Qin,Z. &Zha,H. (2018b).
+Adversarial distillation for eﬃcient recommendation
+with external knowledge. ACM TOIS 37(1): 1–28.
+Chen, X., Su, J. & Zhang, J. (2019b). A two-teacher
+tramework for knowledge distillation. In: ISNN.
+Chen, Y., Wang, N. & Zhang, Z. (2018c). Darkrank:
+Accelerating deep metric learning via cross sample
+similarities transfer. In: AAAI.
+Chen, Y. C., Gan, Z., Cheng, Y., Liu, J., & Liu, J.
+(2020b). Distilling knowledge learned in BERT for
+text generation. In: ACL.
+Chen, Y. C., Lin, Y. Y., Yang, M. H., Huang, J. B.
+(2019c). Crdoco: Pixel-level domain transfer with
+cross-domain consistency. In: CVPR.
+Chen, Z. & Liu, B. (2018). Lifelong machine learning.
+Synthesis Lectures on Artiﬁcial Intelligence and
+Machine Learning 12(3): 1–207.
+Chen, Z., Zhu, L., Wan, L., Wang, S., Feng, W., &
+Heng, P. A. (2020c). A Multi-task Mean Teacher for
+Semi-supervised Shadow Detection. In: CVPR.
+Cheng, Y., Wang, D., Zhou, P. & Zhang, T. (2018).
+Model compression and acceleration for deep neural
+networks: The principles, progress, and challenges.
+IEEE Signal Proc Mag 35(1): 126–136.
+Cheng, X., Rao, Z., Chen, Y., & Zhang, Q. (2020).
+Explaining Knowledge Distillation by Quantifying
+the Knowledge. In: CVPR.
+Cho, J. H. & Hariharan, B. (2019). On the eﬃcacy of
+knowledge distillation. In: ICCV.
+Chollet, F. (2017). Xception: Deep learning with
+depthwise separable convolutions. In: CVPR.
+Chung, I., Park, S., Kim, J. & Kwak, N. (2020).
+Feature-map-level online adversarial knowledge dis-
+tillation. In: ICML.
+Clark, K., Luong, M. T., Khandelwal, U., Manning,
+C. D. & Le, Q. V. (2019). Bam! born-again multi-
+task networks for natural language understanding.
+In:ACL.
+Courbariaux, M., Bengio, Y. & David, J. P. (2015).
+Binaryconnect: Training deep neural networks with
+binary weights during propagations. In: NeurIPS .Crowley, E. J., Gray, G. & Storkey, A. J. (2018).
+Moonshine: Distilling with cheap convolutions. In:
+NeurIPS .
+Cui, J., Kingsbury, B., Ramabhadran, B., Saon, G.,
+Sercu, T., Audhkhasi, K. & et al. (2017). Knowledge
+distillation across ensembles of multilingual models
+for low-resource languages. In: ICASSP.
+Cui, Z., Song, T., Wang, Y., & Ji, Q. (2020).
+Knowledge Augmented Deep Neural Networks for
+JointFacialExpressionandActionUnitRecognition.
+In:NeurIPS .
+Cun, X., & Pun, C. M. (2020). Defocus Blur Detection
+via Depth Distillation. In: ECCV.
+Deng, J., Dong, W., Socher, R., Li, L. J., Li, K., & Fei-
+Fei, L. (2009). Imagenet: A large-scale hierarchical
+image database. In: CVPR.
+Denton, E. L., Zaremba, W., Bruna, J., LeCun, Y. &
+Fergus, R. (2014). Exploiting linear structure within
+convolutional networks for eﬃcient evaluation. In:
+NeurIPS .
+Devlin, J., Chang, M. W., Lee, K. & Toutanova, K.
+(2019).Bert: Pre-trainingofdeep bidirectional trans-
+formers for language understanding. In: NAACL-
+HLT.
+Ding, Q., Wu, S., Sun, H., Guo, J. & Xia, ST. (2019).
+Adaptive regularization of labels. arXiv preprint
+arXiv:1908.05474 .
+Do, T., Do, T. T., Tran, H., Tjiputra, E. & Tran, Q.
+D. (2019). Compact trilinear interaction for visual
+question answering. In: ICCV.
+Dong, X. & Yang, Y. (2019). Teacher supervises
+students how to learn from partially labeled images
+for facial landmark detection. In: ICCV.
+Dou, Q., Liu, Q., Heng, P. A., & Glocker, B. (2020).
+Unpaired multi-modal segmentation via knowledge
+distillation. IEEE TMI 39(7): 2415-2425.
+Du, S., You, S., Li, X., Wu, J., Wang, F., Qian, C.,
+& Zhang, C. (2020). Agree to Disagree: Adaptive
+Ensemble Knowledge Distillation in Gradient Space.
+In:NeurIPS .
+Duong, C. N., Luu, K., Quach, K. G. & Le, N.
+(2019.) ShrinkTeaNet: Million-scale lightweight face
+recognition via shrinking teacher-student networks.
+arXiv preprint arXiv:1905.10620 .
+Fakoor, R., Mueller, J. W., Erickson, N., Chaudhari,
+P.,& Smola,A. J. (2020).Fast, Accurate,and Simple
+Models for TabularData via Augmented Distillation.
+In:NeurIPS .
+Flennerhag, S., Moreno, P. G., Lawrence, N. D. &
+Damianou, A. (2019). Transferring knowledge across
+learning processes. In: ICLR.
+Freitag, M., Al-Onaizan, Y. & Sankaran, B. (2017).
+Ensemble distillation for neural machine translation.
+
+28 Jianping Gou1et al.
+arXiv preprint arXiv:1702.01802 .
+Fu, H., Zhou, S., Yang, Q., Tang, J., Liu, G.,
+Liu, K., & Li, X. (2021). LRC-BERT: Latent-
+representation Contrastive Knowledge Distillation
+for Natural Language Understanding. In: AAAI.
+Fukuda, T., Suzuki, M., Kurata, G., Thomas, S., Cui,
+J. & Ramabhadran, B. (2017). Eﬃcient knowledge
+distillation from an ensemble of teachers. In:
+Interspeech .
+Furlanello, T., Lipton, Z., Tschannen, M., Itti, L. &
+Anandkumar,A. (2018).Bornagainneuralnetworks.
+In:ICML.
+Gao, L., Mi, H., Zhu, B., Feng, D., Li, Y. & Peng, Y.
+(2019). An adversarialfeature distillation method for
+audio classiﬁcation. IEEE Access 7: 105319–105330.
+Gao, M., Wang, Y., & Wan, L. (2021). Residual Error
+Based Knowledge Distillation. Neurocomputing 433:
+154-161.
+Gao, Z., Chung, J., Abdelrazek, M., Leung, S., Hau, W.
+K., Xian, Z., Zhang, H., & Li, S. (2020). Privileged
+modality distillation for vessel border detection in
+intracoronary imaging. IEEE TMI 39(5): 1524-1534.
+Garcia, N. C., Morerio, P. & Murino, V. (2018).
+Modality distillation with multiple stream networks
+for action recognition. In: ECCV.
+Ge, S., Zhao, S., Li, C. & Li, J. (2018). Low-resolution
+face recognition in the wild via selective knowledge
+distillation. IEEE TIP 28(4):2051–2062.
+Ge, S., Zhao, S., Li, C., Zhang, Y., & Li, J. (2020).
+EﬃcientLow-ResolutionFaceRecognitionviaBridge
+Distillation. IEEE TIP 29: 6898-6908.
+Ghorbani, S., Bulut, A. E. & Hansen, J. H.
+(2018). Advancing multi-accented lstm-ctc speech
+recognition using a domain speciﬁc student-teacher
+learning paradigm. In: SLTW.
+Gil, Y., Chai, Y., Gorodissky, O. & Berant, J. (2019).
+White-to-black: Eﬃcient distillation of black-box
+adversarial attacks. In: NAACL-HLT .
+Goldblum, M., Fowl, L., Feizi, S. & Goldstein, T.
+(2020). Adversarially robust distillation. In: AAAI.
+Gong, C., Chang, X., Fang, M. & Yang, J. (2018).
+Teaching semi-supervised classiﬁer via generalized
+distillation. In: IJCAI.
+Gong, C., Tao, D., Liu, W., Liu, L., & Yang, J. (2017).
+Labelpropagationviateaching-to-learnandlearning-
+to-teach. TNNLS28(6): 1452–1465.
+Goodfellow, I., Pouget-Abadie, J., Mirza, M., Xu, B.,
+Warde-Farley, D., Ozair, S., Courville, A., & Bengio,
+Y. (2014). Generative adversarial nets. In: NeurIPS .
+Gordon, M. A. & Duh, K. (2019). Explaining sequence-
+level knowledge distillation as data-augmentation
+for neural machine translation. arXiv preprint
+arXiv:1912.03334 .Gu, J., & Tresp, V. (2020). Search for Better Students
+to Learn Distilled Knowledge. In: ECAI.
+Guan, Y., Zhao, P., Wang, B., Zhang, Y., Yao, C.,
+Bian, K., & Tang, J. (2020). Diﬀerentiable Feature
+Aggregation Search for Knowledge Distillation. In:
+ECCV.
+Guo, Q., Wang, X., Wu, Y., Yu, Z., Liang, D., Hu, X.,
+& Luo, P. (2020). Online Knowledge Distillation via
+Collaborative Learning. In: CVPR.
+Gupta, S., Hoﬀman, J. & Malik, J. (2016). Cross modal
+distillation for supervision transfer. In: CVPR.
+Hahn, S. & Choi, H. (2019). Self-knowledge distillation
+in natural language processing. In: RANLP.
+Haidar, M. A. & Rezagholizadeh, M. (2019). Textkd-
+gan: Text generation using knowledge distillation
+and generative adversarial networks. In: Canadian
+Conference on Artiﬁcial Intelligence .
+Han, S., Pool, J., Tran, J. & Dally, W. (2015). Learning
+both weights and connections for eﬃcient neural
+network. In: NeurIPS .
+Hao, W. & Zhang, Z. (2019). Spatiotemporal distilled
+dense-connectivity network for video action recogni-
+tion.Pattern Recogn 92: 13–24.
+Haroush, M., Hubara, I., Hoﬀer, E., & Soudry, D.
+(2020). The knowledge within: Methods for data-free
+model compression. In: CVPR.
+He, C., Annavaram, M., & Avestimehr, S. (2020a).
+Group Knowledge Transfer: Federated Learning of
+Large CNNs at the Edge. In: NeurIPS .
+He, F., Liu, T., & Tao, D. (2020b). Why resnet works?
+residuals generalize. IEEE TNNLS 31(12): 5349–
+5362.
+He, K., Zhang, X., Ren, S. & Sun, J. (2016) Deep
+residual learning for image recognition. In: CVPR.
+He, T., Shen, C., Tian, Z., Gong, D., Sun, C. & Yan, Y.
+(2019). Knowledge adaptation for eﬃcient semantic
+segmentation. In: CVPR.
+Heo, B., Kim, J., Yun, S., Park, H., Kwak, N., & Choi,
+J. Y. (2019a). A comprehensive overhaul of feature
+distillation. In: ICCV.
+Heo, B., Lee, M., Yun, S. & Choi, J. Y. (2019b).
+Knowledge distillation with adversarial samples
+supporting decision boundary. In: AAAI.
+Heo, B., Lee, M., Yun, S. & Choi, J. Y. (2019c).
+Knowledge transfer via distillation of activation
+boundaries formed by hidden neurons. In: AAAI.
+Hinton, G., Vinyals, O. & Dean, J. (2015). Distilling
+the knowledge in a neural network. arXiv preprint
+arXiv:1503.02531 .
+Hoﬀman, J., Gupta, S. & Darrell, T. (2016). Learning
+with side information through modality hallucina-
+tion. In: CVPR.
+
+Knowledge Distillation: A Survey 29
+Hong, W. & Yu, J. (2019). Gan-knowledge distilla-
+tion for one-stage object detection. arXiv preprint
+arXiv:1906.08467 .
+Hou, Y., Ma, Z., Liu, C. & Loy, CC. (2019). Learning
+lightweight lane detection cnns by self attention
+distillation. In: ICCV.
+Hou, Y., Ma, Z., Liu, C., Hui, T. W., & Loy, C. C.
+(2020). Inter-Region Aﬃnity Distillation for Road
+Marking Segmentation. In: CVPR.
+Howard, A. G., Zhu, M., Chen, B., Kalenichenko,
+D., Wang, W., Weyand, T., Andreetto, M., &
+Adam, H. (2017). Mobilenets: Eﬃcient convolutional
+neural networks for mobile vision applications. arXiv
+preprint arXiv:1704.04861 .
+Hu, H., Xie, L., Hong, R., & Tian, Q. (2020). Creating
+Something from Nothing: Unsupervised Knowledge
+Distillation for Cross-Modal Hashing. In: CVPR.
+Hu, M., Peng, Y., Wei, F., Huang, Z., Li, D., Yang, N.
+& et al. (2018). Attention-guided answer distillation
+for machine reading comprehension. In: EMNLP.
+Huang, G., Liu, Z., Van, Der Maaten, L. & Weinberger,
+K. Q. (2017). Densely connected convolutional
+networks. In: CVPR.
+Huang, M., You, Y., Chen, Z., Qian, Y. & Yu, K.
+(2018). Knowledge distillation for sequence model.
+In:Interspeech .
+Huang, Z. & Wang, N. (2017). Like what you like:
+Knowledge distill via neuron selectivity transfer.
+arXiv preprint arXiv:1707.01219 .
+Huang, Z., Zou, Y., Bhagavatula, V., & Huang, D.
+(2020).ComprehensiveAttention Self-Distillation for
+Weakly-Supervised Object Detection. In: NeurIPS .
+Ioﬀe, S., & Szegedy, C. (2015). Batch normalization:
+Accelerating deep network training by reducing
+internal covariate shift. In: ICML
+Jang, Y., Lee, H., Hwang, S. J. & Shin, J. (2019).
+Learning what and where to transfer. In: ICML.
+Ji,G.,&Zhu,Z.(2020).KnowledgeDistillationinWide
+Neural Networks: Risk Bound, Data Eﬃciency and
+Imperfect Teacher. In: NeurIPS .
+Jiao, X., Yin, Y., Shang, L., Jiang, X., Chen, X., Li, L.
+& et al. (2020). Tinybert: Distilling bert for natural
+language understanding. In: EMNLP.
+Jin, X., Peng, B., Wu, Y., Liu, Y., Liu, J., Liang, D.,
+Yan, J. & Hu, X. (2019). Knowledge distillation via
+route constrained optimization. In: ICCV.
+Kang, M., Mun, J. & Han, B. (2020). Towards
+oracleknowledgedistillation with neural architecture
+search. In: AAAI.
+Kim, J., Park, S. & Kwak, N. (2018). Paraphrasing
+complex network: Network compression via factor
+transfer. In: NeurIPS .Kim, J., Bhalgat, Y., Lee, J., Patel, C., & Kwak,
+N. (2019a). QKD: Quantization-aware Knowledge
+Distillation. arXiv preprint arXiv:1911.12491 .
+Kim, J., Hyun, M., Chung, I. & Kwak, N. (2019b). Fea-
+ture fusion for online mutual knowledge distillation.
+In:ICPR.
+Kim, S. W. & Kim, H. E. (2017). Transferring
+knowledge to smaller network with class-distance
+loss. In:ICLRW.
+Kim, Y., Rush & A. M. (2016). Sequence-level
+knowledge distillation. In: EMNLP.
+Kimura, A., Ghahramani, Z., Takeuchi, K., Iwata,
+T. & Ueda, N. (2018). Few-shot learning of
+neural networks from scratch by pseudo example
+optimization. In: BMVC.
+Kwon, K., Na, H., Lee, H., & Kim, N. S. (2020).
+Adaptive Knowledge Distillation Based on Entropy.
+In:ICASSP.
+Kong, H., Zhao, J., Tu, X., Xing, J., Shen, S. &
+Feng, J. (2019). Cross-resolution face recognition via
+prior-aidedface hallucinationandresidualknowledge
+distillation. arXiv preprint arXiv:1905.10777 .
+Krizhevsky, A., & Hinton, G. (2009). Learning multiple
+layers of features from tiny images.
+Krizhevsky, A., Sutskever, I. & Hinton, G. E. (2012).
+Imagenet classiﬁcation with deep convolutional
+neural networks. In: NeurIPS .
+Kuncoro, A., Ballesteros, M., Kong, L., Dyer, C. &
+Smith, N. A. (2016). Distilling an ensemble of greedy
+dependency parsersinto one mst parser.In: EMNLP.
+Kundu,J.N.,Lakkakula,N.&Babu,R.V.(2019).Um-
+adapt: Unsupervised multi-task adaptation using
+adversarial cross-task distillation. In: CVPR.
+Lai,K.H.,Zha,D., Li,Y.,&Hu,X.(2020).DualPolicy
+Distillation. In: IJCAI.
+Lan, X., Zhu, X., & Gong, S. (2018). Self-referenced
+deep learning. In: ACCV.
+Lee, H., Hwang, S. J. & Shin, J. (2019a). Rethink-
+ing data augmentation: Self-supervision and self-
+distillation. arXiv preprint arXiv:1910.05872 .
+Lee, K., Lee, K., Shin, J. & Lee, H. (2019b).
+Overcoming catastrophic forgetting with unlabeled
+data in the wild. In: ICCV.
+Lee, K., Nguyen, L. T. & Shim, B. (2019c). Stochastic-
+ity and skip connections improve knowledge transfer.
+In:AAAI.
+Lee, S. & Song, B. (2019). Graph-based knowledge
+distillation by multi-head attention network. In:
+BMVC.
+Lee, S. H., Kim, D. H. & Song, B. C. (2018). Self-
+supervisedknowledgedistillationusingsingularvalue
+decomposition. In: ECCV.
+
+30 Jianping Gou1et al.
+Li, B., Wang, Z., Liu, H., Du, Q., Xiao, T., Zhang, C.,
+& Zhu, J. (2021). Learning Light-Weight Translation
+Models from Deep Transformer. In: AAAI.
+Li, C., Peng, J., Yuan, L., Wang, G., Liang, X., Lin, L.,
+& Chang, X. (2020a). Blockwisely Supervised Neural
+Architecture Search with Knowledge Distillation. In:
+CVPR.
+Li, G., Zhang, J., Wang, Y., Liu, C., Tan, M., Lin, Y.,
+Zhang, W., Feng, J., & Zhang, T. (2020b). Residual
+Distillation:TowardsPortableDeepNeuralNetworks
+without Shortcuts. In: NeurIPS .
+Li, J., Fu, K., Zhao, S. & Ge, S. (2019). Spatiotemporal
+knowledgedistillationforeﬃcientestimationofaerial
+video saliency. IEEE TIP 29:1902–1914.
+Li, M., Lin, J., Ding, Y., Liu, Z., Zhu, J. Y., & Han, S.
+(2020c). Gan compression: Eﬃcient architectures for
+interactive conditional gans. In: CVPR.
+Li, Q.,Jin, S.& Yan,J. (2017).Mimickingveryeﬃcient
+network for object detection. In: CVPR.
+Li, T., Li, J., Liu, Z., & Zhang, C. (2020d). Few
+sample knowledge distillation for eﬃcient network
+compression. In: CVPR.
+Li, X., Wu, J., Fang, H., Liao, Y., Wang, F., &
+Qian, C. (2020e). Local Correlation Consistency for
+Knowledge Distillation. In: ECCV.
+Li, Z. & Hoiem, D. (2017).Learning without forgetting.
+IEEE TPAMI 40(12): 2935–2947.
+Lin, T., Kong, L., Stich, S. U., & Jaggi, M. (2020).
+Ensemble distillation for robust model fusion in
+federated learning. In: NeurIPS .
+Liu,I.J.,Peng,J.&Schwing,A.G.(2019a).Knowledge
+ﬂow: Improve upon your teachers. In: ICLR.
+Liu, J., Chen, Y. & Liu, K. (2019b). Exploiting
+the ground-truth: An adversarial imitation based
+knowledge distillation approach for event detection.
+In:AAAI.
+Liu, J., Wen, D., Gao, H., Tao, W., Chen, T. W.,
+Osa, K. & et al. (2019c). Knowledge representing:
+eﬃcient, sparse representation of prior knowledge for
+knowledge distillation. In: CVPRW .
+Liu, P., King, I., Lyu, M. R., & Xu, J. (2019d).
+DDFlow: Learning optical ﬂow with unlabeled data
+distillation. In: AAAI.
+Liu, P., Liu, W., Ma, H., Mei, T. & Seok, M. (2020a).
+Ktan: knowledge transfer adversarial network. In:
+IJCNN.
+Liu, Q., Xie, L., Wang, H., Yuille & A. L. (2019e).
+Semantic-awareknowledge preservation for zero-shot
+sketch-based image retrieval. In: ICCV.
+Liu, R., Fusi, N. & Mackey, L. (2018). Model
+compression with generative adversarial networks.
+arXiv preprint arXiv:1812.02271 .Liu, W., Zhou, P., Zhao, Z., Wang, Z., Deng, H., & Ju,
+Q. (2020b). FastBERT: a self-distilling BERT with
+Adaptive Inference Time. In: ACL.
+Liu, X., Wang, X. & Matwin, S. (2018b). Improving
+the interpretability of deep neural networks with
+knowledge distillation. In: ICDMW.
+Liu, X., He, P., Chen, W. & Gao, J. (2019f). Improving
+multi-task deep neural networks via knowledge
+distillation for natural language understanding.
+arXiv preprint arXiv:1904.09482 .
+Liu, Y., Cao, J., Li, B., Yuan, C., Hu, W., Li, Y. &
+Duan,Y.(2019g).Knowledgedistillationviainstance
+relationship graph. In: CVPR.
+Liu, Y., Chen, K., Liu, C., Qin, Z., Luo, Z. & Wang,
+J. (2019h). Structured knowledge distillation for
+semantic segmentation. In: CVPR.
+Liu, Y., Jia, X., Tan, M., Vemulapalli, R., Zhu, Y.,
+Green, B. & et al. (2019i). Search to distill: Pearls
+are everywhere but not the eyes. In: CVPR.
+Liu, Y., Zhang, W., & Wang, J. (2020c). Adaptive
+multi-teachermulti-levelknowledgedistillation. Neu-
+rocomputing 415: 106-113.
+Lopes, R. G., Fenu, S. & Starner, T. (2017). Data-free
+knowledge distillation for deep neural networks. In:
+NeurIPS .
+Lopez-Paz, D., Bottou, L., Sch¨ olkopf, B. & Vapnik,
+V. (2016). Unifying distillation and privileged
+information. In: ICLR.
+Lu, L., Guo, M. & Renals, S. (2017). Knowledge
+distillation for small-footprint highway networks. In:
+ICASSP.
+Luo, P., Zhu, Z., Liu, Z., Wang, X. & Tang, X. (2016).
+Face model compression by distilling knowledge from
+neurons. In: AAAI.
+Luo, S., Pan, W., Wang, X., Wang, D., Tang, H., &
+Song, M. (2020). Collaborationby Competition: Self-
+coordinated Knowledge Amalgamation for Multi-
+talent Student Learning. In: ECCV.
+Luo, S., Wang, X., Fang, G., Hu, Y., Tao, D., &
+Song, M. (2019). Knowledge amalgamation from
+heterogeneousnetworks by common feature learning.
+In:IJCAI.
+Luo, Z., Hsieh, J. T., Jiang, L., Carlos Niebles, J.& Fei-
+Fei, L. (2018). Graph distillation for action detection
+with privileged modalities. In: ECCV.
+Macko, V., Weill, C., Mazzawi, H. & Gonzalvo,
+J. (2019). Improving neural architecture search
+image classiﬁers via ensemble learning. In: NeurIPS
+Workshop .
+Ma,J.,&Mei,Q.(2019).Graphrepresentationlearning
+via multi-task knowledge distillation. arXiv preprint
+arXiv:1911.05700 .
+
+Knowledge Distillation: A Survey 31
+Ma, N., Zhang, X., Zheng, H. T., & Sun, J. (2018).
+Shuﬄenet v2: Practical guidelines for eﬃcient cnn
+architecture design. In: ECCV
+Meng, Z., Li, J., Zhao, Y. & Gong, Y. (2019).
+Conditional teacher-student learning. In: ICASSP.
+Micaelli, P. & Storkey, A. J. (2019). Zero-shot
+knowledge transfer via adversarial belief matching.
+In:NeurIPS .
+Minami, S., Hirakawa, T., Yamashita, T. & Fujiyoshi,
+H. (2019). Knowledge transfer graph for deep collab-
+orative learning. arXiv preprint arXiv:1909.04286 .
+Mirzadeh, S. I., Farajtabar,M., Li, A. & Ghasemzadeh,
+H. (2020). Improved knowledge distillation via
+teacher assistant. In: AAAI.
+Mishra, A. & Marr, D. (2018). Apprentice: Using
+knowledge distillation techniques to improve low-
+precision network accuracy. In: ICLR.
+Mobahi, H., Farajtabar, M., & Bartlett, P. L. (2020).
+Self-distillation ampliﬁes regularization in hilbert
+space. In: NeurIPS .
+Mou, L., Jia, R., Xu, Y., Li, G., Zhang, L. & Jin,
+Z. (2016). Distilling word embeddings: An encoding
+approach. In: CIKM.
+Mukherjee, P., Das, A., Bhunia, A. K. & Roy, P. P.
+(2019).Cogni-net:Cognitivefeaturelearningthrough
+deep visual perception. In: ICIP.
+Mullapudi, R. T., Chen, S., Zhang, K., Ramanan, D. &
+Fatahalian, K. (2019). Online model distillation for
+eﬃcient video inference. In: ICCV.
+Muller, R., Kornblith, S. & Hinton, G. E. (2019).When
+does label smoothing help? In: NeurIPS .
+Mun, J., Lee, K., Shin, J. & Han, B. (2018). Learning
+to specialize with knowledge distillation for visual
+question answering. In: NeurIPS .
+Munjal, B., Galasso, F. & Amin, S. (2019). Knowledge
+distillation for end-to-end person search. In: BMVC.
+Nakashole, N. & Flauger, R. (2017). Knowledge
+distillation for bilingual dictionary induction. In:
+EMNLP.
+Nayak,G.K.,Mopuri,K.R.,&Chakraborty,A.(2021).
+Eﬀectiveness of Arbitrary Transfer Sets for Data-free
+Knowledge Distillation. In: WACV.
+Nayak, G. K., Mopuri, K. R., Shaj, V., Babu, R.
+V. & Chakraborty, A. (2019). Zero-shot knowledge
+distillation in deep networks. In: ICML.
+Ng, R. W., Liu, X. & Swietojanski, P. (2018). Teacher-
+student training for text-independent speaker recog-
+nition. In: SLTW.
+Nie, X., Li, Y., Luo, L., Zhang, N. & Feng, J.
+(2019). Dynamic kernel distillation for eﬃcient pose
+estimation in videos. In: ICCV.
+Noroozi, M., Vinjimoor, A., Favaro, P. & Pirsiavash,
+H. (2018). Boosting self-supervised learning viaknowledge transfer. In: CVPR.
+Nowak, T. S. & Corso, J. J. (2018). Deep net triage:
+Analyzingtheimportanceofnetworklayersviastruc-
+tural compression. arXiv preprint arXiv:1801.04651 .
+Oord, A., Li, Y., Babuschkin, I., Simonyan, K.,
+Vinyals,O.,Kavukcuoglu,K.& et al.(2018).Parallel
+wavenet: Fast high-ﬁdelity speech synthesis. ICML.
+Pan, B., Cai, H., Huang, D. A., Lee, K. H.,
+Gaidon, A., Adeli, E., & Niebles, J. C. (2020).
+Spatio-Temporal Graph for Video Captioning with
+Knowledge Distillation. In: CVPR
+Pan, Y., He, F. & Yu, H. (2019). A novel enhanced
+collaborative autoencoder with knowledge distilla-
+tionfortop-nrecommendersystems. Neurocomputing
+332: 137–148.
+Papernot, N., Abadi, M., Erlingsson, U., Goodfellow,
+I. & Talwar, K. (2017). Semi-supervised knowledge
+transfer for deep learning from private training data.
+In:ICLR
+Papernot, N., McDaniel, P., Wu, X., Jha, S. & Swami,
+A. (2016). Distillation as a defense to adversarial
+perturbationsagainstdeepneuralnetworks.In: IEEE
+SP.
+Park, S. & Kwak, N. (2020). Feature-level Ensemble
+Knowledge Distillation for Aggregating Knowledge
+from Multiple Networks. In: ECAI.
+Park,W., Kim,D., Lu,Y. &Cho,M.(2019).Relational
+knowledge distillation. In: CVPR.
+Passban, P., Wu, Y., Rezagholizadeh, M., & Liu, Q.
+(2021). ALP-KD: Attention-Based Layer Projection
+for Knowledge Distillation. In: AAAI.
+Passalis, N. & Tefas, A. (2018). Learning deep repre-
+sentations with probabilistic knowledge transfer. In:
+ECCV.
+Passalis, N., Tzelepi, M., & Tefas, A. (2020a).
+Probabilistic Knowledge Transfer for Lightweight
+Deep Representation Learning. TNNLS. DOI:
+10.1109/TNNLS.2020.2995884.
+Passalis,N.,Tzelepi,M.,&Tefas,A.(2020b).Heteroge-
+neousKnowledgeDistillation usingInformationFlow
+Modeling. In: CVPR.
+Peng, B., Jin, X., Liu, J., Li, D., Wu, Y., Liu, Y. &
+et al. (2019a). Correlation congruence for knowledge
+distillation. In: ICCV.
+Peng, H., Du, H., Yu, H., Li, Q., Liao, J., & Fu,
+J. (2020). Cream of the Crop: Distilling Prioritized
+Paths For One-Shot Neural Architecture Search. In:
+NeurIPS .
+Peng, Z., Li, Z., Zhang, J., Li, Y., Qi, G. J. & Tang, J.
+(2019b). Few-shot image recognition with knowledge
+transfer. In: ICCV.
+Perez, A., Sanguineti, V., Morerio, P. & Murino, V.
+(2020).Audio-visualmodel distillationusingacoustic
+
+32 Jianping Gou1et al.
+images. In: WACV.
+Phuong, M. & Lampert, C. H. (2019a). Towards
+understanding knowledge distillation. In: ICML.
+Phuong, M., & Lampert, C. H. (2019b). Distillation-
+based training for multi-exit architectures. In: ICCV.
+Pilzer, A., Lathuiliere, S., Sebe, N. & Ricci, E. (2019).
+Reﬁne and distill: Exploiting cycle-inconsistency and
+knowledge distillation for unsupervised monocular
+depth estimation. In: CVPR.
+Polino, A., Pascanu, R. & Alistarh, D. (2018). Model
+compression via distillation and quantization. In:
+ICLR.
+Price, R., Iso, K. & Shinoda, K. (2016). Wise teachers
+train better dnn acoustic models. EURASIP Journal
+on Audio, Speech, and Music Processing 2016(1):10.
+Radosavovic, I., Dollar, P., Girshick, R., Gkioxari, G.,
+& He, K. (2018). Data distillation: Towards omni-
+supervised learning. In: CVPR.
+Radosavovic, I., Kosaraju, R. P., Girshick, R., He, K.,
+& Dollar P. (2020). Designing network design spaces.
+In:CVPR.
+Roheda, S., Riggan, B. S., Krim, H. & Dai, L. (2018).
+Cross-modality distillation: A case for conditional
+generative adversarial networks. In: ICASSP.
+Romero, A., Ballas, N., Kahou, S. E., Chassang, A.,
+Gatta, C., & Bengio, Y. (2015). Fitnets: Hints for
+thin deep nets. In: ICLR.
+Ross, A. S. & Doshi-Velez, F. (2018). Improving the
+adversarial robustness and interpretability of deep
+neuralnetworksbyregularizingtheirinput gradients.
+In:AAAI.
+Ruder, S., Ghaﬀari, P. & Breslin, J. G. (2017).
+Knowledge adaptation: Teaching to adapt. arXiv
+preprint arXiv:1702.02052 .
+Sandler, M., Howard, A., Zhu, M., Zhmoginov, A., &
+Chen, L. C. (2018). Mobilenetv2: Inverted residuals
+and linear bottlenecks. In: CVPR.
+Sanh, V., Debut, L., Chaumond, J. & Wolf, T.
+(2019). Distilbert, a distilled version of bert:
+smaller, faster, cheaper and lighter. arXiv preprint
+arXiv:1910.01108 .
+Saputra, M. R. U., de Gusmao, P. P., Almalioglu,
+Y., Markham, A. & Trigoni, N. (2019). Distilling
+knowledge from a deep pose regressor network. In:
+ICCV.
+Sau, B. B. & Balasubramanian, V. N. (2016). Deep
+model compression: Distilling knowledge from noisy
+teachers. arXiv preprint arXiv:1610.09650 .
+Seo, H., Park, J., Oh, S., Bennis, M., & Kim, S. L.
+(2020). Federated Knowledge Distillation. In: arXiv
+preprint arXiv:2011.02367 .
+Shakeri, S., Sethy, A. & Cheng, C. (2019). Knowledge
+distillation in document retrieval. arXiv preprintarXiv:1911.11065 .
+Shen, C., Wang, X., Song, J., Sun, L., & Song, M.
+(2019a). Amalgamating knowledge towards compre-
+hensive classiﬁcation. In: AAAI.
+Shen, C., Wang, X., Yin, Y., Song, J., Luo, S., & Song,
+M. (2021). Progressive Network Grafting for Few-
+Shot Knowledge Distillation. In: AAAI.
+Shen, C., Xue, M., Wang, X., Song, J., Sun, L., &
+Song, M. (2019b). Customizing student networks
+from heterogeneous teachers via adaptive knowledge
+amalgamation. In: ICCV.
+Shen, J., Vesdapunt, N., Boddeti, V. N. & Kitani, K.
+M. (2016). In teacher we trust: Learning compressed
+models for pedestrian detection. arXiv preprint
+arXiv:1612.00478 .
+Shen, P., Lu, X., Li, S. & Kawai, H. (2018). Feature
+representation of short utterances based on knowl-
+edge distillation for spoken language identiﬁcation.
+In:Interspeech .
+Shen, P., Lu, X., Li, S., & Kawai, H. (2020). Knowl-
+edge Distillation-Based Representation Learning for
+Short-Utterance Spoken Language Identiﬁcation.
+IEEE/ACM T AUDIO SPE 28: 2674-2683.
+Shen, P., Lu, X., Li, S. & Kawai,H. (2019c).Interactive
+learning of teacher-student model for short utterance
+spoken language identiﬁcation. In: ICASSP.
+Shen, Z., He, Z. & Xue, X. (2019d). Meal: Multi-model
+ensemble via adversarial learning. In: AAAI.
+Shi, B., Sun, M., Kao, C. C., Rozgic, V., Matsoukas,
+S. & Wang, C. (2019a). Compression of acoustic
+event detection models with quantized distillation.
+In:Interspeech .
+Shi, B., Sun, M., Kao, CC., Rozgic, V., Matsoukas, S.
+& Wang, C. (2019b). Semi-supervised acoustic event
+detection based on tri-training. In: ICASSP.
+Shi, Y., Hwang, M. Y., Lei, X. & Sheng, H. (2019c).
+Knowledge distillation for recurrent neural network
+language modeling with trust regularization. In:
+ICASSP.
+Shin, S., Boo,Y. &Sung, W. (2019).Empiricalanalysis
+of knowledge distillation technique for optimization
+of quantized deep neural networks. arXiv preprint
+arXiv:1909.01688 .
+Shmelkov, K., Schmid, C. & Alahari, K. (2017).
+Incremental learning of object detectors without
+catastrophic forgetting. In: ICCV.
+Shu, C., Li, P., Xie, Y., Qu, Y., Dai, L., & Ma,
+L.(2019). Knowledge squeezed adversarial network
+compression. arXiv preprint arXiv:1904.05100 .
+Siam, M., Jiang, C., Lu, S., Petrich, L., Gamal,
+M., Elhoseiny, M. & et al. (2019). Video object
+segmentation using teacher-student adaptation in a
+human robot interaction (hri) setting. In: ICRA.
+
+Knowledge Distillation: A Survey 33
+Sindhwani, V., Sainath, T. & Kumar, S. (2015). Struc-
+tured transforms for small-footprint deep learning.
+In:NeurIPS .
+Silver, D., Huang, A., Maddison, C. J., Guez, A., Sifre,
+L., Van Den Driessche, G., ... & Dieleman, S. (2016).
+Mastering the game of Go with deep neural networks
+and tree search. Nature, 529(7587): 484–489.
+Song,X., Feng,F., Han, X., Yang,X., Liu, W. &Nie, L.
+(2018). Neural compatibility modeling with attentive
+knowledge distillation. In: SIGIR.
+Srinivas, S. & Fleuret, F. (2018). Knowledge transfer
+with jacobian matching. In: ICML.
+Su, J. C. & Maji, S. (2017). Adapting models to signal
+degradation using distillation. In: BMVC.
+Sun, L., Gou, J., Du, L., & Tao, D. (2021)
+Collaborative Teacher-Student Learning via
+Multiple Knowledge Transfer.In: arXiv preprint
+arxiv.org/abs/2101.08471 .
+Sun, S., Cheng, Y., Gan, Z. & Liu, J. (2019). Patient
+knowledge distillation for bert model compression.
+In:NEMNLP-IJCNLP .
+Sun, P., Feng, W., Han, R., Yan, S., & Wen, Y. (2019).
+Optimizing network performance for distributed dnn
+training on gpu clusters: Imagenet/alexnet training
+in 1.5 minutes. arXiv preprint arXiv:1902.06855 .
+Takashima, R., Li, S. & Kawai, H. (2018). An
+investigation of a knowledge distillation method for
+ctc acoustic models. In: ICASSP.
+Tan, H., Liu, X., Liu, M., Yin, B., & Li, X. (2021). KT-
+GAN: Knowledge-Transfer Generative Adversarial
+Network for Text-to-Image Synthesis. IEEE TIP 30:
+1275-1290.
+Tan, M., Chen, B., Pang, R., Vasudevan, V., Sandler,
+M., Howard, A., & Le, Q. V. (2019). Mnasnet:
+Platform-awareneuralarchitecturesearchformobile.
+In:CVPR.
+Tan, M., & Le, Q. (2019). EﬃcientNet: Rethinking
+Model Scaling for Convolutional Neural Networks.
+In:ICML.
+Tan, X., Ren, Y., He, D., Qin, T., Zhao, Z. & Liu, T. Y.
+(2019). Multilingual neural machine translation with
+knowledge distillation. In: ICLR.
+Tang, J., Shivanna, R., Zhao, Z., Lin, D., Singh, A.,
+Chi, E. H., & Jain, S. (2020). Understanding and
+Improving Knowledge Distillation. arXiv preprint
+arXiv:2002.03532 .
+Tang, J. & Wang, K. (2018). Ranking distillation:
+Learning compact ranking models with high perfor-
+mance for recommender system. In: SIGKDD .
+Tang, R., Lu, Y., Liu, L., Mou, L., Vechtomova, O.
+& Lin, J. (2019). Distilling task-speciﬁc knowledge
+frombert into simple neuralnetworks. arXiv preprint
+arXiv:1903.12136 .Tarvainen, A., & Valpola, H. (2017). Mean teachers are
+better role models: Weight-averaged consistency tar-
+gets improve semi-supervised deep learning results.
+In:NeurIPS .
+Thoker, F. M. & Gall, J. (2019). Cross-modal
+knowledge distillation for action recognition. In:
+ICIP.
+Tian, Y., Krishnan, D. & Isola, P. (2020). Contrastive
+representation distillation. In: ICLR.
+Tu, Z., He, F., & Tao, D. (2020). Understanding
+Generalization in Recurrent Neural Networks. In In-
+ternational Conference on Learning Representations.
+In:ICLR.
+Tung, F. & Mori, G. (2019). Similarity-preserving
+knowledge distillation. In: ICCV.
+Turc, I., Chang, M. W., Lee, K. & Toutanova, K.
+(2019). Well-read students learn better: The impact
+of student initialization on knowledge distillation.
+arXiv preprint arXiv:1908.08962 .
+Urner, R., Shalev-Shwartz, S., Ben-David, S. (2011).
+Access to unlabeled data can speed up prediction
+time. In ICML.
+Urban, G., Geras, K. J., Kahou, S. E., Aslan, O.,
+Wang, S., Caruana, R. & et al. (2017). Do deep
+convolutional nets really need to be deep and
+convolutional? In: ICLR.
+Vapnik, V. & Izmailov, R. (2015). Learning using priv-
+ileged information: similarity control and knowledge
+transfer. J Mach Learn Res 16(1): 2023-2049.
+Vongkulbhisal, J., Vinayavekhin, P. & Visentini-
+Scarzanella, M. (2019). Unifying heterogeneous
+classiﬁers with distillation. In: CVPR.
+Walawalkar, D., Shen, Z., & Savvides, M. (2020). On-
+line Ensemble Model Compression using Knowledge
+Distillation. In: ECCV.
+Wang, C., Lan, X. & Zhang, Y. (2017). Model
+distillation with knowledge transfer from face
+classiﬁcation to alignment and veriﬁcation. arXiv
+preprint arXiv:1709.02929 .
+Wang, L., & Yoon, K. J. (2020). Knowledge dis-
+tillation and student-teacher learning for visual
+intelligence: A review and new outlooks. arXiv
+preprint arXiv:2004.05937.
+Wang, H., Zhao, H., Li, X. & Tan, X. (2018a).
+Progressive blockwise knowledge distillation for
+neural network acceleration. In: IJCAI.
+Wang, J., Bao, W., Sun, L., Zhu, X., Cao, B. &
+Philip, SY. (2019a). Private model compression via
+knowledge distillation. In: AAAI.
+Wang, J., Gou, L., Zhang, W., Yang, H. & Shen,
+H. W. (2019b). Deepvid: Deep visual interpretation
+and diagnosis for image classiﬁers via knowledge
+distillation. TVCG25(6): 2168-2180.
+
+34 Jianping Gou1et al.
+Wang, M., Liu, R., Abe, N., Uchida, H., Matsunami, T.
+&Yamada,S.(2018b).Discovertheeﬀectivestrategy
+for face recognition model compression by improved
+knowledge distillation. In: ICIP.
+Wang, M., Liu, R., Hajime, N., Narishige, A., Uchida,
+H. & Matsunami, T.(2019c). Improved knowledge
+distillation for training fast low resolution face
+recognition model. In: ICCVW.
+Wang, T., Yuan, L., Zhang, X. & Feng, J. (2019d).
+Distilling object detectors with ﬁne-grained feature
+imitation. In: CVPR.
+Wang, T., Zhu, J. Y., Torralba, A., & Efros, A.
+A. (2018c). Dataset distillation. arXiv preprint
+arXiv:1811.10959 .
+Wang, W., Wei, F., Dong, L., Bao, H., Yang, N.,
+& Zhou, M. (2020a). Minilm: Deep self-attention
+distillation for task-agnostic compression of pre-
+trained transformers. In: NeurIPS .
+Wang, W., Zhang, J., Zhang, H., Hwang, M. Y., Zong,
+C. & Li, Z. (2018d). A teacher-student frameworkfor
+maintainable dialog manager. In: EMNLP.
+Wang, X., Fu, T., Liao, S., Wang, S., Lei, Z., & Mei,
+T. (2020b). Exclusivity-Consistency Regularized
+Knowledge Distillation for Face Recognition. In:
+ECCV.
+Wang, X., Hu, J. F., Lai, J. H., Zhang, J. & Zheng, W.
+S. (2019e). Progressive teacher-student learning for
+early action prediction. In: CVPR.
+Wang, X., Zhang, R., Sun, Y. & Qi, J. (2018e) Kdgan:
+Knowledge distillation with generative adversarial
+networks. In: NeurIPS .
+Wang, Y., Xu, C., Xu, C. & Tao, D. (2019f). Packing
+convolutional neural networks in the frequency
+domain. IEEE TPAMI 41(10): 2495–2510.
+Wang,Y.,Xu,C.,Xu,C.&Tao,D.(2018f).Adversarial
+learning of portable student networks. In: AAAI.
+Wang, Z. R., & Du, J. (2021). Joint architecture
+and knowledge distillation in CNN for Chinese text
+recognition. Pattern Recognition 111: 107722.
+Watanabe, S., Hori, T., Le Roux, J. & Hershey, J.
+R. (2017). Student-teacher network learning with
+enhanced features. In: ICASSP.
+Wei, H. R., Huang, S., Wang, R., Dai, X. & Chen, J.
+(2019). Online distilling from checkpoints for neural
+machine translation. In: NAACL-HLT .
+Wei,Y.,Pan,X.,Qin,H.,Ouyang,W.&Yan,J.(2018).
+Quantizationmimic:Towardsverytinycnnforobject
+detection. In: ECCV.
+Wong, J. H. & Gales, M. (2016). Sequence student-
+teacher training of deep neural networks. In:
+Interspeech .
+Wu, B., Dai, X., Zhang, P., Wang, Y., Sun, F., Wu,
+Y., ... & Keutzer, K. (2019). Fbnet: Hardware-awareeﬃcient convnet design via diﬀerentiable neural
+architecture search. In: CVPR.
+Wu, A., Zheng, W. S., Guo, X. & Lai, J. H. (2019a).
+Distilled person re-identiﬁcation: Towards a more
+scalable system. In: CVPR.
+Wu,G.,&Gong,S.(2021).PeerCollaborativeLearning
+for Online Knowledge Distillation. In: AAAI.
+Wu, J., Leng, C., Wang, Y., Hu, Q. & Cheng, J. (2016).
+Quantized convolutional neural networks for mobile
+devices. In: CVPR.
+Wu, M. C., Chiu, C. T. & Wu, K. H. (2019b).
+Multi-teacher knowledge distillation for compressed
+video action recognition on deep neural networks. In:
+ICASSP.
+Wu, X., He, R., Hu, Y., & Sun, Z. (2020). Learning an
+evolutionary embedding via massive knowledge dis-
+tillation. International Journal of Computer Vision ,
+1-18.
+Xia, S., Wang, G., Chen, Z., & Duan, Y. (2018).
+Complete random forest based class noise ﬁltering
+learning for improving the generalizability of classi-
+ﬁers.IEEE TKDE 31(11): 2063-2078.
+Xie, J., Lin, S., Zhang, Y. & Luo, L. (2019).
+Training convolutional neural networks with cheap
+convolutions and online distillation. arXiv preprint
+arXiv:1909.13063 .
+Xie, Q., Hovy, E., Luong, M. T., & Le, Q. V. (2020).
+Self-training with Noisy Student improves ImageNet
+classiﬁcation. In: CVPR.
+Xu,G., Liu,Z.,Li, X.,&Loy,C.C. (2020a).Knowledge
+Distillation Meets Self-Supervision. In: ECCV.
+Xu, K., Rui, L., Li, Y., & Gu, L. (2020b). Feature
+Normalized Knowledge Distillation for Image Clas-
+siﬁcation. In: ECCV.
+Xu, Z., Wu, K., Che, Z., Tang, J., & Ye, J.
+(2020c). Knowledge Transfer in Multi-Task Deep
+Reinforcement Learning for Continuous Control. In:
+NeurIPS .
+Xu, Z., Hsu, Y. C. & Huang, J. (2018a). Training
+shallow and thin networks for acceleration via
+knowledge distillation with conditional adversarial
+networks. In: ICLR Workshop .
+Xu, Z., Hsu, Y. C. & Huang, J. (2018b). Training
+student networks for acceleration with conditional
+adversarial networks. In: BMVC.
+Xu, T. B., & Liu, C. L. (2019). Data-distortion guided
+self-distillation for deep neural networks. In: AAAI.
+Yan, M., Zhao, M., Xu, Z., Zhang, Q., Wang, G.
+& Su, Z. (2019). Vargfacenet: An eﬃcient variable
+group convolutional neural network for lightweight
+face recognition. In: ICCVW.
+Yang, C., Xie, L., Qiao, S. & Yuille, A. (2019a).
+Knowledge distillation in generations: More tolerant
+
+Knowledge Distillation: A Survey 35
+teachers educate better students. In: AAAI.
+Yang, C., Xie, L., Su, C. & Yuille, A. L. (2019b).
+Snapshot distillation: Teacher-student optimization
+in one generation. In: CVPR.
+Yang, J., Martinez, B., Bulat, A., & Tzimiropoulos, G.
+(2020a).Knowledge distillation via adaptive instance
+normalization. In: ECCV.
+Yang, Y., Qiu, J., Song, M., Tao, D. & Wang,
+X. (2020b). Distilling Knowledge From Graph
+Convolutional Networks. In: CVPR.
+Yang, Z., Cui, Y., Chen, Z., Che, W., Liu, T., Wang,
+S., & Hu, G. (2020c). TextBrewer: An Open-Source
+Knowledge Distillation Toolkit for Natural Language
+Processing. In: ACL.
+Yang, Z., Shou, L., Gong, M., Lin, W. & Jiang, D.
+(2020d). Model compression with two-stage multi-
+teacher knowledge distillation for web question
+answering system. In: WSDM.
+Yao, A., & Sun, D. (2020). Knowledge Transfer via
+Dense Cross-Layer Mutual-Distillation. In: ECCV.
+Yao, H., Zhang, C., Wei, Y., Jiang, M., Wang,
+S., Huang, J., Chawla, N. V., & Li, Z. (2020).
+Graph Few-shot Learning via Knowledge Transfer.
+In:AAAI.
+Ye, J., Ji, Y., Wang, X., Gao, X., & Song, M. (2020).
+Data-Free Knowledge Amalgamation via Group-
+Stack Dual-GAN. In: CVPR.
+Ye, J., Ji, Y., Wang, X., Ou, K., Tao, D. &
+Song, M. (2019). Student becoming the master:
+Knowledge amalgamation for joint scene parsing,
+depth estimation, and more. In: CVPR.
+Yim, J., Joo, D., Bae, J. & Kim, J. (2017). A gift from
+knowledge distillation: Fast optimization, network
+minimization and transfer learning. In: CVPR.
+Yin, H., Molchanov, P., Alvarez, J. M., Li, Z., Mallya,
+A., Hoiem, D., Jha, Niraj K., & Kautz, J. (2020).
+Dreaming to distill: Data-free knowledge transfer via
+DeepInversion. In: CVPR.
+Yoo, J., Cho, M., Kim, T., & Kang, U. (2019).
+Knowledge extraction with no observable data. In:
+NeurIPS .
+You,S., Xu,C.,Xu, C.&Tao,D. (2017).Learningfrom
+multiple teacher networks. In: SIGKDD .
+You, S., Xu, C., Xu, C. &Tao,D. (2018).Learningwith
+single-teacher multi-student. In: AAAI.
+You, Y., Li, J., Reddi, S., Hseu, J., Kumar, S.,
+Bhojanapalli, S., ... & Hsieh, C. J. (2019). Large
+batch optimization for deep learning: Training bert
+in 76 minutes. In: ICLR.
+Yu, L., Yazici, V. O., Liu, X., Weijer, J., Cheng, Y. &
+Ramisa, A. (2019). Learning metrics from teachers:
+Compact networks for image embedding. In: CVPR.Yu, X., Liu, T., Wang, X., & Tao, D. (2017). On
+compressing deep models by low rank and sparse
+decomposition. In: CVPR.
+Yuan,F.,Shou,L.,Pei,J.,Lin,W., Gong,M.,Fu, Y.,&
+Jiang, D. (2021). Reinforced Multi-Teacher Selection
+for Knowledge Distillation. In: AAAI.
+Yuan, L., Tay, F. E., Li, G., Wang, T. & Feng, J.
+(2020). Revisit knowledge distillation: a teacher-free
+framework. In: CVPR.
+Yuan, M., & Peng, Y. (2020). CKD: Cross-task
+knowledge distillation for text-to-image synthesis.
+IEEE TMM 22(8): 1955-1968.
+Yue, K., Deng, J., & Zhou, F. (2020). Matching Guided
+Distillation. In: ECCV.
+Yun, S., Park, J., Lee, K. & Shin, J. (2020). Reg-
+ularizing Class-wise Predictions via Self-knowledge
+Distillation. In: CVPR.
+Zagoruyko, S. & Komodakis, N. (2017). Paying more
+attention to attention: Improving the performance of
+convolutional neural networks via attention transfer.
+In:ICLR.
+Zhai, M., Chen, L., Tung, F., He, J., Nawhal, M. &
+Mori, G. (2019). Lifelong gan: Continual learning for
+conditional image generation. In: ICCV.
+Zhai, S., Cheng, Y., Zhang, Z. M. & Lu, W. (2016).
+Doubly convolutional neural networks. In: NeurIPS .
+Zhao, C., & Hospedales, T. (2020). Robust Domain
+Randomised Reinforcement Learning through Peer-
+to-Peer Distillation. In: NeurIPS .
+Zhao, H., Sun, X., Dong, J., Chen, C., & Dong, Z.
+(2020a). Highlight every step: Knowledge distillation
+via collaborative teaching. IEEE TCYB . DOI:
+10.1109/TCYB.2020.3007506.
+Zhao, L., Peng, X., Chen, Y., Kapadia, M., &
+Metaxas, D. N. (2020b). Knowledge as Priors:
+Cross-Modal Knowledge Generalization for Datasets
+without Superior Knowledge. In: CVPR.
+Zhao, M., Li, T., Abu Alsheikh, M., Tian, Y., Zhao,
+H., Torralba, A. & Katabi, D. (2018). Through-
+wall human pose estimation using radio signals. In:
+CVPR.
+Zhang, C. & Peng, Y. (2018). Better and faster:
+knowledge transfer from multiple self-supervised
+learning tasks via graph distillation for video
+classiﬁcation. In: IJCAI.
+Zhang, F., Zhu, X. & Ye, M. (2019a). Fast human pose
+estimation. In: CVPR.
+Zhang, J., Liu, T., & Tao, D. (2018). An information-
+theoretic view for deep learning. arXiv preprint
+arXiv:1804.09060 .
+Zhang, H., Hu, Z., Qin, W., Xu, M., & Wang, M.
+(2021a).Adversarialco-distillationlearningforimage
+recognition. Pattern Recognition 111: 107659.
+
+36 Jianping Gou1et al.
+Zhang, L., Shi, Y., Shi, Z., Ma, K., & Bao, C. (2020a).
+Task-Oriented Feature Distillation. In: NeurIPS .
+Zhang, L., Song, J., Gao, A., Chen, J., Bao, C. &
+Ma, K. (2019b). Be your own teacher: Improve the
+performance ofconvolutionalneural networksvia self
+distillation. In: ICCV.
+Zhang, M., Song, G., Zhou, H., & Liu, Y. (2020b).
+Discriminability distillation in group representation
+learning. In: ECCV.
+Zhang, S., Feng, Y., & Li, L. (2021b). Future-
+Guided Incremental Transformer for Simultaneous
+Translation. In: AAAI.
+Zhang, S., Guo, S., Wang, L., Huang, W., & Scott,
+M. R. (2020c). Knowledge Integration Networks for
+Action Recognition. In AAAI.
+Zhang, W., Miao, X., Shao, Y., Jiang, J., Chen,
+L., Ruas, O., & Cui, B. (2020d). Reliable Data
+Distillation on Graph Convolutional Network. In
+ACM SIGMOD .
+Zhang, X., Wang, X., Bian, J. W., Shen, C., & You, M.
+(2021c). Diverse Knowledge Distillation for End-to-
+End Person Search. In: AAAI.
+Zhang, X., Zhou, X., Lin, M. & Sun, J. (2018a).
+Shuﬄenet: An extremely eﬃcient convolutional
+neural network for mobile devices. In: CVPR.
+Zhang, Y., Lan, Z., Dai, Y., Zeng, F., Bai, Y.,
+Chang,J., &Wei, Y. (2020e).Prime-AwareAdaptive
+Distillation. In: ECCV.
+Zhang, Y., Xiang, T., Hospedales, T. M. & Lu, H.
+(2018b). Deep mutual learning. In: CVPR.
+Zhang, Z., & Sabuncu, M. R. (2020). Self-Distillation
+as Instance-Speciﬁc Label Smoothing. In: NeurIPS .
+Zhang, Z., Shi, Y., Yuan, C., Li, B., Wang, P.,
+Hu, W., & Zha, Z. J. (2020f). Object Relational
+Graph with Teacher-Recommended Learning for
+Video Captioning. In: CVPR.
+Zhou C, Neubig G, Gu J (2019a) Understanding
+knowledge distillation in non-autoregressive machine
+translation. In: ICLR.
+Zhou, G., Fan, Y., Cui, R., Bian, W., Zhu, X. & Gai,
+K.(2018).Rocketlaunching:Auniversalandeﬃcient
+framework for training well-performing light net. In:
+AAAI.
+Zhou, J., Zeng, S. & Zhang, B. (2019b) Two-stage
+image classiﬁcation supervised by a single teacher
+single student model. In: BMVC.
+Zhou, P., Mai, L., Zhang, J., Xu, N., Wu, Z. & Davis,
+L. S. (2020). M2KD: Multi-model and multi-level
+knowledge distillation for incremental learning. In:
+BMVC.
+Zhu,M.,Han,K.,Zhang,C.,Lin,J.&Wang,Y.(2019).
+Low-resolution visual recognition via deep feature
+distillation. In: ICASSP.Zhu, X. & Gong, S. (2018). Knowledge distillation by
+on-the-ﬂy native ensemble. In: NeurIPS .

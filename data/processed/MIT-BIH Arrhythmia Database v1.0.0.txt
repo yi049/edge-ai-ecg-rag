@@ -1,0 +1,74 @@
+ Database  Open Access
+M IT - B IH A r r h yt h mi a D a t a b a s e
+G eo r g e M o o d y  ,   R o g er M a r k 
+Published: Feb. 24, 2005. Version: 1.0.0
+M I T -B I H A r r h yt h m i a D a t a b a s e e x p a n d ed (Feb. 24, 2005, midnight)
+The entire MIT-BIH Arrhythmia Database is now freely available on PhysioNet. Somewhat more than half of the database
+has been available here since PhysioNet's inception; the remainder has now been posted.
+B a c k gr o u n d
+Since 1975, our laboratories at Boston's Beth Israel Hospital (now the Beth Israel Deaconess Medical Center) and at MIT have
+supported our own research into arrhythmia analysis and related subjects. One of the first major products of that effort was
+the MIT-BIH Arrhythmia Database, which we completed and began distributing in 1980. The database was the first generally
+available set of standard test material for evaluation of arrhythmia detectors, and has been used for that purpose as well as for
+basic research into cardiac dynamics at more than 500 s ites worldwide. Originally, we distributed the database on 9-track half-
+inch digital tape at 800 a nd 1600 b pi, and on quarter-inch IRIG-format FM analog tape. In August, 1989, we produced a CD-
+ROM version of the database.
+D a t a D e s c r i pt i o n
+The MIT-BIH Arrhythmia Database contains 48 half-hour excerpts of two-channel ambulatory ECG recordings, obtained from
+47 subjects studied by the BIH Arrhythmia Laboratory between 1975 and 1979. Twenty-three recordings were chosen at
+random from a set of 4000 2 4-hour ambulatory ECG recordings collected from a mixed population of inpatients (about 60%)
+and outpatients (about 40%) at Boston's Beth Israel Hospital; the remaining 25 recordings were selected from the same set to
+include less common but clinically significant arrhythmias that would not be well-represented in a small random sample.
+The recordings were digitized at 360 samples per second per channel with 11-bit resolution over a 10 mV range. Two or more
+cardiologists independently annotated each record; disagreements were resolved to obtain the computer-readable reference
+annotations for each beat (approximately 110,000 a nnotations in all) included with the database.
+This directory contains the entire MIT-BIH Arrhythmia Database. About half (25 of 48 complete records, and reference
+annotation files for all 48 records) of this database has been freely available here since PhysioNet's inception in September
+1999. The 23 remaining signal files, which had been available only on the MIT-BIH Arrhythmia Database CD-ROM, were posted
+here in February 2005.
+Much more information about this database may be found in the MIT-BIH Arrhythmia Database Directory.
+R e l e a s e In f o
+07/06/2018: File 102.atr has been edited. Annotation number 1991 (0 indexed) has been shifted from sample 590296 to
+590262. The original file is here: 102-0.atrW h en u s i n g t h i s r es o u r c e, p l ea s e c i t e t h e o r i g i n a l p u b l i c a t i o n :
+Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng in Med and Biol 20(3):45-50 (May-June
+2001). (PMID: 11446209)
+P l ea s e i n c l u d e t h e s t a n d a r d c i t a t i o n f o r P h ys i o N et : (show m ore options)
+Goldberger, A., Amaral, L., Glass, L., Hausdorff, J., Ivanov, P. C., Mark, R., ... & Stanley, H. E. (2000) . PhysioBank,
+PhysioToolkit, and PhysioNet: Components of a new research resource for complex physiologic signals. Circulation
+[Online]. 101 (23), pp. e215–e220. RRID:SCR_007345. 2026/4/9 凌晨 3:29 MIT-BIH Arrhythmia Database v1.0.0
+https://physionet.org/content/mitdb/1.0.0/ 1/8
+
+R e l a t e d D a t a b a s e s
+MIT-BIH Noise Stress Test Database. Twelve half-hour ECG recordings and 3 half-hour recordings of noise typical in
+ambulatory ECG recordings. The ECG recordings were created by adding calibrated amounts of noise to clean ECG
+recordings from the MIT-BIH Arrhythmia Database.
+MIT-BIH P-wave Annotations This database contains reference p-wave annotations for twelve signals from the MIT-BIH
+arrhythmia database.
+A d d i t i o n a l r e f e r e n c e s
+ Mark RG, Schluter PS, Moody GB, Devlin, PH, Chernoff, D. An annotated ECG database for evaluating arrhythmia
+detectors. IEEE Transactions on Biomedical Engineering 29(8):600 ( 1982).
+ Moody GB, Mark RG. The MIT-BIH Arrhythmia Database on CD-ROM and software for use with it. Computers in
+Cardiology 17:185-188 (1990).
+Q u es t i o n s a n d C o m m en t s
+S h a r e
+    
+A c c e s s
+A c c es s P o l i c y:
+Anyone can access the files, as long as they conform to the terms of the specified license.
+L i c en s e ( f o r f i l es ) :
+Open Data Commons Attribution License v1.0
+D i s c o v e r y
+D O I ( v er s i o n 1 . 0 . 0 ) :
+https://doi.org/10.13026/C2F305
+T o p i c s :
+arrhythmia ecg
+P r o j e c t V i e w s
+28 16
+Current Version28 16
+All Versions
+Project Views by Unique Registered Users
+View De tails
+C o r r e s po n d i n g A u t h o r
+You must be logged in to view the contact information.
+V e r s i o n s2026/4/9 凌晨 3:29 MIT-BIH Arrhythmia Database v1.0.0
+https://physionet.org/content/mitdb/1.0.0/ 2/8

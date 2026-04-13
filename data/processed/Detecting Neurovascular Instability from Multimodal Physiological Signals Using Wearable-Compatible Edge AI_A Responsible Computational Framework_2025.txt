@@ -1,0 +1,355 @@
+IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS 1
+Detecting Neurovascular Instability from Multimodal
+Physiological Signals Using Wearable-Compatible
+Edge AI: A Responsible Computational Framework
+Truong Quynh Hoa, Hoang Dinh Cuong, and Truong Xuan Khanh
+Preprint. Submitted to IEEE Journal of Biomedical and Health
+Informatics. arXiv:cs.LG (cross-listed: cs.AI, eess.SP, q-bio.NC).
+Abstract—Contribution:We propose and validate Melaguard, a
+multimodal machine learning framework based on a Transformer-
+lite classifier (1.2M parameters, 4-head self-attention, 2 en-
+coder layers) for detecting neurovascular instability (NVI) from
+wearable-compatible physiological signalsprior to structural
+stroke pathology. The model fuses four modalities—heart rate
+variability (HRV), peripheral perfusion index, SpO 2, and bilateral
+phase coherence—into a composite NVI Score, and is designed
+for deterministic edge inference (WCET ≤4 ms on Cortex-M4 @
+168 MHz).
+Problem:Neurovascular functional instability (NVI)—the pre-
+structural dysregulation of cerebrovascular autoregulation preced-
+ing overt stroke—remains undetectable by existing single-modality
+wearable approaches. With 12.2 million incident strokes annually,
+continuous multimodal physiological monitoring offers a practical
+path to community-scale pre-structural screening.
+Validation:Three-stage independent evaluation: (1) synthetic
+benchmark ( n=10,000 ), AUC = 0.88 [0.83–0.92]; (2) clinical
+cohort, PhysioNet CVES ( n=172 ; 84 stroke, 88 control)—
+Transformer-lite achieves AUC = 0.755 [0.630–0.778], outperform-
+ing LSTM (0.643), Random Forest (0.665), and SVM (0.472);
+HRV-SDNN significantly discriminates stroke ( p=0.011 ); (3) PPG
+signal-processing pipeline, PhysioNet BIDMC ( n=53 )— PPG-
+derived pulse rate r=0.748 and HRV surrogate r=0.690 vs. ECG
+ground truth. Cross-modality validation on PPG-BP ( n=219 )
+confirms PPG morphology classifies cerebrovascular disease at
+AUC= 0.923[0.869–0.968].
+Findings:Multimodal fusion consistently outperforms single-
+modality baselines; AUC = 0.755 on pre-structural NVI—an
+inherently harder task than post-event stroke classification—
+represents a clinically meaningful baseline for a first-generation
+screening instrument. All code and notebooks are publicly
+available at https://github.com/ClevixLab/Melaguard.
+Index Terms—machine learning, Transformer, multimodal
+fusion, heart rate variability, photoplethysmography, neurovas-
+cular instability, wearable biosensors, edge AI, stroke screening,
+responsible AI.
+I. INTRODUCTION
+Manuscript received March 24, 2026; revised –; accepted –. This work
+received no external funding. T.Q.H. is inventor of USPTO PPA 63/814,537
+(Melaguard, filed 30 May 2025). T.X.K. is inventor of USPTO PPA 63/838,707
+(AeroKernel, filed 04 Jul. 2025). Code and data: https://github.com/ClevixLab/
+Melaguard. Extended from the paper accepted at RAIDS 2026 Proceedings.
+T.Q.H. and T.X.K. are with H&K Research Studio, Clevix LLC, Hanoi,
+Vietnam (e-mail: hoa@clevix.vn; khanh@clevix.vn).
+H.D.C. is with the Department of Cardiology, Hanoi Heart Hospital, Hanoi,
+Vietnam (e-mail: hoangdinhcuong@hanoihospital.vn).STROKE remains the second leading cause of death and
+the primary cause of long-term disability worldwide, with
+12.2 million incident strokes occurring annually [1]. Despite
+advances in acute reperfusion therapy, more than 80% of
+strokes remain preventable through earlier identification of
+modifiable risk factors [2]. With the rapid proliferation of
+wearable biosensing devices and edge-capable microcontrollers,
+physiological monitoring approaches for early cardiovascular
+risk stratification are now practically deployable at community
+scale—making this an opportune moment to establish their
+scientific and computational foundations. A critical translational
+gap exists between the vascular dysregulation that precedes
+structural cerebral injury—which we termneurovascular func-
+tional instability(NVI)—and the clinical triggers that currently
+prompt intervention [3].
+NVI encompasses the early dysregulation of cerebrovascular
+autoregulation, arterial baroreflex sensitivity, and bilateral
+hemispheric flow synchrony, which may precede overt stroke
+by hours to years [4]. Existing community-based screening
+tools are insensitive to this pre-structural phase. Wearable pho-
+toplethysmography (PPG) devices have demonstrated promise
+for HRV-based cardiovascular risk stratification [5], but existing
+implementations are limited by: (i) single-modality sensing;
+(ii) cloud-dependent AI inference incompatible with privacy
+regulations [6]; (iii) optical signal degradation in highly
+melaninated skin [7], [8]; and (iv) absence of validated edge-AI
+architectures for deterministic clinical deployment.
+We presentMelaguard, a responsible edge-AI framework
+addressing all four limitations through three integrated in-
+novations: a hydration-activated PHBV:eumelanin composite
+biosensor [9], [10], a Transformer-lite multimodal fusion
+classifier [11], [12], and AeroKernel—a POSIX-compliant
+microkernel for deterministic, privacy-by-design execution [13].
+Novelty statement.To our knowledge, this is the first work to
+systematically validate NVI detection (i) on a real clinical stroke
+cohort (CVES, n=172 ), (ii) with independent PPG pipeline
+cross-validation (BIDMC, n=53 ), and (iii) with cross-modality
+PPG morphology validation on a labelled cerebrovascular
+dataset (PPG-BP, n=219 ), within a unified, fully reproducible
+framework. Each dataset is independent; no features or labels
+cross dataset boundaries.
+Central insight.A key hypothesis underlying this work is that
+neurovascular instability is fundamentally aphysiological signal
+problemrather than a structural imaging problem. Brain mi-
+crovascular dysfunction manifests as measurable derangements
+in heart rate variability, cerebrovascular autoregulation, andarXiv:2603.20442v1 [cs.LG] 20 Mar 2026
+
+2 IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS
+peripheral perfusionbeforestructural lesions are detectable
+by CT or MRI. If validated, this repositions early stroke
+risk stratification from episodic, imaging-based diagnostics
+toward continuous, wearable-based physiological monitoring—
+a paradigm shift with substantial implications for community-
+level prevention [2], [3]. This work provides the first systematic
+computational validation of this hypothesis across synthetic,
+clinical, and cross-modality datasets.
+The principal contributions of this work are:Main claim.
+We show that neurovascular instability is detectable from
+multimodal physiological signals—specifically HRV , perfusion
+index, and bilateral phase coherence—prior to structural
+pathology, and that these signals are accessible from wearable-
+compatible PPG-based sensing modalities, as validated across
+three independent public datasets.
+1)A novel hydration-activated melanin biosensing mecha-
+nism validated via COMSOL finite-element simulation
+(USPTO PPA 63/814,537).
+2)A Transformer-lite architecture with demonstrated
+AUC= 0.755on a real clinical stroke cohort.
+3)An independently validated PPG signal processing
+pipeline (PRV r=0.690 vs. ECG ground truth, n=53
+ICU recordings).
+4)A responsible AI framework integrating privacy-by-
+design, equity-by-design, and explainability.
+5)Full reproducibility: code, data, and pre-generated figures
+available at https://github.com/ClevixLab/Melaguard.
+II. RELATEDWORK
+A. Wearable Neurovascular Monitoring
+Continuous wearable monitoring of cerebrovascular physiol-
+ogy has evolved from simple heart rate monitors to multimodal
+platforms integrating PPG, electrodermal activity, and inertial
+sensing [5], [14]. HRV-based stroke risk stratification has
+been validated in longitudinal cohort studies, with SDNN and
+RMSSD demonstrating modest but consistent associations with
+cerebrovascular events [14], [15].
+B. Equitable Optical Biosensing
+Melanin absorption at 660 nm and 810 nm creates sys-
+tematic SpO 2and PPG signal attenuation in individuals
+with Fitzpatrick skin types IV–VI [7], [8]. Eumelanin-based
+organic bioelectronic materials exhibit hydration-activated ionic
+conductivity [9], [10], a property that can simultaneously
+amplify the pulsatile signal component and reduce the skin-tone
+bias intrinsic to conventional silicon-based sensors.
+C. Edge AI for Privacy-Preserving Inference
+Cloud-dependent AI inference raises substantive concerns
+regarding patient data sovereignty under GDPR [6]. Micro-
+kernel operating systems offer formal isolation guarantees
+through minimal trusted computing bases [13]. The AeroKernel
+AppBox model represents, to our knowledge, the first explicit
+instantiation of responsible AI principles [16] at the systems
+level for a neurovascular wearable.
+Fig. 1. System architecture of the Melaguard NVI framework, comprising
+four hierarchical layers: (A) PHBV:eumelanin composite material biosensing
+substrate with passive NFC; (B) multimodal signal acquisition (SpO 2, HRV ,
+perfusion index, bilateral phase coherence proxy); (C) AeroKernel edge-AI
+inference with privacy-by-design AppBox isolation (USPTO PPA 63/838,707);
+(D) clinical NVI Score output with three-tier risk stratification. Dashed border
+denotes the responsibility-by-design boundary.
+D. Transformer Architectures for Biosignals
+The self-attention mechanism [11] has shown superior
+performance over recurrent architectures for physiological time-
+series classification [12]. Our Transformer-lite design (1.2M
+parameters, 4-head attention, 2 encoder layers) is specifically
+optimized for Cortex-M4 class hardware while maintaining
+competitive performance.
+III. SYSTEMDESIGN ANDMETHODS
+A. Framework Architecture
+The Melaguard NVI framework comprises four hierarchical
+layers (Fig. 1):Layer A, the material biosensing substrate;
+Layer B, multimodal signal acquisition and feature extraction;
+Layer C, edge AI inference via AeroKernel; andLayer D,
+clinical output and risk stratification.
+B. Hydration-Activated Melanin Biosensor
+The biosensing substrate is a free-standing film of poly(3-
+hydroxybutyrate-co-3-hydroxyvalerate) (PHBV) and eume-
+lanin (EM) at 60:40 w/w ratio, fabricated by solvent casting
+from dimethyl sulfoxide. Eumelanin exhibits ambipolar charge
+transport combining electronic (polaron hopping) and ionic
+(proton transfer along the dihydroxyindole backbone) con-
+duction [9], [10]. The resulting film demonstrates hydration-
+activated conductivity: σ≈10−8S/m (dry, RH 500 ) for AUC
+confidence interval narrowing.
+VII. CONCLUSION
+We have proposed and computationally validated Mela-
+guard, a responsible edge-AI framework design for neurovas-
+cular functional instability screening integrating hydration-
+activated melanin biosensing, Transformer-lite multimodal
+fusion, and AeroKernel privacy-by-design execution. Three-
+stage validation—synthetic simulation (AUC = 0.88 ), clinical
+cohort (CVES AUC = 0.755 , HRV p=0.011 ), and independent
+pipeline validation (BIDMC PRV r=0.690 )—demonstrates
+
+10 IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS
+computational feasibility and biological validity of the core
+HRV and perfusion components. The framework explicitly
+delineates validated claims from planned future work, providing
+a transparent and reproducible foundation for prospective
+clinical validation. Melaguard represents a convergence of
+equitable biosensing, responsible AI architecture, and clinically
+grounded neurovascular physiology that may meaningfully
+advance community-based stroke prevention. More broadly,
+this work contributes to a conceptual shift: fromdetecting
+stroketodetecting instability before stroke—reframing early
+cerebrovascular risk stratification as a continuous physiolog-
+ical monitoring problem amenable to wearable engineering
+solutions, with substantial implications for population-level
+prevention.
+AUTHORCONTRIBUTIONS
+This manuscript extends the conference paper accepted at
+RAIDS 2026 (original authors: T.Q.H. and H.D.C.).T.Q.H.
+conceived the Melaguard NVI framework and AeroKernel
+architecture; designed and implemented the PHBV:eumelanin
+biosensing mechanism; led theoretical development of the
+NVI score formulation; wrote Sections I–III; coordinated
+empirical validation; drafted and revised the full manuscript.
+H.D.C.(Department of Cardiology, Hanoi Heart Hospital): co-
+designed the multimodal fusion architecture and Transformer-
+lite classifier; implemented the synthetic data generation
+pipeline; contributed to Sections III–IV; performed statistical
+analysis; revised and approved the final manuscript.T.X.K.
+reviewed and critically appraised the manuscript; collected and
+curated the real-world validation datasets (PhysioNet CVES and
+BIDMC); conducted empirical validation experiments jointly
+with T.Q.H., including GPU training, statistical analysis, and
+figure generation; contributed to the drafting of Sections IV
+and VI; and participated in co-drafting the final revised
+manuscript. All authors have read and approved the final
+version.
+FUNDING
+This research received no specific grant from any funding
+agency in the public, commercial, or not-for-profit sectors. All
+computational experiments were conducted using self-funded
+resources (Google Colab Pro, personal hardware).
+CONFLICT OFINTEREST
+T.Q.H. is the first named inventor of the Melaguard
+biosensing technology (USPTO PPA 63/814,537,Non-Invasive
+Melanin-Based Patch System for Early Detection of Silent
+Stroke and Microvascular Cerebral Risk, filed 30 May 2025)
+and holds equity in Clevix LLC. T.X.K. is the first named
+inventor of the AeroKernel operating system framework
+(USPTO PPA 63/838,707,AeroKernel™: A Modular Bio-
+Adaptive Microkernel and Operating System Framework. . .,
+filed 04 July 2025) and holds equity in Clevix LLC. H.D.C.
+declares no competing financial or professional interests. Patent
+and equity interests do not affect the scientific content, data
+integrity, or conclusions of this work. The corresponding
+author (T.Q.H.) takes full responsibility for the integrity of the
+data and the accuracy of the data analysis.DATA ANDCODEAVAILABILITY
+All code, feature extraction scripts, statistical analysis
+notebooks, and figure generation scripts are publicly available
+at:
+https://github.com/ClevixLab/Melaguard
+All reported results can be reproduced by running the provided
+notebooks on Google Colab with a T4 GPU runtime (estimated
+total compute: ≈45 minutes). PhysioNet CVES [19] and
+BIDMC [22] datasets are available at https://physionet.org
+under their respective open-access licenses.
+USE OFAI WRITINGASSISTANCE
+The authors used AI-based language tools (Anthropic
+Claude) for English language editing, grammar checking,
+and manuscript formatting assistance. All scientific content
+was produced entirely by the authors. The authors take full
+responsibility for the accuracy, integrity, and originality of all
+scientific claims.
+ACKNOWLEDGEMENTS
+The CVES dataset was provided by V . Novak and colleagues
+via PhysioNet (DOI: 10.13026/C2DW96). The BIDMC PPG
+and Respiration dataset was provided by M.A.F. Pimentel
+and colleagues via PhysioNet (DOI: 10.13026/C2208R). The
+authors thank the PhysioNet team for maintaining open-access
+physiological data resources.
+REFERENCES
+[1]GBD 2019 Stroke Collaborators, “Global, regional, and national burden
+of stroke and its risk factors, 1990–2019: a systematic analysis for the
+global burden of disease study 2019,”Lancet Neurology, vol. 20, no. 10,
+pp. 795–820, 2021.
+[2]V . L. Feiginet al., “World stroke organization (WSO): Global stroke fact
+sheet 2022,”International Journal of Stroke, vol. 17, no. 1, pp. 18–29,
+2022.
+[3]W. N. Kernanet al., “Guidelines for the prevention of stroke in patients
+with stroke and transient ischemic attack,”Stroke, vol. 45, no. 7, pp.
+2160–2236, 2014.
+[4]V . Novak, K. Hu, M. Vyas, and L. Lipsitz, “Ultralow-frequency
+oscillations in blood pressure and cerebral blood flow velocity in older
+adults: their relationship to hrv,”Journal of Neuroscience, vol. 26, pp.
+9440–9448, 2006, used for: NVI precedes overt stroke – cerebrovascular
+autoregulation dysfunctions hours to years prior.
+[5]J. Allen, “Photoplethysmography and its application in clinical physi-
+ological measurement,”Physiological Measurement, vol. 28, no. 3, pp.
+R1–R39, 2007.
+[6]European Parliament, “Regulation (EU) 2016/679 on the protection of
+natural persons with regard to the processing of personal data (GDPR),”
+Official Journal of the European Union, Tech. Rep., 2016, l 119/1–88.
+[7]M. W. Sjoding, R. P. Dickson, T. J. Iwashyna, S. E. Gay, and T. S. Valley,
+“Racial bias in pulse oximetry measurement,”New England Journal of
+Medicine, vol. 383, pp. 2477–2478, 2020.
+[8]S. Shi, T. Garnier, M. Berthelotet al., “Impact of skin pigmentation on
+pulse oximetry blood oxygenation and wearable pulse rate accuracy:
+systematic review and meta-analysis,”Journal of Medical Internet
+Research, vol. 26, p. e62769, 2024.
+[9]L. Migliaccio, C. Manini, D. Altamura, G. Pennesi, and P. Greco,
+“Evidence of electronic and ionic conductivity contributions in hydrated
+melanin,”Frontiers in Chemistry, vol. 7, p. 162, 2019.
+[10] M. Sheliakina, A. B. Mostert, and P. Meredith, “Decoupling ionic and
+electronic currents in melanin,”Advanced Functional Materials, vol. 28, p.
+1805514, 2018, confirms hydration-dependent protonic/ionic conductivity
+in eumelanin thin films.
+
+HOAET AL.: DETECTING NEUROV ASCULAR INSTABILITY VIA WEARABLE-COMPATIBLE EDGE AI 11
+[11] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+L. Kaiser, and I. Polosukhin, “Attention is all you need,” inAdvances in
+Neural Information Processing Systems (NeurIPS), 2017, pp. 5998–6008.
+[12] C. Fan, C. Liu, and C. Li, “Transformer for time series: A survey,”IEEE
+Transactions on Pattern Analysis and Machine Intelligence, vol. 45,
+no. 11, pp. 14 013–14 037, 2023.
+[13] T. J. Littler, “Microkernel operating systems in safety-critical applications,”
+inProceedings of the IEEE International Symposium on High-Assurance
+Systems Engineering, 2007, pp. 3–12.
+[14] U. R. Acharyaet al., “Heart rate variability: A review,”Medical and
+Biological Engineering and Computing, vol. 44, no. 12, pp. 1031–1051,
+2006.
+[15] Task Force of the European Society of Cardiology, “Heart rate variability:
+Standards of measurement, physiological interpretation, and clinical use,”
+Circulation, vol. 93, no. 5, pp. 1043–1065, 1996.
+[16] T. Elul, “Explainable AI in medicine: Designing interfaces for clinician
+trust,”npj Digital Medicine, vol. 4, p. 77, 2021.
+[17] J. Taelman, S. Vandeput, A. Spaepen, and S. Van Huffel, “Influence of
+mental stress on heart rate and heart rate variability,” inProceedings of
+the 4th European Conference of the International Federation for Medical
+and Biological Engineering, 2009, pp. 1366–1369.
+[18] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,”
+arXiv preprint arXiv:1412.6980, 2014.
+[19] V . Novaket al., “Cerebral vasoregulation in elderly with stroke (CVES),”
+2010, accessed via PhysioNet restricted health data license. [Online].
+Available: https://physionet.org/content/cves/1.0.0/
+[20] A. L. Goldbergeret al., “PhysioBank, PhysioToolkit, and PhysioNet:
+Components of a new research resource for complex physiologic signals,”
+Circulation, vol. 101, no. 23, pp. e215–e220, 2000.
+[21] Y . Liang, Z. Chen, G. Liu, and M. Elgendi, “A new, short-
+recorded photoplethysmogram dataset for blood pressure monitoring
+in China,”Scientific Data, vol. 5, p. 180020, 2018, dataset: Figshare
+DOI 10.6084/m9.figshare.5459299.v5.
+[22] M. A. F. Pimentel, A. E. W. Johnson, P. H. Charlton, D. A. Clifton,
+L. Tarassenko, and P. J. Watkinson, “Toward a robust estimation of
+respiratory rate from pulse oximeters,”IEEE Transactions on Biomed-
+ical Engineering, vol. 64, no. 8, pp. 1914–1923, 2017, dataset DOI:
+10.13026/C2208R.
+[23] J. M. Bland and D. G. Altman, “Statistical methods for assessing
+agreement between two methods of clinical measurement,”The Lancet,
+vol. 327, no. 8476, pp. 307–310, 1986.
+[24] D. K. Arnettet al., “2019 ACC/AHA guideline on the primary prevention
+of cardiovascular disease,”Circulation, vol. 140, no. 11, pp. e596–e646,
+2019.

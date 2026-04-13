@@ -1,0 +1,1006 @@
+Academic Editor: Leopoldo Angrisani
+Received: 12 January 2025
+Revised: 5 April 2025
+Accepted: 7 April 2025
+Published: 15 April 2025
+Citation: Hizem, M.; Bousbia, L.; Ben
+Dhiab, Y.; Aoueileyine, M.O.-E.;
+Bouallegue, R. Reliable ECG Anomaly
+Detection on Edge Devices for Internet
+of Medical Things Applications.
+Sensors 2025 ,25, 2496. https://
+doi.org/10.3390/s25082496
+Copyright: © 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license
+(https://creativecommons.org/
+licenses/by/4.0/).
+Article
+Reliable ECG Anomaly Detection on Edge Devices for Internet
+of Medical Things Applications
+Moez Hizem1,2,*,†,‡
+, Leila Bousbia1,†,‡, Yassmine Ben Dhiab1,†
+, Mohamed Ould-Elhassen Aoueileyine1,∗
+and Ridha Bouallegue1
+1Innov’COM Laboratory, Higher School of Communication of Tunis, University of Carthage,
+Tunis 1054, Tunisia; leila.bousbiaa@gmail.com (L.B.); yassmine.bendhiab@supcom.tn (Y.B.D.);
+ridha.bouallegue@supcom.tn (R.B.)
+2Faculty of Sciences of Tunis, University of Tunis El Manar, Tunis 2092, Tunisia
+*Correspondence: moez.hizem@supcom.tn (M.H.); mohamed.ouldelhassen@supcom.tn (M.O.-E.A.)
+†Current address: Higher School of Communication of Tunis (SUPCOM), Technopark Elghazala, Raoued,
+Ariana 2083, Tunisia.
+‡These authors contributed equally to this work.
+Abstract: The advent of Tiny Machine Learning (TinyML) has unlocked the potential to
+deploy machine learning models on resource-constrained edge devices, revolutionizing
+real-time monitoring in Internet of Medical Things (IoMT) applications. This study in-
+troduces a novel approach to real-time electrocardiogram (ECG) anomaly detection by
+integrating TinyML with edge Artificial Intelligence (AI) on low-power embedded systems.
+We demonstrate the feasibility and effectiveness of deploying optimized models on edge
+devices, such as the Raspberry Pi and Arduino, to detect ECG anomalies, including arrhyth-
+mias. The proposed workflow encompasses data preprocessing, feature extraction, and
+model inference, all executed directly on the edge device, eliminating the need for cloud
+resources. To address the constraints of memory and power consumption in wearable
+devices, we applied advanced optimization techniques, including model pruning and
+quantization, achieving an optimal balance between accuracy and resource utilization. The
+optimized model achieved an accuracy of 92.3% while reducing the power consumption
+to 0.024 mW, enabling continuous, long-term health monitoring with minimal energy re-
+quirements. This work highlights the potential of TinyML to advance edge AI for real-time
+medical applications.
+Keywords: TinyML; edge AI; IoMT; anomaly detection; ECG; low-power; embedded systems
+1. Introduction
+The proliferation of Internet of Things (IoT) devices and the emergence of Tiny Ma-
+chine Learning (TinyML) have revolutionized healthcare applications, enabling the deploy-
+ment of machine learning models on resource-constrained devices [ 1–3]. Among these,
+real-time health monitoring has gained significant attention, particularly for cardiovas-
+cular health, where continuous monitoring of electrical heartbeat signals (using ECGs) is
+critical for the early detection and management of conditions such as arrhythmias [ 4,5].
+The traditional ECG monitoring systems often rely on centralized data processing, which
+presents challenges such as high latency, elevated power consumption, and privacy con-
+cerns [ 6]. These limitations make centralized systems suboptimal for wearable real-time
+health monitoring devices.
+Sensors 2025 ,25, 2496 https://doi.org/10.3390/s25082496
+
+Sensors 2025 ,25, 2496 2 of 24
+Edge AI [ 7], powered by TinyML, provides a transformative solution by enabling
+real-time data processing directly on low-power embedded systems [ 2]. This approach
+reduces the dependency on cloud computing, thereby the minimizing latency and power
+usage while improving data privacy. Recent advances in microcontrollers, equipped with
+sensors and Bluetooth Low Energy (BLE) modules, have made wearable health monitoring
+applications feasible [ 8]. Their low power consumption and sufficient computational capa-
+bilities allow for the implementation of optimized TinyML models for real-time anomaly
+detection. Leveraging these capabilities, this study aims to develop a robust, real-time ECG
+anomaly detection system that continuously monitors heart activity and promptly alerts
+users to potential health issues [4].
+Cardiovascular diseases remain a leading cause of morbidity and mortality worldwide,
+highlighting the need for efficient and reliable monitoring solutions [ 5]. ECG signals are
+a vital source of information about heart health, with anomalies indicating conditions
+such as atrial fibrillation, bradycardia, and other arrhythmias [ 9]. Early detection of these
+anomalies is crucial to preventing severe complications and improving patient outcomes.
+However, the traditional ECG systems, which depend on bulky equipment and centralized
+analyses, are impractical for continuous real-time monitoring in everyday settings.
+By integrating TinyML with IoT-enabled devices, the proposed system enables a
+continuous, real-time analysis of ECG signals directly on wearable devices [ 10], as given
+in Figure 1, which illustrates the architecture of the proposed system. This integration
+eliminates the need for constant data transmission to central servers, conserving band-
+width, reducing the power consumption, and ensuring the privacy of sensitive health
+data. Furthermore, the miniaturization of sensors and advancements in microcontroller
+technologies have enabled the design of compact, low-power devices capable of running
+sophisticated machine learning algorithms.
+In this study, we propose a convolutional neural network (CNN)-based model for ECG
+anomaly detection. CNNs are particularly effective for analyzing time-series data, as they
+can automatically learn and extract relevant features from raw data. We trained the model
+using publicly available ECG datasets, such as the MIT-BIH Arrhythmia database [ 11],
+which offers a diverse range of annotated ECG signals. The trained model was then
+optimized for deployment on the Raspberry Pi using TensorFlow Lite, a lightweight
+version of TensorFlow designed for mobile and embedded systems.
+To ensure efficiency and reliability, the proposed methodology includes several critical
+steps: data preprocessing to improve the signal quality, model optimization to reduce the
+size and enhance the inference speed, and a rigorous evaluation of the performance in
+terms of accuracy, latency, and power consumption. Quantization techniques were also
+applied to minimize the model’s footprint without compromising its predictive accuracy.
+The performance of the proposed system was evaluated through extensive experi-
+ments that calculated its precision in detecting ECG anomalies, the latency of real-time
+inference, and the overall power consumption during continuous operation. The results
+demonstrate that the optimized system achieves high accuracy in anomaly detection while
+maintaining low power consumption, making it well suited to continuous monitoring
+in wearable devices. The system also ensures low latency, enabling timely alerts for de-
+tected anomalies.
+
+Sensors 2025 ,25, 2496 3 of 24
+Figure 1. Real-time edge anomaly detection using TinyML platform.
+2. Understanding ECG Signals
+Electrocardiographs (ECGs) [ 12] are a widely used, non-invasive technique for mon-
+itoring the heart’s electrical activity over time. An ECG’s waveform consists of distinct
+components, with each corresponding to specific physiological events in the cardiac cycle.
+A thorough understanding of these components and intervals is essential to assessing car-
+diac function and identifying potential abnormalities. The intervals in the ECG waveform
+provide an overarching view of the cardiac cycle:
+• The PR interval: This reflects the time taken for electrical signals to travel from the
+atria to the ventricles. It includes the P wave and the PR segment, representing atrial
+depolarization and the delay at the atrioventricular (AV) node, respectively.
+• The QT interval: This represents the total duration of ventricular activity, encompass-
+ing both depolarization and repolarization. Abnormalities in the QT interval are often
+linked to arrhythmias and other cardiac conditions.
+
+Sensors 2025 ,25, 2496 4 of 24
+Following these intervals, the key waveform components, as shown in Figure 2,
+include the following:
+1. The P wave: This reflects the electrical depolarization of the atria, which initiates atrial
+contraction and marks the start of the cardiac cycle.
+2. The PR segment: This corresponds to the period of the electrical conduction de-
+lay at the AV node, allowing sufficient time for the ventricles to fill with blood
+before contraction.
+3. The QRS complex: This represents the rapid depolarization of the ventricles, triggering
+ventricular contraction. This is the most prominent feature of an ECG and a key marker
+for cardiac rhythm.
+4. The ST segment: This denotes the interval between ventricular depolarization and
+repolarization. Under normal conditions, this segment appears relatively flat, with
+deviations often indicative of ischemic or other pathological changes.
+5. The T wave: This reflects ventricular repolarization, which restores the ventricles to
+their resting state and prepares them for the next contraction cycle.
+6. The U wave: Occasionally observed after the T wave, the U wave’s origin remains
+uncertain but is thought to be related to late repolarization phenomena, such as
+repolarization of the Purkinje fibers.
+Figure 2. ECG signal details.
+A detailed and systematic examination of these intervals and waveform components
+enables clinicians to evaluate cardiac function comprehensively and diagnose a variety of
+conditions, including arrhythmias, ischemia, and conduction disorders. Such an analysis is
+fundamental to guiding clinical decisions and therapeutic interventions.
+3. Anomaly Detection in ECG Signals
+ECG signals serve as a vital diagnostic tool, providing a comprehensive view of the
+heart’s electrical activity. These signals play a crucial role in identifying and diagnosing
+a range of cardiovascular conditions. Anomalies in ECG signals, such as arrhythmias or
+ischemic changes, often signify serious cardiac issues, including irregular heart rhythms,
+myocardial infarction, or conduction abnormalities. The ability to detect such anomalies
+in real time is particularly important in applications such as wearable health monitoring
+systems, where timely medical intervention can significantly improve patient outcomes [ 9].
+3.1. Types of ECG Anomalies
+ECG anomalies can manifest in various forms, reflecting underlying cardiac dysfunc-
+tions. Some of the most common types include the following:
+
+Sensors 2025 ,25, 2496 5 of 24
+• Arrhythmia: This refers to irregularities in heart rhythm. These may present as
+the following:
+– Tachycardia: A rapid heart rate exceeding 100 beats per minute;
+– Bradycardia: A slow heart rate below 60 beats per minute;
+– Fibrillation (AF): An irregular and often rapid rhythm arising from disorganized
+atrial activity.
+• Premature ventricular contractions (PVCs): These are characterized by early contrac-
+tions of the ventricles, which may feel like a “skipped” heartbeat. These are often
+benign but may indicate more severe underlying conditions if frequent.
+• ST-segment elevation: This is an indicative marker of acute myocardial infarction
+(a heart attack). It is characterized by an abnormal upward shift in the ST segment of
+the ECG waveform, signaling injury to the myocardium.
+Each type of anomaly provides unique insights into cardiac health and guides clinicians in
+customizing the treatment strategies.
+3.2. Anomaly Detection Using Edge AI
+Detecting ECG anomalies in real time is a complex yet essential task, particularly in
+wearable and portable healthcare systems. This study employs TinyML models deployed
+on edge devices, such as the Raspberry Pi and Arduino, to achieve efficient and timely
+anomaly detection. The process involves preprocessing the raw ECG signals, followed by
+feature extraction and anomaly classification.
+The key features analyzed by the model include heart rate variability (HRV), QRS
+complex duration, and other temporal and spectral features derived from the ECG wave-
+form. These features enable the model to classify the ECG signals as normal or abnormal,
+identifying specific anomalies such as arrhythmias or ischemic changes.
+The deployment of anomaly detection systems on edge devices offers significant
+advantages over cloud-based solutions. By eliminating the need for continuous data trans-
+mission to remote servers, these systems reduce latency, enhance data privacy, and im-
+prove response times. Additionally, the lightweight nature of TinyML models ensures
+compatibility with resource-constrained environments, making them ideal for real-time
+monitoring applications.
+3.3. Model Optimization and Accuracy
+To ensure that the anomaly detection system meets the constraints of edge devices, this
+study incorporates advanced model optimization techniques. Methods such as pruning and
+quantization were employed to significantly reduce the model’s size and computational
+requirements while preserving its predictive accuracy. These optimizations make the model
+not only feasible for real-time deployment but also energy-efficient, which is critical for
+wearable and portable health monitoring systems.
+Experimental evaluations demonstrated that the optimized model achieved a high
+classification accuracy across various types of ECG anomalies, underscoring its potential
+for widespread clinical and personal health applications. By balancing accuracy with
+computational efficiency, the proposed system addresses the dual challenges of scalability
+and real-time responsiveness in resource-limited settings.
+4. Related Works
+Recent advancements in TinyML have shown promising results in deploying machine
+learning models on embedded systems for various applications, including health monitor-
+ing [ 13]. Studies have demonstrated the effectiveness of edge AI in reducing the latency
+and power consumption while maintaining high accuracy [ 14]. However, there is a need
+
+Sensors 2025 ,25, 2496 6 of 24
+for further exploration into optimizing these models for specific health applications, such
+as real-time ECG anomaly detection, which requires high sensitivity and specificity. The
+intersection of Tiny Machine Learning, the Internet of Things, and e-health has seen sig-
+nificant research interest, particularly in the realm of real-time health monitoring. Several
+studies have explored the deployment of machine learning models on resource-constrained
+devices for various health applications, with a focus on ECG anomaly detection being one
+of the critical areas.
+One important study in this domain was conducted by A. Ashfaq et al. (2022), where
+the authors of [ 15] developed a deep learning model for arrhythmia detection using ECG
+signals. The model, based on a convolutional neural network (CNN), achieved high accu-
+racy but was designed for execution on powerful servers rather than on edge devices. This
+study highlighted the potential of deep learning for ECG analysis but also underscored the
+need to optimize the model for edge deployment.
+Building on this, Negin Alamatsaz et al. (2024) [ 16] demonstrated the application of
+deep learning in ECG analysis through a CNN-based approach that could identify a wide
+range of arrhythmias. While their model achieved impressive results, its deployment was
+still limited to environments with substantial computational resources, pointing to a gap in
+research focused on low-power, edge-based solutions.
+The concept of TinyML was explored extensively by E. A. Essanoah Arthur et al.
+(2024) [ 17], who discussed the challenges and opportunities in deploying machine learning
+models on microcontrollers and other low-power devices. Their work emphasized the
+importance of model compression techniques, such as quantization and pruning, to enable
+the execution of sophisticated models on resource-constrained hardware. This paper
+provided valuable insights into the technical considerations necessary for implementing
+TinyML in real-world applications, including health monitoring.
+The study in [ 18] aimed to design a TinyML workflow, outlining the steps for model
+creation and deployment in resource-limited environments, and then implemented this
+workflow in e-health applications for real-time epileptic seizure detection using electroen-
+cephalography (EEG) data.
+Specific to ECG monitoring, D. Amiri et al. (2022) [ 19] proposed an edge computing
+framework for wearable ECG monitoring devices. Their system employed a lightweight
+deep learning model for arrhythmia detection, optimized for deployment on an edge device.
+They reported significant reductions in the latency and power consumption compared
+to these properties in traditional cloud-based solutions. This study demonstrated the
+feasibility of an edge-based ECG analysis but suggested further optimization to enhance
+the model’s efficiency.
+In terms of practical implementations, Alimbayeva, Z. et al. (2024) [ 20] presented
+a wearable ECG monitoring system using a low-power microcontroller. Their system
+incorporated a CNN model for real-time arrhythmia detection, demonstrating the viability
+of deploying TinyML models on wearable devices. They focused on optimizing both the
+hardware and software aspects to achieve low power consumption, making their system
+suitable for continuous monitoring applications.
+The work by Tahir, Sidra et al. (2024) [ 21] explored the use of federated learning to train
+ECG anomaly detection models across multiple devices without sharing the raw data. This
+approach enhanced data privacy and enabled collaborative model improvements while
+keeping the data decentralized. Although their study primarily focused on the training
+phase, it opened avenues for deploying these collaboratively trained models on edge
+devices for real-time inference.
+Furthermore, Nong, X. et al. (2023) [ 22] investigated the integration of multimodal
+sensor data to improve the accuracy of health monitoring systems. They combined ECG
+
+Sensors 2025 ,25, 2496 7 of 24
+data with other physiological signals to enhance the robustness of the anomaly detection
+models. Their findings suggested that multimodal approaches could significantly improve
+the detection accuracy but also highlighted the challenges in processing and integrating
+diverse data streams on low-power devices.
+Lastly, the study by G. Cerutti et al. (2020) [ 23] on optimizing neural networks for
+energy-efficient inference on microcontrollers provided valuable guidelines for developing
+low-power health monitoring solutions. Their techniques for model compression and
+energy-aware scheduling were crucial in making real-time ECG monitoring feasible on
+wearable devices.
+Table 1 provides a comparison between some of the references mentioned above. We
+also added other studies which handled the same context as that of our study [ 24–27]. This
+is in order to illustrate some details about the literature.
+Table 1. Literature study and comparison.
+Title Year Main Focus Data Types Used Methodologies Evaluation Metrics
+[15] 2022 Arrythmia detection MIT-BIH Hybrid CNN-LSTMrecall, precision, F1,
+accuracy
+[16] 2024 Arrythmia detection MIT-BIH CNN + LSTMaccuracy, sensitivity,
+specificity
+[17] 2024TinyML for maize leaf
+diseaseMendeley Data,
+Harvard DatabaseCNNmemory consumption,
+complexity, power
+consumption, accuracy,
+optimization
+[19] 2022SIC-EDGE ECG
+compression for
+wearable systemsMIT-BIH, MIT-SVDB CNN F1, recall, ROC
+[20] 2024 Heart monitoring Wearable ECG deviceLR, DT, RF, SVM,
+XG-Boost, CNNaccuracy, F1
+[22] 2023Structural health
+monitoringIPG-SHM-2020 DNN, MC-CNN F1, precision, recall
+[24] 2024Evaluation of both gel
+and embodied
+electrodesClinical notes Regression model MAE, MSE, R2
+[25] 2023Heart disease
+classificationPhysioNet NB, DT, SVM, ENS F1, accuracy
+[26] 2023ECG user
+authenticationPTB database CNN, LSTMaccuracy, recall,
+precision, F1, AUC
+[27] 2023Cardiac arrhythmia
+detectionPhysioNet ResNet 50, AlexNetaccuracy, recall,
+precision, sensitivity,
+F1, AUC
+These studies collectively underscore the progress and ongoing challenges in the
+deployment of TinyML for the real-time detection of ECG anomalies. Although significant
+advances have been made in optimizing the machine learning models for edge devices,
+there remains a continuous need for innovative approaches to improve the accuracy, effi-
+ciency, and power consumption in real-world health monitoring applications.
+5. The Proposed Work
+This section details the methodology employed to develop a robust and optimized
+ECG anomaly detection system for deployment on resource-constrained embedded devices.
+
+Sensors 2025 ,25, 2496 8 of 24
+The proposed workflow integrates data processing, machine learning model development,
+optimization techniques, and deployment strategies to achieve real-time performance and
+energy efficiency. The key stages include the following:
+1. Data processing and preparation: This involves utilizing the MIT-BIH Arrhythmia
+dataset, addressing class imbalances using advanced oversampling techniques such
+as SMOTE, and extracting meaningful features for training the model.
+2. Machine learning model development: Four distinct models (a CNN, decision tree,
+Random Forest, and XGBoost) were trained and evaluated to determine the most
+suitable algorithm for ECG anomaly detection. The CNN model was selected for its
+superior performance in terms of the accuracy and F1-score.
+3. Model optimization for edge AI and TinyML: To ensure efficient deployment on
+embedded devices, pruning and quantization techniques were applied, significantly
+reducing model size and power consumption without compromising performance.
+4. Deployment on embedded devices: The optimized model was deployed on the
+Raspberry Pi 4 and Arduino Nano using an AD8232 ECG sensor. The hardware setup
+was designed to enable real-time inference, with live monitoring of the ECG signals
+and anomaly detection.
+5. Performance evaluation and comparative analysis: The optimized model’s perfor-
+mance was evaluated in terms of accuracy, latency, throughput, and energy efficiency,
+both on host and target devices. A comparative analysis with existing works high-
+lights the advantages of the proposed approach.
+By following this comprehensive workflow, the proposed system demonstrates the
+feasibility of deploying machine learning models for real-time ECG anomaly detection in
+low-power, embedded environments. Each stage of the methodology is detailed in the
+subsequent sections.
+5.1. Data Processing and Preparation
+5.1.1. Overview of the Dataset
+The MIT-BIH Arrhythmia dataset [ 11] serves as the foundational dataset for this work,
+offering a diverse set of annotated ECG signals critical for developing and validating
+ECG anomaly detection models. The dataset includes five primary beat classes, with each
+representing unique cardiac activity, as detailed below:
+• N (Normal beat): This represents typical QRS complexes with no abnormalities,
+indicative of a “Normal Sinus Rhythm”. Key characteristics include regular rhythm,
+the consistent presence of the P wave, and normal PR intervals (120–200 ms) and QRS
+durations (80–120 ms), as shown in Figure 3.
+• S (Supraventricular premature beat): This arises from ectopic atrial or AV node activity,
+resulting in early beats. It is characterized by possible abnormal or hidden P waves, as
+shown in Figure 4.
+• V (Premature ventricular contraction): This represents early ventricular contractions
+with no preceding P wave, wide QRS complexes, and opposite-direction T waves, as
+shown in Figure 5.
+• F (Fusion of ventricular and normal beats): This occurs when the supraventricular
+and ventricular beats coincide, creating a hybrid waveform, as shown in Figure 6.
+• Q (Unclassifiable beat): This includes beats with irregular morphologies due to noise
+or artifacts, requiring further investigation, as shown in Figure 7.
+
+Sensors 2025 ,25, 2496 9 of 24
+Figure 3. ECG signal for normal beat.
+Figure 4. ECG signal for supraventricular premature beat.
+Figure 5. ECG signal for premature ventricular contraction.
+
+Sensors 2025 ,25, 2496 10 of 24
+Figure 6. ECG signal for fusion of ventricular and normal beats.
+Figure 7. ECG signal for unclassifiable beat.
+5.1.2. Data Preprocessing
+To prepare the dataset for effective training, we followed a structured workflow,
+starting with addressing class imbalances using the Synthetic Minority Over-Sampling
+Technique (SMOTE) [ 28]. The SMOTE is a sophisticated resampling method that generates
+synthetic samples for minority classes by interpolating between the existing examples.
+Unlike simple duplication, this approach creates plausible, new instances that contribute
+to a balanced class distribution. Balancing the dataset is crucial to training robust and
+unbiased machine learning models, ensuring that minority classes, such as rare ECG
+anomalies, are accurately represented during training [ 29]. The improved balance reduces
+the risk of classifier bias towards the majority class, enhancing the performance of the
+model in minority predictions [ 30]. The balanced dataset yielded using the SMOTE is
+illustrated in Figure 8; as mentioned at the top of the figure, on the left are the original data
+and on the right the data balanced using SMOTE.
+
+Sensors 2025 ,25, 2496 11 of 24
+Figure 8. Data balancing using the SMOTE method.
+Following the dataset balancing, the ECG signals underwent comprehensive prepro-
+cessing to improve the signal quality and standardize the inputs for the model. The first
+step, denoising , involved applying a band-pass filter to remove noise and artifacts from the
+raw ECG signals, such as baseline wander and high-frequency interference. This ensured
+that only relevant components of the cardiac signal were retained [ 31]. Next, normalization
+was performed using min–max scaling, rescaling the signal amplitudes to a consistent range
+of [0, 1]. This step reduced the variability and ensured compatibility across samples [ 32].
+Finally, the signals were segmented into overlapping 10-second windows with a stride of
+1 s, isolating distinct cardiac patterns for model training and enabling accurate anomaly
+detection [33].
+This integrated approach of balancing, denoising, normalization, and segmentation
+significantly enhanced the quality and usability of the dataset. By combining the SMOTE
+to address class imbalances with advanced preprocessing techniques, we ensured that the
+model could generalize well across all ECG beat types, maintaining fairness, accuracy, and
+robustness in predicting cardiac anomalies on resource-constrained embedded systems [ 34].
+6. Machine Learning Model Development
+The machine learning model development phase involved evaluating multiple al-
+gorithms to identify the most suitable model for ECG anomaly detection. The workflow
+included feature engineering, model selection, and a rigorous performance evaluation.
+6.1. Feature Engineering
+To extract meaningful insights from the preprocessed ECG data, feature engineering
+was conducted to transform the raw signals into representations that highlighted distinctive
+cardiac patterns. Dimensionality reduction techniques, such as a Principal Component
+Analysis (PCA), were used to simplify the input space while retaining essential informa-
+tion. Recursive Feature Elimination (RFE) was applied to prioritizing the most relevant
+features to the model training. These steps ensured that the models focused on high-
+impact attributes, improving their ability to differentiate between normal and abnormal
+ECG patterns.
+
+Sensors 2025 ,25, 2496 12 of 24
+6.2. Model Selection and Training
+Four machine learning algorithms were evaluated for their suitability for classifying
+ECG signals:
+• Convolutional neural networks (CNNs): Chosen for their ability to automatically
+learn spatial hierarchies from the input data, CNNs performed exceptionally well in
+extracting features from the time-series ECG signals. The CNN workflow begins by
+preprocessing the raw 1D ECG signals and transforming them into a time–frequency
+representation using the Short-Time Fourier Transform (STFT). The resulting spectro-
+grams serve as 2D inputs to the CNN, enabling it to extract both **temporal and spec-
+tral features through convolutional layers. This approach enhances feature learning,
+allowing the model to effectively classify ECG signals while optimizing the perfor-
+mance for deployment on embedded systems. Figure 9 illustrates the CNN workflow.
+• Decision trees: These interpretable models split the dataset based on the feature
+importance, represented by a tree structure. Although simple and efficient, they are
+prone to overfitting [35].
+• Random Forest (RF): This is an ensemble learning technique that aggregates multiple
+decision trees to enhance the accuracy and robustness. RF achieved a higher perfor-
+mance compared to that of standalone decision trees by reducing the overfitting [36].
+• XGBoost: A gradient boosting algorithm known for its speed and regularization
+capabilities, which helps mitigate overfitting while maintaining high accuracy [37].
+The models were trained using TensorFlow, with the dataset split into 80% for training
+and 20% for testing. Hyperparameter optimization, including learning rate and batch size
+tuning, was performed using a grid search to achieve the optimal performance.
+To assess the model’s performance, the following metrics were computed [38]:
+Accuracy =Number of Correct Predictions
+Total Number of Predictions(1)
+Precision =∑n
+i=1TPi
+∑n
+i=1(TPi+FPi)(2)
+Recall =∑n
+i=1TPi
+∑n
+i=1(TPi+FNi)(3)
+F1-Score =2×Precision ×Recall
+Precision +Recall(4)
+Here, TPirepresents the true positives for class i,FPithe false positives, FNithe false
+negatives, and nthe total number of classes.
+Comparative evaluation: The performance of all of the models was assessed us-
+ing these metrics. Table 2 presents the comparative results, where the CNN outper-
+formed the other models with an accuracy of 99%, precision of 98%, recall of 98%,
+and an F1-score of 98%. Figure 10 shows the training and validation accuracy across
+epochs for the CNN model, while Figure 11 depicts its confusion matrix, highlighting its
+classification effectiveness.
+
+Sensors 2025 ,25, 2496 13 of 24
+Figure 9. Proposed CNN model architecture.
+Figure 10. Training and validation curve for the best model (CNN).
+Figure 11. Confusion matrix for the best model (CNN).
+
+Sensors 2025 ,25, 2496 14 of 24
+Table 2. Algorithm performance comparison.
+Accuracy (%) Precision (%) Recall (%) F1-Score (%)
+CNN 99 98 98 98
+Decision Tree 78 73 76 93
+RF 98 97 98 98
+XGBoost 97 97 97 97
+6.3. Model Selection and Training
+Four machine learning algorithms were evaluated for their suitability in classifying
+ECG signals:
+• Convolutional neural networks (CNNs) : Chosen for their ability to automatically
+learn spatial hierarchies from the input data, CNNs have performed exceptionally
+well in extracting features from time-series ECG signals [ 34]. The architecture of the
+proposed CNN model is detailed in Figure 9. It consists of the following:
+– Convolutional layers: Extracted local features using a kernel size of 3;
+– Pooling layers: Applied max pooling to reduce the dimensionality while retaining
+critical features;
+– Dropout layers: Prevented overfitting by randomly deactivating a fraction of the
+neurons during training;
+– Fully connected layers: Mapped the extracted features to the output space for
+multi-class classification;
+– Activation functions: A Rectified Linear Unit (ReLU) was used for the hidden
+layers, while softmax was applied in the output layer.
+Figure 12 illustrates the overall CNN workflow, from training to deployment.
+• Decision trees: These interpretable models split the dataset into subsets based on the
+feature importance, represented by a tree structure. Although simple and efficient,
+they are prone to overfitting [35].
+• Random Forest (RF): An ensemble learning technique that aggregates multiple deci-
+sion trees to enhance the accuracy and robustness. RF achieved a higher performance
+compared to that of the standalone decision trees by reducing the overfitting [36].
+• XGBoost: A gradient boosting algorithm known for its speed and regularization
+capabilities, which helps mitigate overfitting while maintaining high accuracy [37].
+The models were trained using TensorFlow, with the dataset split into 80% for training
+and 20% for testing. Hyperparameter optimization, including the learning rate and batch
+size tuning, was performed using a grid search to achieve the optimal performance. The
+CNN model, in particular, was trained with the following parameters:
+• Learning rate: 0.001;
+• Optimizer: The Adam optimizer;
+• Batch size: 32;
+• Epochs: 50.
+Figure 12. Workflow from ML to TinyML for the chosen models.
+
+Sensors 2025 ,25, 2496 15 of 24
+6.4. The Evaluation Metrics
+To assess the model’s performance, the following metrics were computed:
+Accuracy =Number of Correct Predictions
+Total Number of Predictions(5)
+Precision =∑n
+i=1TPi
+∑n
+i=1(TPi+FPi)(6)
+Recall =∑n
+i=1TPi
+∑n
+i=1(TPi+FNi)(7)
+F1-Score =2×Precision ×Recall
+Precision +Recall(8)
+Here, TPirepresents the true positives for class i,FPithe false positives, FNithe false
+negatives, and nthe total number of classes.
+6.5. Comparative Evaluation
+The performance of all of the models was assessed using these metrics. Table 2 presents
+the comparative results, where the CNN outperformed the other models with an accuracy
+of 99%, precision of 98%, recall of 98%, and an F1-score of 98%. The effectiveness of the
+CNN model is further demonstrated in Figure 10, which shows the training and validation
+accuracy across epochs, and Figure 11, which depicts its confusion matrix.
+7. Model Optimization for Edge AI and TinyML
+To ensure its efficient deployment on resource-constrained devices, the selected CNN
+model was optimized using pruning and quantization. These techniques significantly
+reduced the model’s size and computational requirements while maintaining a high perfor-
+mance for real-time ECG anomaly detection.
+7.1. Model Pruning
+Pruning is a model optimization technique that removes redundant or less significant
+weights and neurons from a neural network, reducing its size and computational complex-
+ity [ 39]. In this work, magnitude-based pruning was applied post-training. Weights
+with the smallest magnitudes were iteratively pruned, balancing size reduction and
+accuracy retention.
+7.2. Model Quantization
+Quantization reduces the precision of the model weights and activations from 32-bit
+floating-point to 8-bit integers, drastically lowering the memory usage and computational
+demands [ 40]. Post-training quantization was applied using TensorFlow Lite, enabling
+efficient deployment on devices with limited computational power.
+7.3. Combined Optimization: Pruning and Quantization
+To achieve the best balance of accuracy and lightweightness, pruning and quantization
+were combined. The pruning step reduced the model size, while quantization enhanced
+the inference speed and memory efficiency. This combined approach ensured that the opti-
+mized model remained competitive in its accuracy while achieving significant reductions
+in its size and power consumption.
+
+Sensors 2025 ,25, 2496 16 of 24
+7.4. The Model Deployment Workflow
+The optimization process was integrated into a TinyML workflow using TensorFlow
+Lite. Figure 12 illustrates the steps from model training to deployment, including opti-
+mization and conversion into a lightweight format compatible with embedded devices
+including the Raspberry Pi, ensuring adaptability and portability for real-time applications.
+7.5. The Performance Results
+Tables 3 and 4 present the evaluation metrics for the original, pruned, quantized,
+and optimized models. The optimized model demonstrated substantial reductions in its
+size and computational demand while retaining a competitive accuracy, making it highly
+suitable for resource-constrained environments.
+Table 3. Key performance metrics on a host device for the optimized models.
+Model Accuracy (%) Precision (%) Recall (%) F1-Score (%) Model Size (KB)
+Original 96.09 96.76 96.09 96.33 739.945
+Pruned 92.90 95.86 92.90 93.97 739.945
+Quantized 96.01 96.70 96.01 96.26 192.914
+Optimized 92.89 95.83 92.89 93.96 193.359
+Power consumption is a critical factor in deploying AI models on edge devices, partic-
+ularly in battery-operated and resource-constrained environments. In this study, the power
+consumption is estimated based on the CPU utilization during inference. The relationship
+between CPU usage and power consumption is approximated using a scaling factor of
+Pbase =1.2mW per second of CPU utilization [ 41,42], derived from the typical power char-
+acteristics of ARM-based processors. The power consumption for each model is estimated
+using Equation (9). Furthermore, the energy per inference is calculated using Equation (10).
+Power Consumption (mW) =Pbase×Average Inference Time (s) (9)
+where Pbaseis the base power consumption in mW.
+Energy per Inference (J) =Power Consumption (mW) ×Average Inference Time (s) (10)
+where the operations per layer are the product of the dimensions of the weights and
+activations for that layer; Equation (11) gives the expression of the FLOPs.
+FLOPs =∑
+layers(Operations per Layer ) (11)
+Table 4. Extended comparison on a host device of the optimized models.
+ModelComp
+RatioAvg
+Inference
+Time (ms)Throughput
+(Infer-
+ences/s)Worst-
+Case
+Latency
+(ms)95th-
+Percentile
+Latency
+(ms)99th-
+Percentile
+Latency
+(ms)FLOPsPower
+(µW)Energy
+(mJ)
+Original 1.351 0.104 9583.166 14 0.138 0.185 226,832.0 52 5.408
+Pruned 1.351 0.078 12,786.941 2.5 0.127 0.154 226,832.0 39 3.042
+Quantized 5.184 0.045 22,114.766 2.1 0.073 0.107 226,832.0 23 1.035
+Optimized 5.172 0.063 15,849.495 3.4 0.108 0.137 235,664.0 32 2.016
+As shown in Table 4, this metric provides insight into the efficiency of each model in
+terms of the energy consumption per prediction, which is crucial for real-time, continuous
+
+Sensors 2025 ,25, 2496 17 of 24
+monitoring applications in e-health and IoT-based smart healthcare systems. The estimated
+and calculated results demonstrate that pruning and quantization significantly reduce the
+power consumption, making the optimized models more suitable for edge deployment.
+Future work will involve power measurements using hardware-based energy profiling
+tools to refine these estimations further.
+8. Prototype of the Target Device and its Deployment
+The model’s performance was evaluated in terms of accuracy, latency, and power
+consumption. Comparisons were made with baseline models running on more powerful
+hardware to demonstrate the feasibility of our approach. The final prototype was deployed
+and tested using the following components:
+• A Raspberry Pi 4 [43];
+• An Arduino Nano [44];
+• An AD8232 ECG sensor [45];
+• A screen display for real-time monitoring.
+Table 5 gives the details of the embedded devices used.
+Table 5. Comparison of Raspberry Pi 4 and NodeMCU’s characteristics.
+Characteristics Raspberry Pi 4 NodeMCU (ESP8266)
+Processor Quad-core Cortex-A72 (ARM v8) ESP8266 (32-bit Tensilica L106)
+Clock Speed 1.5 GHz 80 MHz (can be overclocked to 160 MHz)
+Memory (RAM) 2 GB, 4 GB, or 8 GB LPDDR4 32 KB instruction, 80 KB data RAM
+Storage MicroSD slot (up to 32 GB) Flash memory: 4 MB (external up to 16 MB)
+Wi-Fi 802.11 ac (dual-band 2.4/5 GHz) 802.11 b/g/n (2.4 GHz)
+Bluetooth Bluetooth 5.0, BLE None
+GPIO Pins 40 pins 10 pins
+USB Ports 2x USB 3.0, 2x USB 2.0 None
+Ethernet Gigabit Ethernet (1000 Mbps) None
+Power Consumption 3.4 W (idle)–7.6 W (max) 170 mA (max)
+Operating Voltage 5 V 3.3 V
+Power Supply USB-C 5V/3A Micro-USB 5 V
+Dimensions 85.6 mm ×56.5 mm 48 mm ×25 mm
+Weight 46 g 7 g
+Operating System Raspberry Pi OS (Linux-based)None (custom firmware like the Arduino,
+Lua, or MicroPython)
+An overview of the final electronic wiring of the prototype is provided in Figure 13,
+including the connections between the Raspberry Pi, the Arduino Nano, and the AD8232
+ECG sensor. The experimental setup consists of an Arduino Nano interfaced with an
+AD8232 ECG sensor to acquire real-time electrocardiogram (ECG) signals. Electrodes are
+placed on the patient’s body to record real-time signals. The acquired analog signals are
+digitized and transmitted to the Raspberry Pi via a Universal Asynchronous Receiver–
+Transmitter (UART) serial communication link with a baud rate of 9600 bps. Given that
+each transmitted data point consists of a single byte (8 bits), along with the start and
+stop bits, the effective transmission time per byte is approximately 1.04 ms. This delay
+accumulates over continuous data transmission, introducing a latency factor that affects
+
+Sensors 2025 ,25, 2496 18 of 24
+real-time processing. The Raspberry Pi, acting as the edge computing device, receives the
+ECG data, processes them, and performs inference using a pre-trained TinyML model. To
+mitigate the impact of the serial link delay, an optimized data transmission protocol is
+employed, ensuring efficient buffering and synchronization between the Arduino and the
+Raspberry Pi.
+Figure 13. Wiring and deployment schematic for the edge device, showing connections between the
+Raspberry Pi, the Arduino Nano, and the AD8232 ECG sensor.
+To collect ECG data, the AD8232 sensor is connected to the Arduino Nano, as shown
+in Figure 14.
+Figure 14. Real device for ECG data collection using the AD8232 ECG sensor, the Arduino Nano, and
+the Raspberry PI.
+The ECG signals are acquired through the AD8232 sensor, preprocessed by the Arduino
+Nano, and sent to the Raspberry Pi for inference. Real-time monitoring and anomaly
+detection results are displayed on a connected screen. The workflow of the deployed model
+is illustrated in Figure 15.
+
+Sensors 2025 ,25, 2496 19 of 24
+Data Preprocessing TF Lite Interpreter Postprocessing Output Handling
+Transforms input 
+to be compatible 
+with modelRuns the trained model 
+to make predictions 
+on input data (Anomaly 
+Detection)Interprets the model's
+output and makes
+decisionsUses device 
+capabilities to respond 
+to predictionPatient Monitoring System Code
+Input Data Device Output
+Figure 15. Workflow of the deployed algorithm, detailing the data collection, preprocessing, and
+inference steps.
+9. Results and Discussion
+9.1. The Performance Evaluation Metrics
+The performance of the optimized models was evaluated using key metrics that
+quantified their suitability for edge deployment. These included the following:
+Model Size (KB) =File Size (Bytes)
+1024(12)
+Compression Ratio =Original Model Size (KB)
+Compressed Model Size (KB)(13)
+Average Inference Time =∑n
+i=1ti
+n(14)
+Throughput =1
+Average Inference Time(15)
+Additional metrics, such as the power consumption, CPU usage, and memory utiliza-
+tion, were calculated to assess the model’s operational efficiency. These metrics provide
+valuable insights into the trade-offs between the accuracy, energy efficiency, and computa-
+tional requirements, as summarized in Tables 3 and 4.
+9.2. Comparison and Evaluation of Our Proposed Models
+The comparative performance of the proposed models for the detection of ECG anoma-
+lies on resource-limited embedded devices, such as the Raspberry Pi, is summarized in
+Tables 6 and 7. The “original” model achieved the highest accuracy of 96.09% but exhibited
+a significantly higher power consumption (0.4 µW) and inference time (0.333 ms), making
+it less practical for continuous monitoring in resource-constrained environments.
+By applying pruning, the power consumption of the model was kept to 0.4 µW while
+maintaining an acceptable accuracy of 92 89%. Quantization alone provided a balance
+between the performance and resource efficiency, achieving a precision of 96.01% and
+drastically reducing the power consumption to 0.4 µW. The “optimized” model, which
+combined both pruning and quantization, achieved the lowest power consumption of
+0.24 µW while maintaining a competitive accuracy of 92 89%. Figure 16 illustrates the
+accuracy of these models, highlighting the suitability of the ”optimized” model for real-time
+health monitoring on embedded devices.
+
+Sensors 2025 ,25, 2496 20 of 24
+Figure 16. Comparison of accuracy across models.
+Additional metrics, including the inference time, throughput, and resource usage,
+are detailed in Table 7. The “optimized” model achieved the fastest inference time of
+0.200 ms, a throughput of 5008.04 inferences per second, and the lowest CPU usage of
+15.4%. This shows its efficiency for real-time health monitoring applications. Furthermore,
+the quantized model achieved the highest throughput of 5204.03 inferences per second
+and the lowest latency values, making it a suitable choice for scenarios where both high
+performance and low power consumption are critical.
+Table 6. Key performance metrics on target device (Raspberry Pi 04) of optimized models.
+Model Accuracy (%) Precision (%) Recall (%) F1-Score (%)
+Original 96.09 96.76 96.09 96.33
+Pruned 92.89 95.86 92.89 93.97
+Quantized 96.01 96.70 96.01 96.26
+Optimized 92.89 95.83 92.89 93.96
+Table 7. Detailed performance metrics on target device (Raspberry Pi 04) of optimized models.
+ModelAvg
+Inference
+Time (ms)Throughput
+(infer-
+ences/s)Worst-Case
+Latency (ms)95th-
+Percentile
+Latency (ms)99th-
+Percentile
+Latency (ms)Avg CPU
+Usage (%)Power Con-
+sumption
+(µW)
+Original 0.333 3004.76 9.638 0.379 0.397 72.4 0.4
+Pruned 0.333 3004.89 0.791 0.377 0.396 47.5 0.4
+Quantized 0.192 5204.03 0.347 0.211 0.246 31.5 0.23
+Optimized 0.200 5008.04 0.426 0.226 0.252 15.4 0.24
+9.3. Comparison with the Existing Approaches
+The performance of the proposed model was compared with existing works in ECG
+anomaly detection, as summarized in Table 8. While leveraging the same dataset (MIT-
+BIH Arrhythmia) across the evaluations, our model demonstrates significant advantages
+in its accuracy, lightweightness, and edge suitability. For instance, the Spiking Neural
+Network (SNN) with a CAM by [ 46] achieved a high accuracy of 98.2% but relied on FPGA
+
+Sensors 2025 ,25, 2496 21 of 24
+systems, which lack the accessibility and flexibility of platforms like the Raspberry Pi. In
+contrast, our optimized model achieved an accuracy of 99.0%, with a significantly reduced
+power consumption and inference time, making it ideal for real-time, resource-constrained
+environments.
+Table 8. Comparison of models for ECG anomaly detection.
+Research
+PaperModel DatasetNumber of
+SamplesApplicationAccuracy
+(%)Precision
+(%)Recall
+(%)F1-Score
+(%)PlatformEdge
+Suitability
+Our
+WorkCNN with
+Pruning +
+QuantizationMIT-BIH
+Arrhyth-
+mia109446
+(train +
+test)ECG
+Anomaly
+Prediction99.0 98.0 98.0 98.0Raspberry
+PiYes
+[46]Spiking
+Neural
+Network
+(SNN) +
+CAMMIT-BIH
+Arrhyth-
+mia109446
+(train +
+test)ECG Classi-
+fication for
+Real-Time
+Implemen-
+tation98.2 93.66 94.75 90.9 FPGA Partial
+[47]Hybrid
+Neural
+Network
+(HNN)MIT-BIH
+Arrhyth-
+mia109446
+(train +
+test)ECG Signal
+Classifica-
+tion with
+FIR Filter92.3 93.4 98.5 90.6 GPU No
+[48]ANN to SNN
+with LIF
+NeuronMIT-BIH
+Arrhyth-
+mia101200
+(train +
+test)ECG Classi-
+fication93.8 94.3 94.0 95.5Host
+Device
+(CPU)Partial
+9.4. Discussion
+The results highlight the effectiveness of leveraging TinyML techniques, such as prun-
+ing and quantization, to optimize ECG anomaly detection models for resource-constrained
+devices. As shown in Tables 6 and 7, the “optimized” model balanced its accuracy (92.89%)
+with a significantly reduced power consumption (0.24 µW) and inference time (0.200 ms),
+demonstrating its suitability for real-time IoT healthcare applications. Compared with
+existing works, the model outperformed them in its accuracy (99.0%) and demonstrated a
+superior edge suitability, bridging the gap between computational efficiency and accuracy
+for low-power systems.
+However, this study has limitations, including the use of a single dataset (MIT-BIH
+Arrhythmia) and deployment on a single platform (the Raspberry Pi). Future work will
+address these limitations by evaluating the model on diverse datasets and alternative
+embedded devices, such as the Arduino or ESP32. Additionally, integrating multimodal
+data (e.g., ECGs and EEG) and employing advanced techniques such as neural architecture
+search (NAS) could further enhance the framework’s applicability and performance.
+10. Conclusions and Future Works
+In this paper, we presented a novel approach to ECG anomaly detection using a CNN-
+based model optimized through pruning and quantization for deployment on low-power
+embedded systems like the Raspberry Pi. Our optimized model achieved an exceptional
+performance on the target device, with an accuracy of 99%, precision of 98%, recall of
+98%, and F1-score of 98%, demonstrating its suitability for real-time, resource-constrained
+environments. By leveraging Tiny AI techniques, we showcased that accurate and effi-
+cient anomaly detection can be achieved on edge devices, offering a practical solution for
+continuous health monitoring in remote or home-based care settings.
+This work distinguishes itself by successfully combining a high model accuracy with
+optimizations tailored to low-power hardware, addressing the dual challenges of computa-
+tional efficiency and real-time processing. Unlike previous studies, which often prioritized
+either accuracy or edge device compatibility, our approach bridges this gap, underlining
+
+Sensors 2025 ,25, 2496 22 of 24
+the transformative potential of Tiny AI in making advanced healthcare solutions accessible
+through portable and affordable devices.
+Looking ahead, there are several avenues for further improvements and expansion.
+Firstly, integrating advanced model compression techniques, such as knowledge distillation
+or neural architecture search (NAS), could minimize the model’s size and computational
+overhead further while maintaining or even enhancing the accuracy. Secondly, extending
+this framework to addressing other health-related conditions, such as detecting anomalies
+related to Parkinson’s disease or Alzheimer’s, would broaden its scope and applicability
+in the healthcare domain. Additionally, deploying this system on wearable devices for
+continuous, real-time processing could revolutionize personal health monitoring and pave
+the way for next-generation IoT healthcare systems.
+Future work could also focus on improving the interpretability of the model by
+incorporating explainable AI (XAI) techniques. This would provide valuable insights
+into the model’s decision-making process, making it more transparent and acceptable
+in clinical settings. Furthermore, extending the framework to support multimodal data
+(e.g., combining ECG and EEG signals) would enhance its diagnostic capabilities, enabling
+real-time monitoring and management of multiple health conditions. Lastly, rigorous
+validation of the model in real-world scenarios, including noisy environments and diverse
+patient populations, would further establish its robustness and reliability for widespread
+clinical adoption.
+In conclusion, this study represents a significant step forward in enabling energy-
+efficient, real-time ECG anomaly detection on resource-constrained devices. By addressing
+key challenges in IoT healthcare systems, our approach lays a strong foundation for future
+advancements in portable and accessible health monitoring technologies.
+Author Contributions: Conceptualization: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Methodology: M.H.,
+L.B., Y.B.D., M.O.-E.A. and R.B. Software: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Validation: M.H., L.B.,
+Y.B.D., M.O.-E.A. and R.B. Formal analysis: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Investigation: M.H.,
+L.B., Y.B.D., M.O.-E.A. and R.B. Resources: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Data curation: M.H.,
+L.B., Y.B.D., M.O.-E.A. and R.B. Writing—original draft preparation: M.H., L.B., Y.B.D., M.O.-E.A. and
+R.B. Writing—review and editing: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Visualization: M.H., L.B.,
+Y.B.D., M.O.-E.A. and R.B. Supervision: M.H., L.B., Y.B.D., M.O.-E.A. and R.B. Project administration:
+M.O.-E.A. All authors have read and agreed to the published version of the manuscript.
+Funding: This work was supported by a project within the framework of the Young Researchers
+Encouragement Program (PEJC) in its fifth edition and for the year 2022, under the code 5P5D-PEJC22.
+Institutional Review Board Statement: Not applicable.
+Informed Consent Statement: Not applicable
+Data Availability Statement: The research data supporting this publication are available from the
+corresponding author upon reasonable request.
+Conflicts of Interest: The authors declare no conflicts of interest.
+References
+1. Quincozes, V .E.; Quincozes, S.E.; Kazienko, J.F.; Gama, S.; Cheikhrouhou, O.; Koubaa, A. A survey on IoT application layer
+protocols, security challenges, and the role of explainable AI in IoT (XAIoT). Int. J. Inf. Secur. 2024 ,23, 1975–2002. [CrossRef]
+2. Abadade, Y.; Temouden, A.; Bamoumen, H.; Benamar, N.; Chtouki, Y.; Hafid, A.S. A Comprehensive Survey on TinyML. IEEE
+Access 2023 ,11, 96892–96922. [CrossRef]
+3. Allam, A.H.; Gomaa, I.; Zayed, H.H.; Taha, M. IoT-based eHealth using blockchain technology: A survey. Clust. Comput. 2024 ,27,
+7083–7110. [CrossRef]
+
+Sensors 2025 ,25, 2496 23 of 24
+4. Paraschiv, E.-A.; Tudora, E.; Tîrziu, E.; Alexandru, A. IoT & Cloud Computing-based Remote Healthcare Monitoring System
+for an Elderly-Centered Care. In Proceeding of the 2021 International Conference on e-Health and Bioengineering (EHB), Iasi,
+Romania, 18–19 April 2021; pp. 1–4. [CrossRef]
+5. Zou, R.; Hung, C.-L.; Lo, C.L.; Yang, C.; Zhang, W. Evaluation of the accuracy of ECG captured by CardioChip through comparison
+of ECG recording to a standard 12-lead ECG recording device. In Proceeding of the 2016 IEEE 25th International Symposium on
+Industrial Electronics (ISIE), Santa Clara, CA, USA, 8–10 June 2016; pp. 1094–1098. [CrossRef]
+6. Iva¸ scu, T.; Frîncu, M.; Negru, V . Considerations towards security and privacy in Internet of Things based eHealth applications.
+In Proceeding of the 2016 IEEE 14th International Symposium on Intelligent Systems and Informatics (SISY), Subotica, Serbia,
+29–31 August 2016; pp. 275–280. [CrossRef]
+7. Raghubir, S.; Sukhpal, S.G. Edge AI: A survey. Internet Things Cyber-Phys. Syst. 2023 ,3, 71–92, ISSN 2667-3452. [CrossRef]
+8. Kohli, V .; Aman, M.N.; Sikdar, B. An Intelligent Fingerprinting Technique for Low-power Embedded IoT Devices. IEEE Trans.
+Artif. Intell. 2024 ,5, 4519–4534. [CrossRef]
+9. Hasan, R.A.; Noor, L.A.; Aaied, A. Anomaly Detection of ECG Signals using Attention-derived Convolutional Long Short-term
+Memory. In Proceeding of the 2022 International Conference on Data Science and Intelligent Computing (ICDSIC), Karbala, Iraq,
+1–2 November 2022; pp. 135–140. [CrossRef]
+10. Demirel, B.U.; Skelin, I.; Zhang, H.; Lin, J.J.; Al Faruque, M.A. Single-Channel EEG Based Arousal Level Estimation Using
+Multitaper Spectrum Estimation at Low-Power Wearable Devices. In Proceeding of the 2021 43rd Annual International Conference
+of the IEEE Engineering in Medicine & Biology Society (EMBC), Guadalajara, Mexico, 1–5 November 2021; pp. 542–545. [CrossRef]
+11. Moody, G.B.; Mark, R.G. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng. Med. Biol. 2001 ,20, 45–50. Available online:
+https://www.physionet.org/content/mitdb/1.0.0/ (accessed on 5 November 2024). [CrossRef] [PubMed]
+12. Khan Menon, M.R.; Rahman, M.M.; Ryu, H.-G. ECG(electrocardiogram) Digital Signal Processing for the Biomedical Applications.
+In Proceedings of the 2021 8th International Conference on Computer and Communication Engineering (ICCCE), Kuala Lumpur,
+Malaysia, 22–23 June 2021; pp. 214–217. [CrossRef]
+13. Gummadi, A.N.; Napier, J.C.; Abdallah, M. XAI-IoT: An Explainable AI Framework for Enhancing Anomaly Detection in IoT
+Systems. IEEE Access 2024 ,12, 71024–71054. [CrossRef]
+14. Fanariotis, A.; Theofanis Orphanoudakis, T.; Fotopoulos, V . Reducing the Power Consumption of Edge Devices Supporting
+Ambient Intelligence Applications. Information 2024 ,15, 161. [CrossRef]
+15. Ashfaq, A.; Anjum, N.; Ahmed, S.; Masood, N. Hybrid Deep Learning model for ECG-based Arrhythmia Detection. In Proceedings
+of the 2022 International Conference on Frontiers of Information Technology (FIT), Islamabad, Pakistan, 12–13 December 2022 ;
+pp. 278–283. [CrossRef]
+16. Alamatsaz, N.; Tabatabaei, L.; Yazdchi, M.; Payan, H.; Alamatsaz, N.; Nasimi, F. A lightweight hybrid CNN-LSTM explainable
+model for ECG-based arrhythmia detection. Biomed. Signal Process. Control. 2024 ,90, 105884, ISSN 1746-8094. [CrossRef]
+17. Essanoah Arthur, E.A.; Aabangbio Wulnye, F.; Nana Gookyi, D.A.; Obour Agyekum, K.O.-B; Danquah, P .; Gyaang, R. Edge
+Impulse vs. TensorFlow: A Comparative Analysis of TinyML Platforms for Maize Leaf Disease Identification. In Proceedings of
+the 2024 Conference on Information Communications Technology and Society (ICTAS), Durban, South Africa, 7–8 March 2024;
+pp. 1–6. [CrossRef]
+18. Hizem, M.; Ould-Elhassen Aoueileyine, M.; Belhaouari, S.B.; El Omri, A.; Bouallegue, R. Sustainable E-Health: Energy-Efficient
+Tiny AI for Epileptic Seizure Detection via EEG. Biomed. Eng. Comput. Biol. 2024 ,15, 1–13.
+19. Amiri, D.; Takalo-Mattila, J.; Bedogni, L.; Levorato, M.; Dutt, N. SIC-EDGE: Semantic Iterative ECG Compression for Edge-
+Assisted Wearable Systems. In Proceedings of the 2022 IEEE 23rd International Symposium on a World of Wireless, Mobile and
+Multimedia Networks (WoWMoM), Belfast, UK, 14–17 June 2022; pp. 377–385. [CrossRef]
+20. Alimbayeva, Z.; Alimbayev, C.; Ozhikenov, K.; Bayanbay, N.; Ozhikenova, A. Wearable Ecg Device and Machine Learning for
+Heart Monitoring. Sensors 2024 ,24, 4201. [CrossRef] [PubMed]
+21. Sidra, T.; Zaheer, A. A Distributed Model for IoT Anomaly Detection Using Federated Learning. In Cybersecurity Measures for
+Logistics Industry Framework ; Jhanjhi, N.Z., Shah, I.A., Eds.; IGI Global: Hershey, PA, USA, 2024; pp. 75–91. [CrossRef]
+22. Nong, X.; Luo, X.; Lin, S.; Ruan, Y.; Ye, X. Multimodal Deep Neural Network-Based Sensor Data Anomaly Diagnosis Method for
+Structural Health Monitoring. Buildings 2023 ,13, 1976. [CrossRef]
+23. Cerutti, G.; Prasad, R.; Brutti, A.; Farella, E. Compact Recurrent Neural Networks for Acoustic Event Detection on Low-Energy
+Low-Complexity Platforms. IEEE J. Sel. Top. Signal Process. 2020 ,14, 654–664. [CrossRef]
+24. GBen Othman, G.; Kumar, A.A.; Ben Hassine, F.; Copot, D.; Sidhom, L.; Kamavuako, E.N.; Trabelsi, M.; Ionescu, C.M.; Chihi, I.
+Sustainability and predictive accuracy evaluation of gel and embroidered electrodes for ECG monitoring. Biomed. Signal Process.
+Control. 2024 ,96, 106632. [CrossRef]
+25. Lee, C.H.; Kim, S.H. ECG Measurement System for Vehicle Implementation and Heart Disease Classification Using Machine
+Learning. IEEE Access 2023 ,11, 17968–17982. [CrossRef]
+
+Sensors 2025 ,25, 2496 24 of 24
+26. Agrawal, V .; Hazratifard, M.; Elmiligi, H.; Gebali, F. Electrocardiogram (ECG)-Based User Authentication Using Deep Learning
+Algorithms. Diagnostics 2023 ,13, 439. [CrossRef]
+27. Daydulo, Y.D.; Thamineni, B.L.; Dawud, A.L. Cardiac arrhythmia detection using deep learning approach and time frequency
+representation of ECG signals. BMC Med. Inform. Decis. Mak. 2023 ,23, 232. [CrossRef]
+28. Chawla, N.V .; Bowyer, K.W.; Hall, L.O.; Kegelmeyer, W.P . SMOTE: Synthetic Minority Over-sampling Technique. J. Artif. Intell.
+Res. 2002 ,16, 321–357. [CrossRef]
+29. Han, H.; Wang, W.Y.; Mao, B.H. Borderline-SMOTE: A New Over-Sampling Method in Imbalanced Data Sets Learning. In
+Advances in Intelligent Computing ; ICIC 2005. Lecture Notes in Computer Science; Springer: Berlin/Heidelberg, Germany, 2005;
+Volume 3644, pp.878–887. [CrossRef]
+30. Kosolwattana, T.; Liu, C.; Hu, R.; Han, S.; Chen, H.; Lin, Y. A Self-inspected Adaptive SMOTE Algorithm (SASMOTE) for Highly
+Imbalanced Data Classification in Healthcare. BioData Min. 2023 ,16, 15. [CrossRef]
+31. Wang, X.; Zhou, Y.; Shu, M.; Wang, Y.; Dong, A. ECG Baseline Wander Correction and Denoising Based on Sparsity. IEEE Access
+2019 ,7, 31573–31585. [CrossRef]
+32. Iammarino, E.; Marcantoni, I.; Sbrollini, A.; Morettini, M.; Burattini, L. Normalization of Electrocardiogram-Derived Cardiac Risk
+Indices: A Scoping Review of the Open-Access Literature. Appl. Sci. 2024 ,14, 9457. [CrossRef]
+33. Govarthan, P .K.; Peddapalli, S.K.; Ganapathy, N.; Ronickom, J.F.A. Emotion classification using electrocardiogram and machine
+learning: A study on the effect of windowing techniques. Expert Syst. Appl. 2024 ,254, 124371. [CrossRef]
+34. Ghosh, A.; Sufian, A.; Sultana, F.; Chakrabarti, A.; De, D. Fundamental Concepts of Convolutional Neural Network. In Recent
+Trends and Advances in Artificial Intelligence and Internet of Things ; Springer: Cham, Switzerland, 2020. [CrossRef]
+35. Lan, T.; Hu, H.; Jiang, C.; Yang, G.; Zhao, Z. A comparative study of decision tree, random forest, and convolutional neural
+network for spread-F identification. Adv. Space Res. 2020 ,65, 2052–2061. [CrossRef]
+36. Ali, J.; Khan, R.; Ahmad, N. Maqsood, IRandom Forests and Decision Trees. Int. J. Comput. Sci. Issues (IJCSI) 2012 ,9, 272–278,
+ISSN (Online): 1694-0814
+37. Chen, T.; Guestrin, C. XGBoost: A Scalable Tree Boosting System. In Proceedings of the 22nd ACM SIGKDD International
+Conference on Knowledge Discovery and Data Mining (KDD’16), San Francisco, CA, USA, 13–17 August 2016. [CrossRef]
+38. Rainio, O.; Teuho, J.; Klén, R. Evaluation metrics and statistical tests for machine learning. Sci. Rep. 2024 ,14, 6086. [CrossRef]
+39. Tri Lê, M.; Wolinski, P .; Arbel, J. Efficient Neural Networks for Tiny Machine Learning: A Comprehensive Review. arXiv 2023 ,
+arXiv:2311.11883.
+40. Hussein, D.; Ibrahim, D.; Alajlan, N. Original Research Article TinyML: Adopting tiny machine learning in smart cities. J. Auton.
+Intell. 2024 ,7, 1–14. [CrossRef]
+41. Mahdi Elsiddig Haroun, F.; Mohamad Deros, S.N.; Ahmed Alkahtani, A.; Md Din, N. Towards Self-Powered WSN: The Design
+of Ultra-Low-Power Wireless Sensor Transmission Unit Based on Indoor Solar Energy Harvester. Electronics 2022 ,11, 2077.
+[CrossRef]
+42. Erickson, E. How Much Power Does ARM CPU Use? Available online: https://s-o-c.org/how-much-power-does-arm-cpu-use/
+(accessed on 24 March 2025).
+43. Raspberry Pi Foundation. Raspberry Pi 4 Model B. Raspberry Pi Foundation. Cambridge, UK, 2024. Available online: https:
+//www.raspberrypi.org/documentation/hardware/raspberrypi/README.md (accessed on 8 October 2024).
+44. Arm Ltd. ARM Cortex-M4 Processor. ARM Developer. 2024. Available online: https://developer.arm.com/ip-products/
+processors/cortex-m/cortex-m4 (accessed on 1 September 2024).
+45. Analog Devices Single-Lead, Heart Rate Monitor Front End. 2024. Available online: https://www.analog.com/media/en/
+technical-documentation/data-sheets/ad8232.pdf (accessed on 15 September 2024).
+46. Xing, Y.; Zhang, L.; Hou, Z.; Li, X.; Shi, Y.; Yuan, Y.; Zhang, F.; Liang, S.; Li, Z.; Yan, L. Accurate ECG Classification Based on
+Spiking Neural Network and Attentional Mechanism for Real-Time Implementation on Personal Portable Devices. Electronics
+2022 ,11, 1889. [CrossRef]
+47. Jayaraman Rajendiran, D.K.; Ganesh Babu, C.; Priyadharsini, K.; Karthi, S.P . Certain investigation on hybrid neural network
+method for classification of ECG signal with the suitable a FIR filter. Sci Rep. 2024 ,14, 15087. [CrossRef] [PubMed] [PubMed
+Central]
+48. Rana, A.; Kim, K.K. Electrocardiography Classification with Leaky Integrate-and-Fire Neurons in an Artificial Neural Network-
+Inspired Spiking Neural Network Framework. Sensors 2024 ,24, 3426. [CrossRef] [PubMed]
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.

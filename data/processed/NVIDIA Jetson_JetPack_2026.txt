@@ -1,0 +1,160 @@
+家/嵌⼊式運算 /噴射背包
+NVIDIA JetPack
+NVIDIA JetPack™ 是 NVIDIA Jetson™ 平台的官⽅軟體堆疊，為
+您提供⼀套全⾯的⼯具和函式庫，⽤於建⽴ AI 驅動的邊緣應⽤。
+JetPack 7 是該系列的最新版本， 也是迄今為⽌最先進的軟體
+棧，專為在邊緣實現尖端機器⼈技術和⽣成式 AI ⽽設計。
+JetPack 7 全⾯⽀援 NVIDIA Jetson 平台，可為與實體世界互動
+的機器提供超低延遲、確定性效能和可擴充部署。
+JetPack 下載和說明 Jetson Linux 開發⼈員指南
+開發者論壇
+JetPack 7 概述
+JetPack 7 全⾯⽀援 NVIDIA® Jetson Thor ™ 平台、可搶佔式即時核⼼、多執
+⾏個體 GPU (MIG) 和整合式 Holoscan 感測器橋接器 。它基於 Linux 核⼼ 6.8
+和 Ubuntu 24.04 LTS 構建，採⽤模組化雲端原⽣架構，整合了最新的 NVIDIA
+AI 計算堆疊，並與 NVIDIA AI ⼯作流程無縫整合。無論您是開發⼈形機器⼈，
+還是建⽴具有最苛刻的⽣成式 AI ⼯作負載的應⽤程序， JetPack 7 都能提供必
+要的軟體基礎，幫助您將夢想變為現實。
+JetPack 7 採⽤ SBSA 架構。
+透過 JetPack 7 ， Jetson 軟體與伺服器 基礎系統架構 (SBSA) 保持⼀致，使
+Jetson Thor 與業界標準的 ARM 伺服器設計並駕⿑驅。 SBSA 標準化了關鍵本⾴2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 1/7
+
+的硬體和韌體接⼝，從⽽提供更強⼤的作業系統⽀援、更簡單的軟體移植性和
+更流暢的企業整合。在此基礎上， Jetson Thor 現在⽀援在所有 Arm ⽬標平台
+上統⼀安裝 CUDA 13.0 ，從⽽簡化開發流程、減少碎⽚化，並確保從伺服器等
+級系統到 Jetson Thor 的⼀致性。
+NVIDIA 3RD PartyNVIDIA TAO
+NVIDIA NIM
+NVIDIA Cosmos
+NVIDIA CUOptNVIDIA AI (DGX)
+NVIDIA Isaac Sim
+NVIDIA Isaac Lab
+NVIDIA Mega
+NVIDIA OmniverseNVIDIA Omniverse (OVX)NVIDIA Jetson AGX
+Ecosystem Apps and Services
+Jetson Platform Services
+Disk EncryptionNVIDIA JetPack
+Operating System
+Kernel v6.8/ RealTime Kernel Bring Your Own Kernel (BYOK)Jetson Linux (L4T) 24.04 LTS HSB Core Canonical Ubuntu Yocto WindriverAI Stack
+LLM VLM CNN Models VLA Models Vision Transformers
+NVDIA CUDA NVIDIA cuDNN NVIDIA TensortRT VLLM SGLANG NVIDIA Triton Pytorch
+Security
+Firmware TPM Measure Boot Memory Encryption Secture Storage Disk Encryption Secure Boot Trusted Execution EnvironmentNVIDIA Isaac NVIDIA Metropolis NVIDIA Holoscan
+Jetson GPU | CPU | DLA | PVA | IPS | Video Codec
+點擊圖⽚可放⼤
+JetPack SDK 的組成部分
+⼈⼯智慧運算棧
+注意： Jetson Thor 是基於 SBSA 協定棧。請使⽤下⽅連結中的 SBSA 安裝程
+式進⾏安裝。
+CUDA
+NVIDIA® CUDA® ⼯具包為建⽴ GPU 加速應⽤程式提供了⼀個強⼤的開
+發環境，包括編譯器、數學函式庫和偵錯⼯具。
+探索 CUDA〉
+cuDNN
+NVIDIA cuDNN （ CUDA 深度神經網路） 函式庫為深度學習提供⾼效能
+原語，並對卷積層、池化層、歸⼀化層和活化層進⾏了最佳化實作。2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 2/7
+
+⼈⼯智慧框架探索 cuDNN〉
+TensorRT
+NVIDIA TensorRT™ 是⼀款⾼效能推理運 ⾏時，可最佳化和加速深度學
+習模型，在主流框架中實現低延遲和⾼吞吐量。
+探索 TensorRT〉
+PyTorch
+PyTorch 是⼀個快速、靈活的深度學習框架，它帶有 NGC 容器，可以輕
+鬆部署到各種 AI 任務中，例如 NLP 、電腦視覺和推薦系統。
+探索 PyTorch〉
+vLLM
+vLLM 是⼀個快速易⽤的 LLM 推理和服務函式庫。
+即將推出 〉
+SGLang
+SGLang 是⼀個⾯向⼤型語⾔模型和視覺 語⾔模型的快速服務框架。
+即將推出 〉
+Triton推理伺服器
+NVIDIA Triton Inference Server™ 可實現跨雲端和邊緣環境的無縫 AI
+部署，確保⼀致性和效能最佳化。
+請參閱 Triton 推理伺服器 〉2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 3/7
+
+Jetson Linux 元件和函式庫
+閃光
+Jetson 設備可以透過多種⽅法刷⼊ Jetson Linux ，從命令列⼯具到⾃動
+化腳本，其中 NVIDIA SDK Manager 提供了最⽤⼾友好的選擇。
+探索閃光燈 〉
+安全
+Jetson Linux 提供了⼀套涵蓋邊緣到雲 端的全⾯安全功能，包括安全啟
+動、磁碟加密、運⾏時完整性、 fTPM 和安全 OTA 更新。
+探索安全 〉
+OTA
+Jetson 上的 OTA （空中下載）更新可實現軟體和安全升級的無縫遠端交
+付，使設備無需⼈⼯幹預即可保持最新狀態。
+探索 JetPack 閃光燈 〉
+圖形庫
+Jetson ⽀援各種圖形 API ，包括 OpenGL 、 Vulkan 和 EGL ，因此能夠
+利⽤ GPU 加速渲染和運算，實現進階 3D 圖形和 UI 渲染。
+探索圖形 API〉
+多媒體應⽤程式介⾯
+Jetson Linux 多媒體 API 提供對攝影機 和視訊處理硬體的底層存取。這
+使您可以創建⾼效能應⽤程序，並對多媒體管道進⾏精細控制。
+探索多媒體 API〉2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 4/7
+
+其他 JetPack 組件
+⽀援的 SDK電腦視覺庫
+JetPack 包含最佳化的電腦視覺庫，例如 OpenCV 和 VisionWorks ，可
+利⽤ GPU 和專⽤硬體加速 Jetson 平台上的影像處理和視覺任務。
+參⾒電腦視覺庫 〉
+Jetson平台服務
+Jetson 平台服務是⼀個模組化軟體套件 ，可加速 Jetson 上的 AI 開發，
+並協助快速部署邊緣應⽤程式。
+請參閱 Jetson 平台服務 〉
+雲端原⽣設計
+Jetson 上的雲端原⽣設計可協助您透過 容器化開發、 Kubernetes 和微
+服務在邊緣創建可擴展的 AI 應⽤程序，從⽽連接雲端和邊緣開發。
+探索雲端原⽣ 〉探索 NGC 容器 〉
+Nsight 開發者⼯具
+NVIDIA Nsight™ 開發⼯具提供強⼤的效 能分析、偵錯和效能最佳化功
+能，可⽤於優化 AI 、圖形和運算⼯作負載中的 GPU 加速應⽤程式。
+探索 Nsight 開發者⼯具 〉
+NVIDIA DeepStream SDK
+該 SDK 為您提供了⼀套強⼤的⼯具包， ⽤於構建 AI 驅動的視覺應⽤程
+序，從⽽實現實時視頻分析，並加速推理和⽬標跟踪。2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 5/7
+
+社區⽀持
+倫理⼈⼯智慧探索 DeepStream SDK〉
+NVIDIA Isaac ROS
+NVIDIA Isaac ROS 是⼀套適⽤於 NVIDIA Jetson 的硬體加速 ROS 2 軟
+體套件。它⾮常適合機器⼈應⽤中的⾼性能感知、定位和⼈⼯智慧。
+探索 Isaac ROS〉
+NVIDIA Holoscan SDK
+NVIDIA Holoscan SDK 是⼀個串流 AI 框架，⽤於建⽴邊緣即時感測器
+處理應⽤程式。它能夠為醫療保健、機器⼈和⼯業應⽤場景提供⾼性能
+的流⽔線。
+探索 Holoscan SDK〉
+Jetson AI 實驗室
+Jetson AI Lab 是⼀個互動式平台，⽤於 在 NVIDIA Jetson 上學習和試
+驗 AI，提供專為邊緣 AI 開發量⾝定制的實踐項⽬、教程和⼯具。
+探索 Jetson AI 實驗室 〉
+開發者論壇
+NVIDIA開發者論壇是⼀個社群中⼼，開發者可以提問、分享知識，並獲
+得有關 NVIDIA 技術、平台和 SDK 的⽀援。
+Explorer 開發者論壇 〉2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 6/7
+
+NVIDIA 認為，值得信賴的 AI 是⼀項共同責任，我們已製定相關
+政策和實踐，以⽀持各種 AI 應⽤的開發。開發者在下載或使⽤本
+模型時，應遵守我們的服務條款，並與⽀援該模型的團隊合作，
+確保模型滿⾜相關⾏業和⽤例的要求，並能應對可能出現的意外
+產品濫⽤情況。  
+有關此模型倫理考量的更多詳細信息，請參閱 Model Card++ 的
+「可解釋性」 、「偏⾒」、「安全與保障」以及「隱私」⼦卡。請 在
+此處報告安全漏洞或 NVIDIA AI 相關問題。
+⽴即開始使⽤ JetPack 。
+下載 JetPack
+訂閱 NVIDIA 新聞關注 NVIDIA 開發者
+在NVIDIA 技術部落 格上找到更多新聞和教學課程
+隱私權政策 |您的隱私選擇 |使⽤條款 |無障礙 |公司政策 |接觸
+版權所有 © 2026 NVIDIA 公司訂閱2026/4/9 凌晨 12:21 適⽤於 NVIDIA Jetson 的 JetPack 軟體堆疊 | NVIDIA 開發⼈員
+https://developer.nvidia.com/embedded/jetpack 7/7

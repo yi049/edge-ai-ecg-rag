@@ -1,0 +1,560 @@
+Computers in Biology and Medicine 38 (2008) 1 – 13
+www.intl.elsevierhealth.com/journals/cobm
+ECG signal denoising and baseline wander correction based on the empirical
+mode decomposition
+Manuel Blanco-V elascoa,∗, Binwei Wengb, Kenneth E. Barnerc
+aDepartment of T eoría de la Señal y Comunicaciones, Universidad de Alcalá, Campus Universitario, 28871 Alcalá de Henares, Madrid, Spain
+bPhilips Medical Systems, Andover , MA 01810, USA
+cDepartment of Electrical and Computer Engineering, University of Delaware, Newark, DE 19716, USA
+Received 18 July 2006; received in revised form 10 May 2007; accepted 18 June 2007
+Abstract
+The electrocardiogram (ECG) is widely used for diagnosis of heart diseases. Good quality ECG are utilized by physicians for interpretation
+and identiﬁcation of physiological and pathological phenomena. However, in real situations, ECG recordings are often corrupted by artifacts. Twodominant artifacts present in ECG recordings are: (1) high-frequency noise caused by electromyogram induced noise, power line interferences,or mechanical forces acting on the electrodes; (2) baseline wander (BW) that may be due to respiration or the motion of the patients or theinstruments. These artifacts severely limit the utility of recorded ECGs and thus need to be removed for better clinical evaluation. Severalmethods have been developed for ECG enhancement. In this paper, we propose a new ECG enhancement method based on the recentlydeveloped empirical mode decomposition (EMD). The proposed EMD-based method is able to remove both high-frequency noise and BWwith minimum signal distortion. The method is validated through experiments on the MIT–BIH databases. Both quantitative and qualitativeresults are given. The simulations show that the proposed EMD-based method provides very good results for denoising and BW removal./H170152007 Elsevier Ltd. All rights reserved.
+Keywords: Electrocardiogram (ECG); Stress ECG; ECG enhancement; Empirical mode decomposition (EMD); Denoising; Baseline wander; Baseline drift
+1. Introduction
+The electrocardiogram (ECG) is the recording of the cardiac
+activity and it is extensively used for diagnosis of heart dis-eases. It is also an essential tool to allow monitoring patientsat home, thereby advancing telemedical applications. Recentcontributions in this topic are reported in [1–3] . Even though
+these contributions are for different projects, the issue commonto each is the use of ECG for remote monitoring and assistanceunder different telecommunication platforms. The transmissionof ECG often introduces noise due to poor channel conditions.Moreover, there are other types of noise inherent in the datacollection process. These artifacts are particularly signiﬁcantduring a stress test. The main sources of such artifacts are: (1)the baseline wander (BW) mainly caused by respiration, and
+∗Corresponding author. Tel.: +34 91 885 67 08.
+E-mail addresses: manuel.blanco@uah.es (M. Blanco-V elasco),
+binwei.weng@philips.com (B. Weng), barner@ece.udel.edu (K.E. Barner).
+0010-4825/$ - see front matter /H170152007 Elsevier Ltd. All rights reserved.
+doi:10.1016/j.compbiomed.2007.06.003(2) high-frequency noise such as the electromyographic (EMG)
+noise caused by the muscle activity. Moreover, the motion ofthe patient or the leads affects both types of artifacts. In ECGenhancement, the goal is to separate the valid ECG from theundesired artifacts so as to present a signal that allows easyvisual interpretation.
+Many approaches have been reported in the literature to ad-
+dress ECG enhancement. Some recent relevant contributionshave proposed solutions using a wide range of different tech-niques, such as perfect reconstruction maximally decimated ﬁl-ter banks [4] and nonlinear ﬁlter banks [5], advanced averaging
+[6,7] , the wavelet transform [8–11] , adaptive ﬁltering [12] , sin-
+gular value decomposition [13] , and independent component
+analysis [14] .
+In this paper, we propose a new method for ECG enhance-
+ment based on the empirical mode decomposition (EMD).
+The EMD was recently introduced in [15] as a technique for
+processing nonlinear and nonstationary signals. It also servesas an alternative to methods such as the wavelet analysis, the
+
+2 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+Wigner–Ville distribution, and the short-time Fourier transform.
+It is proposed as a preprocessing stage to efﬁciently computethe instantaneous frequency through the Hilbert transform [16] ,
+although it can be applied independently as well.
+It is reported in [17] that EMD behaves as a “wavelet-like”
+dyadic ﬁlter bank for fractional Gaussian noise. This conclusionhas been applied in a detrending and denoising example in [18] .
+The work in [19] presents one of the ﬁrst application of EMD
+in biomedical engineering, where blood pressure is studied.Regarding ECG signal processing, one of the ﬁrst EMD-basedcontributions is [20] , which investigates the chaotic nature of
+ECG. Also related to the cardiac system, the EMD is utilized inthe analysis of heart rate variability (HRV) [21,22] . The EMD
+is also used for artifact reduction in gastric signals [23] . Finally,
+in[24] , the EMD is utilized to extract the lower esophageal
+sphincter pressure in the gastroesophageal reﬂux disease.
+As the brief review above demonstrates, the EMD is a good
+tool for artifact reduction applications. This motivates the pro-posed use of the EMD for ECG enhancement. In this work, weaddress both denoising and BW removal based on the EMD.
+The contributions of this work lie in two aspects. First, we
+introduce the use of the EMD in ECG enhancement. Second,noting that both high-frequency noise and BW components aremixed with ECG signal component in the EMD domain, wedevelop novel methods to remove both types of artifacts.
+The performance of the proposed algorithm is demonstrated
+through various experiments performed over several recordsfrom the MIT–BIH arrhythmia database [25] . Quantitative and
+qualitative experiments are carried out for synthetic and realnoise cases. The experimental studies show that the proposedEMD-based method is a good tool for ECG denoising and BWremoval, especially for the important real noise cases.
+The outline of the paper is as follows. In Sectio n 2 a brief
+review of the EMD is presented. The algorithms for denois-ing and baseline removal are explained in Sections 3 and 4,respectively. Section 5 presents the experimental studies thatdemonstrate the performances of the proposed method. Finally,conclusions are given in Section 6.
+2. Empirical mode decomposition
+The EMD was recently proposed by Huang et al. [15] as
+a tool to adaptively decompose a signal into a collection of
+AM–FM components. Traditional data analysis methods, like
+Fourier and wavelet-based methods, require some predeﬁnedbasis functions to represent a signal. The EMD relies on a fullydata-driven mechanism that does not require any a priori known
+basis. It is especially well suited for nonlinear and nonstationarysignals, such as biomedical signals.
+The aim of the EMD is to decompose the signal into a sum
+of intrinsic mode functions (IMFs). An IMF is deﬁned as afunction with equal number of extrema and zero crossings (orat most differed by one) with its envelopes, as deﬁned by allthe local maxima and minima, being symmetric with respectto zero. An IMF represents a simple oscillatory mode as acounterpart to the simple harmonic function used in Fourieranalysis.Given a signal x(t) , the starting point of the EMD is the
+identiﬁcation of all the local maxima and minima. All the localmaxima are then connected by a cubic spline curve as the upperenvelope e
+u(t). Similarly, all the local minima are connected
+by a spline curve as the lower envelope el(t). The mean of the
+two envelopes is denoted as m1(t)=[eu(t)+el(t)]/2 and is
+subtracted from the signal. Thus, the ﬁrst proto-IMF h1(t) is
+obtained as
+h1(t)=x(t)−m1(t). (1)
+The above procedure to extract the IMF is referred to as the
+sifting process. Since h1(t) still contains multiple extrema in
+between zero crossings, the sifting process is performed againonh
+1(t). This process is applied repetitively to the proto-IMF
+hk(t) until the ﬁrst IMF c1(t), which satisﬁes the IMF condi-
+tion, is obtained. Some stopping criteria are used to terminatethe sifting process. A commonly used criterion is the sum ofdifference (SD) [16] :
+SD=
+T∑
+t=0|hk−1(t)−hk(t)|2
+h2
+k−1(t). (2)
+When the SD is smaller than a threshold, the ﬁrst IMF c1(t) is
+obtained, which is written as
+r1(t)=x(t)−c1(t). (3)
+Note that the residue r1(t) still contains some useful informa-
+tion. We can therefore treat the residue as a new signal andapply the above procedure to obtain
+r
+1(t)−c2(t)=r2(t),
+...
+rN−1(t)−cN(t)=rN(t). (4)
+The whole procedure terminates when the residue rN(t)is either
+a constant, a monotonic slope, or a function with only oneextremum. Combining the equations in (3) and (4) yields theEMD of the original signal:
+x(t)=
+N∑
+n=1cn(t)+rN(t). (5)
+The result of the EMD produces NIMFs and a residue signal.
+For convenience, we refer to cn(t)as the nth-order IMF. By this
+convention, lower-order IMFs capture fast oscillation modeswhile higher-order IMFs typically represent slow oscillationmodes. If we interpret the EMD as a time-scale analysis method,lower-order IMFs and higher-order IMFs correspond to the ﬁneand coarse scales, respectively. The residue itself can also beregarded as an IMF, which brings some convenience in thedevelopment presented below.
+3. ECG denoising using EMD
+High-frequency denoising by the EMD is in general carried
+out by partial signal reconstruction, which is premised on thefact that noise components lie in the ﬁrst several IMFs. This
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 3
+0 200 400 600 800 1000 1200 1400 1600 1800x(t) c1(t) c2(t) c3(t) c4(t) c5(t) c6(t) c7(t) c8(t) c9(t) c10(t) c11(t) c12(t) c13(t)
+Fig. 1. EMD of a clean ECG. From top to bottom: clean ECG and resulting IMF 1–13. V ertical axes of subplots are not in the same scale.
+strategy works well for those signals whose frequency content
+is clearly distinguished from that of noise and is successfullyapplied in [18,24] . The basic idea is to statistically determine
+the index of the IMFs that contain most of the noise compo-nents, beginning from ﬁne to coarse scale. Given the index, theIMFs corresponding to the noise are removed and the recon-struction of the original signal is obtained by summing up theremaining IMFs. However, this approach cannot be assumedin the ECG case because the QRS complex spreads over thelower-order IMFs. Therefore, in the ECG case, EMD-based de-noising requires a different strategy.
+Noise encountered in ECG applications is usually located in
+the high-frequency band. Although most ECG signal power isconcentrated in lower frequencies, the QRS complex spreadsacross the mid- to high-frequency bands. This complicates ECGdenoising since lowpass ﬁltering or simply removing lower-order IMFs will introduce severe QRS complex distortion, e.g.,R-wave amplitude attenuation. As Section 2 illustrates, theEMD decomposes a signal into IMFs with decreasing frequencycontent. The EMD of clean and noisy ECG records are illus-trated in the following two examples, thus revealing speciﬁcpatterns associated with the QRS complex and noise in theEMD domain.
+Consider ﬁrst a clean ECG signal (ﬁrst lead of record 103)
+from the MIT–BIH arrhythmia database decomposed by theEMD as shown in Fig. 1 . The top plot shows the original ECG,
+and the remaining show all the IMFs from low to high orders.As we can see, the frequency content of each individual IMF de-
+creases as the order of IMF increases. Note that the oscillatorypatterns observed in the ﬁrst three IMFs are mainly due to theQRS complex, which has strong high-frequency components.
+This observation can be used to delineate the QRS complex.
+Consider next the EMD of a noisy ECG. A representative
+noisy signal is obtained by adding Gaussian noise to the cleansignal in Fig. 1 , the result of which is shown in the top graph
+ofFig. 2 . The IMFs of the noisy signal are also shown in
+Fig. 2 . Compared to the clean signal case, the ﬁrst IMF of the
+noisy signal contains strong noise components. The oscillatorypatterns of the QRS complex become more apparent startingfrom the second IMF. An analysis of EMD on clean and noisyECG indicates that it is possible to ﬁlter the noise and at thesame time preserve the QRS complex by temporal processingin the EMD domain. Multiple evaluations show these charac-teristics for all EMD decompositions of ECG signals. There-fore, the following four steps constitute the proposed denoisingprocedure:
+(1) Delineate and separate the QRS complex.
+(2) Use proper windowing to preserve the QRS complex.(3) Use statistical tests to determine the number of IMFs con-
+tributing to the noise.
+(4) Filter the noise by partial reconstruction.
+These steps are detailed in the following.
+
+4 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+0 200 400 600 800 1000 1200 1400 1600 1800x(t) c1(t) c2(t) c3(t) c4(t) c5(t) c6(t) c7(t) c8(t) c9(t) c10(t) c11(t)
+Fig. 2. EMD of a noisy ECG. From top to bottom: noisy ECG and its IMF 1–11. V ertical axes of subplots are not in the same scale.
+3.1. Delineation of the QRS complex
+To preserve the QRS complex, we need a delineation of the
+QRS complex. The oscillatory patterns in the ﬁrst several IMFsindicate a link between these patterns and the QRS complex.
+Therefore, the ﬁrst several IMFs can be jointly used to delineate
+the QRS complex. Our scheme utilizes the ﬁrst three IMFs. Thatis, they are summed together to yield a signal which is used fordelineation. Experiments show that this three term partial sumis sufﬁcient to delineate the QRS complex.
+The QRS complex and the oscillatory patterns in the ﬁrst
+three IMFs are illustrated in the example of Fig. 3 for both clean
+and noisy ECG signals. In these two ﬁgures, the ECG signal isplotted in a solid line and the dash-dotted line is the sum of theﬁrst three IMFs: d(t)=c
+1(t)+c2(t)+c3(t). A close examination
+ofFig. 3 (a) reveals that the QRS complex is bounded by the
+two zero-crossing points of d(t) . One zero-crossing point is on
+the left-hand side of the local minimum near the ﬁducial point(R-wave) and the other is on the right- hand side of the localminimum near the ﬁducial point, as shown in Fig. 3 (a). Even
+in the noisy case (Fig. 3(b)), this relation holds, which shows
+that the usage of the three IMFs is a valid choice in the sensethat it is less affected by the noise.
+Given the sum of the ﬁrst three IMFs d(t) , we can delineate
+the QRS complex through the following procedure:
+(1) Identify the ﬁducial points.
+(2) Apply the EMD to the noisy ECG signal. Sum the ﬁrst
+three IMFs to obtain d(t) .(3) Find the two nearest local minima on both sides of the
+ﬁducial.
+(4) Detect the two closest zero-crossing points on the left-
+hand side of the left minimum and on the right-hand sideof the right minimum. These two points are identiﬁed asboundaries of the QRS complex.
+Here, and in the remainder of the paper, we assume that the
+ﬁducial points are either known (for example, by annotation)or can be determined by some other methods.
+3.2. Windowing to preserve the QRS complex
+Next, a window function is designed to preserve the QRS
+complex. The window function is a time domain window ap-plied to the ﬁrst several IMFs corresponding to the noise. Ageneral design guideline for the QRS preserving window func-tion is that it should be ﬂat over the duration of the QRS com-plex and decay gradually to zero so that a smooth transitionintroduces minimal distortion. Since the window size is deter-mined by the delineation results in the ﬁrst step, these windowfunctions adjust their sizes according to the QRS duration. Atypical window function, and that which is used here, is the
+Tukey window (tapered cosine window):
+w(t)=⎧
+⎪⎨
+⎪⎩1
+2[
+1+cos(
+/afii9843|t|−/afii98481
+/afii98482−/afii98481)]
+,/afii98481⩽|t|⩽/afii98482,
+1, |t|/afii98482,(6)
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 5
+300 350 400 450 500 550-200-1000100200300400500
+ECG signal
+Sum of c1 to c3ECG signalSum of c
+1 to c3
+P
+QR
+STQRS duration 
+zero crossing points 
+300 350 400 450 500 550-200-1000100200300400500
+QRS duration 
+P
+QR
+STzero crossing points
+Fig. 3. Delineation of the QRS complex in the EMD domain. The solid line is the ECG signal and the dash-dotted line is the sum of the ﬁrst three IMFs:
+c1(t)+c2(t)+c3(t). (a) Clean ECG, (b) noisy ECG.
+t /afii98481 /afii98482 -/afii98481 -/afii98482 0w(t)
+1
+Fig. 4. Tukey window (tapered cosine) function.
+where /afii98481is the ﬂat region limit and /afii98482is the transition region
+limit. The graphical representation of the Tukey window isshown in Fig. 4 .
+When using (6), the ﬂat region width 2 /afii9848
+1is chosen such
+that it equals the QRS complex boundary determined by themethod in Section 3.1. The transition region is set to avoidabrupt “cutoff” of the window and reduce the distortions. Asshown in Figs. 1 and 2 , the spread of the oscillatory pattern
+around the QRS complex increases with the IMF order. Conse-quently, a variable width transition region in (6) is adopted tocope with the spreading effect of the various IMFs. We deﬁnethe ratio between the one-sided transition region length |/afii9848
+1−/afii98482|
+and the ﬂat region length 2 /afii98481as
+/afii9826=|/afii98481−/afii98482|
+2/afii98481, (7)
+where /afii9826is a free parameter. For example, for the ﬁrst IMF,
+/afii9826can be set to be 30%. Likewise, for the jth IMF, /afii9826is
+chosen as j×30%, which indicates that the window itself
+spreads as the QRS complex spreads with increasing orderof IMF.3.3. Determination of noise order by statistical test
+The number of the IMFs that are dominated by noise, re-
+ferred to as the noise order , must be established. For ECG sig-
+nals, the contaminating noise is usually zero mean while thesignal is nonzero mean. This fact enables the noise and signalto be separated in the EMD domain. Since lower-order IMFscontain the noise, we perform a statistical test to determine if aparticular combination of IMFs has zero mean. An example ofsuch a test is the t-test, which is also used in [24] to identify
+the noise-contributing IMFs.
+The t-test is able to establish if the mean of the IMF deviates
+from zero. In the t-test, we perform the following hypothesis
+testing:
+H
+0: mean (cM
+PS(t))=0,
+H1: mean (cM
+PS(t))̸=0, (8)
+where cM
+PSis the Mth-order partial sum of the IMFs:
+cM
+PS(t)=M∑
+i=1ci(t). (9)
+By selecting a certain signiﬁcance level /afii9825, the null hypothesis
+H0is rejected in favor of the alternative hypothesis H 1if the
+pvalue is less than /afii9825. Thus, starting from the ﬁrst IMF, we
+perform a t-test on the partial sum cM
+PS(t) for M=1,2,...
+until we obtain a partial sum cPt
+PS(t) that accepts the alternative
+hypothesis. The IMF order Ptat the termination point indicates
+that there are PtIMFs that contribute primarily to the noise,
+and is thus set as the noise order. The role of the noise orderin the EMD-based method is similar to the cutoff frequencyin frequency domain ﬁltering, and indicates how many IMFsshould be removed.
+In some cases the ECG itself has a mean close to zero. Using
+the previous technique to determine the noise order in suchcases results in oversmoothing or loss of information since the
+
+6 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+noise order will be very large. To avoid this potential problem,
+the noise order is set as
+P=min (Pt,5), (10)
+where Ptis the noise order obtained from the t-test. The ratio-
+nale for (10) is that IMFs with order higher than ﬁve typicallycontain little or no noise. Thus, this approach avoids the over-smoothing problem without sacriﬁcing noise removal.
+3.4. Denoising by partial reconstruction
+Having established a method to determine the noise order,
+we can ﬁlter the noise by partial IMF reconstruction. To pre-serve the QRS complex, the window functions are applied tothe PIMFs considered to be noise components. For the ith
+IMF, a window function /afii9852
+i(t) is constructed by concatenating
+the window functions (6), each of which centered at the QRScomplex is applied. Mathematically,
+/afii9852
+i(t)=Nr∑
+j=1wij(t), (11)
+where Nris the number of QRS complex and wij(t)denotes the
+variable size window for the jth QRS complex in the ith IMF.
+The aim of the window function /afii9852i(t) is to eliminate the noise
+and retain the QRS complex. To further reduce the distortion,we deﬁne the complementary window function which is givenby
+¯/afii9852
+i(t)=1−/afii9852i(t), ∀t. (12)
+Clearly, ¯/afii9852i(t) suppresses the QRS complex and retains some
+noise information. Its effect is contrary to that of /afii9852i(t). Here,
+¯/afii9852i(t) is applied to the ﬁrst PIMFs in conjunction with /afii9852i(t).
+The main reason of using the complementary window function
+is to avoid abrupt changes to the QRS complex by allowinga negligible amount of noise components in the lower-orderIMFs. The sum of the Pwindowed IMFs, the remaining N−P
+IMFs, and the residue forms the reconstructed signal:
+ˆx(t)=
+P∑
+i=1/afii9852i(t)c i(t)+P∑
+i=1ai¯/afii9852i(t)c i(t)
++N∑
+i=P+1ci(t)+rN(t), (13)
+where 0 1 is a frequency-folding number. The cutoff fre-
+quencies are related in this fashion due to the fact that, as theIMF order decreases, fewer BW components, but more signalcomponents, are present in the IMF. This multiband ﬁlteringscheme considers each IMF as a subband of the signal and per-forms ﬁltering on each subband.
+The output b
+i(t) extracts the BW component in each IMF.
+Therefore, it can be used to determine the BW order Q. The
+variance of each bi(t) is determined as
+var{bi(t)}=1
+L−1L−1∑
+t=0[bi(t)−/afii9839bi]2, (17)
+where /afii9839biis the mean value of bi(t). Starting from the last IMF,
+we choose Qsuch that var {bQ+1(t)}</afii9833and var {bQ(t)}⩾/afii9833,
+where /afii9833is an appropriate established threshold. The selection
+of the parameters /afii98530,M,/afii9833can be based on a priori knowledge
+or can be experimentally tuned according to the BW behavior.In the later simulations, some typical values are given for theseparameters.
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 7
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-200-1000100200300400x(t)
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-200-1000100200Sum of IMF 1 to 3
+Fig. 5. QRS complex delineation results. The delineated boundaries are shown in dashed lines. (a) Noisy signal, (b) correspondence in the sum of the ﬁr st
+three IMFs.
+Once the BW order Qis determined, the outputs of all the
+ﬁlters are synthesized to form the estimate
+ˆb(t)=Q∑
+i=1bi(t). (18)
+Finally, removing the BW yields the reconstructed signal
+˜x(t)=x(t)−ˆb(t) . (19)
+In the most general case, ECG signals are contaminated by
+both high-frequency noise and BW . The method of denoisingin Section 3 and the method of removing BW in Section 4can be combined to remove both artifacts. Because the noiseonly affects the lower-order IMFs while the BW only affectsthe higher-order IMFs, the methods do not interfere with eachother. Consequently, the reconstructed signal after removingboth high-frequency noise and BW is
+ˆx(t)=
+P∑
+i=1/afii9852i(t)c i(t)+P∑
+i=1ai¯/afii9852i(t)c i(t)
++N+1∑
+i=P+1ci(t)−Q∑
+j=1hj(t)∗cN−j+2(t), (20)
+where the residue rN(t) in (13) is rewritten as cN+1(t).
+5. Experimental studies
+In this section, simulations for several different cases are
+carried out to evaluate the performance of the proposed EMD-based method. A noisy signal s(t)=x(t)+n(t) is processed toobtain an enhanced reconstructed version ˆx(t) . The corrupted
+signal s(t) consists of an original clean signal x(t) , which is
+free of noise, and a noise component realization n(t) , that can
+be synthetic or real. Two groups of experiments are presented.
+The ﬁrst simulation experiment is performed over synthetic
+noise and BW , where both qualitative and quantitative evalu-ations are given. In the second experiment, we study the realnoise case.
+In the following examples, all the ECG signals are from
+the MIT–BIH arrhythmia database. Every ﬁle in the databaseconsists of two lead recordings sampled at 360 Hz with 11 bitsper sample of resolution. The quantitative evaluation is assessedby the signal-to-error ratio (SER):
+SER=∑
+L−1
+t=0x2(t)
+∑L−1
+t=0[x(t)−ˆx(t)]2, (21)
+where x(t) is the original clean signal and ˆx(t) is the recon-
+structed signal. The amount of noise in s(t) is assessed by the
+signal-to-noise ratio (SNR):
+SNR=∑L−1
+t=0x2(t)
+∑L−1
+t=0n2(t), (22)
+where n(t) is the noise realization.
+5.1. Synthetic noise and BW
+In this section, synthetic noise and BW are added to the signal
+from the ﬁrst lead of record 103 from the MIT–BIH arrhythmiadatabase. This signal is chosen because it captures normal sinus
+
+8 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400AmplitudeNoisy signal for 10 dB
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400AmplitudeEMD-based method (SER = 18.85 dB)
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400AmplitudeButterwoth lowpass filtering method (SER = 17.74 dB)
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400
+SamplesAmplitudeWavelet-based method (SER = 18.95 dB)
+Fig. 6. ECG denoising for Gaussian noise. From top to bottom: (a) noisy signal for 10 dB, (b) EMD-based method (SER=18.85 dB ), (c) Butterworth
+lowpass ﬁltering method (SER=17.74 dB ), (d) wavelet-based method (SER=18.95 dB ). The reconstructed signal (solid) and the original signal (dashed) are
+superimposed in the last three graphs for comparison purposes.
+0200 400 600 800 1000 1200 1400 1600 1800 2000-250-200-150-100-50050100150200
+SamplesAmplitudeBW-estimate
+BW-true
+Fig. 7. BW estimation. Estimated BW (solid) vs. true baseline wander
+(dashed).
+rhythms and is reasonably free of noise. The experiments cover
+three cases: Gaussian noise only, BW only, and both Gaussiannoise and BW .5.1.1. Gaussian noise
+Gaussian noise is added to the original clean signal to yield
+a 10 dB SNR. The IMFs of the noisy signal are obtained byapplying the EMD. Based on the relationship of the QRS com-plex and the oscillatory patterns revealed in Section 3.1, theQRS complex is delineated (Fig. 5). In the statistical t-test, the
+signiﬁcance level /afii9825is set to be 0.01. Thus, the noise order Pis
+determined to be four since at this level p=0.0019 </afii9825. The
+transition parameter /afii9826in the window function is set to 30%. The
+attenuation coefﬁcients a
+i’s for IMF 1–4 are set to be 0.1, 0.15,
+0.2, 0.25. Finally, the reconstructed signal is obtained by (13).Fig. 6 shows the result. The top panel is the noisy signal and the
+following three panels show the reconstructed signals by theEMD; Butterworth lowpass ﬁlter, and wavelet-based methods.In the lowpass ﬁltering method, the cutoff frequency is set tobe 30 Hz, which is experimentally chosen to attain best denois-ing quality. In the wavelet-based method, the algorithm pro-posed in [8] is implemented for comparison. A 4-level discrete
+wavelet transform with the Cohen–Daubechies–Feauveau 9/7(bior9.7) basis is used. The hard thresholding algorithm is ap-plied to the DWT coefﬁcients and the ﬁxed threshold approachis chosen: the FIXTHRES method according to the notationin[8]. The SER for the reconstructed signals are 18.85 dB for
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 9
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-5000500AmplitudeECG with BW
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400AmplitudeEMD-based method (SER = 18.27 dB)
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400
+SamplesAmplitudeButterworth highpass filtering method (SER = 12.12 dB)
+Fig. 8. ECG baseline wander removal. From top to bottom: (a) ECG with BW , (b) EMD-based method (SER =18.27 dB), (c) Butterworth highpass ﬁltering
+method (SER =12.12 dB). In the last two graphs, the reconstructed signal (solid) and the original signal (dashed) are superimposed for comparison purposes.
+the EMD-based method, 17.74 dB for the Butterworth ﬁltering
+method, and 18.95 dB for the wavelet-based method. It can beseen that the proposed method achieves performance as similarto the wavelet-based method. This is only for the case of syn-thetic noise. For the later real noise case, the proposed methodoutperforms the wavelet-based method.
+5.1.2. Baseline wander
+We now focus on the case when only BW appears in the
+signal. To generate the synthetic BW , a Gaussian signal withvariance on the order of the power of the original ECG signalis ﬁrst generated. Then the resulting signal is passed through alowpass ﬁlter. Adding the BW to the original ECG results in asignal with BW . The method proposed in Section 4 is utilizedto estimate the BW . In the experiment, the parameters /afii9853
+0,M,
+and/afii9833are experimentally set to be 0.8, 20, and 10, respectively.
+The true and estimated BW are shown in Fig. 7 . Note that the
+bias between the true and estimated BW is due to the DC offsetremoved by the EMD method and it is generally acceptable inECG enhancement. We compare the proposed method with theButterworth highpass ﬁltering method. The cutoff frequencyof highpass ﬁlter is experimentally set to be 0.09 Hz, whichachieves best BW removal quality. The reconstructed signalsby the proposed EMD-based method and the highpass ﬁlteringmethod are shown in Fig. 8 . In terms of visual appearance,
+the EMD result contains less noticeable residual BW than theButterworth highpass ﬁltering result. Quantitatively, the EMD-
+based method yields an SER of 18.27 dB, which is signiﬁcantlyhigher than 12.12 dB achieved by the highpass ﬁltering method.
+5.1.3. Both Gaussian noise and BW
+As noted in Section 4, the proposed EMD-based method can
+be used for both denoising and BW removal. In this experi-ment, both Gaussian noise and BW are added to the originalECG. We follow the procedures in Sections 3 and 4 to removethe noise and BW . In the experiment, the same parameter as inSections 5.1.1 and 5.1.2 are used. As a comparison, the But-terworth bandpass ﬁltering method is implemented to removeboth types of artifacts. The two cutoff frequencies of the band-pass ﬁlter are the cutoff frequencies of the lowpass and high-pass ﬁlters used in the previous two experiments. The noisyand the reconstructed signals are shown in Fig. 9 , from which
+we see that the performance of the EMD-based method is vir-tually identical to the cases in which the methods are appliedto each case independently.
+5.1.4. Quantitative evaluation
+The previous examples show that the proposed methods yield
+very good results in terms of visual quality. In this example, westudy the behavior of the method quantitatively, taking differentsignals from the database and using multiple realizations ofGaussian noise at different SNRs.
+
+10 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400600Noisy ECG with BWAmplitude
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400600EMD-based method (SER = 15.88 dB)Amplitude
+0 200 400 600 800 1000 1200 1400 1600 1800 2000-2000200400600Butterworth bandpass filtering method (SER = 11.23)
+SamplesAmplitude
+Fig. 9. ECG enhancement for Gaussian noise and BW . From top to bottom: (a) noisy ECG with BW , (b) EMD-based method (SER =15.88 dB), (c) Butterworth
+bandpass ﬁltering method (SER =11.23 dB). In the last two graphs, the reconstructed signal (solid) and the original signal (dashed) are superimposed for
+comparison purposes.
+6 8 10 12 14 16 18051015202530
+SNR (dB)Signal to Error Ratio (dB)
+record 100
+record 103
+record 105
+record 119
+record 213
+Fig. 10. SER (dB) vs. SNR (dB) for ﬁve signal records: 100, 103, 105, 119,
+and 213 in Gaussian noise case.
+Five records are arbitrarily chosen from the MIT–BIH
+database, 100, 103, 105, 119, and 213. Also, the SNR of eachrecord is ranged from 6 to 18 dB. At each SNR, 100 MonteCarlo runs are performed to obtain an averaged SER value.Results for the Gaussian noise cases are shown in Fig. 10 .The horizontal axis in the plot corresponds to the input ECG
+SNR and the vertical axis shows the average SER of the re-constructed signals for the 100 runs. It can be seen that theSER improves as the SNR is increased.
+5.2. Real noise experiment
+In this experiment, we consider the ECG case corrupted by
+real noise. Here, the denoising is considered since the wavelet-based method is targeted for denoising. Two real noise recordsare taken from the MIT–BIH noise stress test database [25] ,
+the muscle artifact “ma” record and the electrode motion “em”record. The BW in each record is eliminated by lowpass ﬁlteringin order to provide quantitative results with (21).
+Let n
+ma(t) and nem(t) be the “ma” and “em” BW free noise
+records, respectively. The total noise utilized to corrupt theoriginal clean signal x(t) is obtained as n(t)=k
+1nma(t)+
+k2nem(t), so that ki,i=1,2, is chosen to contribute with the
+same SNR 0:
+SNR 0=∑L−1
+t=0x2(t)
+∑L−1
+t=0[k1nma(t)]2=∑L−1
+t=0x2(t)
+∑L−1
+t=0[k2nem(t)]2. (23)
+The resulting SNR is assessed with (22).
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 11
+-2000200400Original clean signalAmplitude
+-2000200400’ma’ noise at a 12 dBAmplitude
+-2000200400’em’ noise at a 12 dBAmplitude
+0 0.5 1 1.5 2 2.5 3 3.5 4 4.5
+x 104-2000200400Real noise record at 9.01 dB
+SamplesAmplitude
+Fig. 11. Example of real noise added to clean signal. (a) Original signal (record 103), (b) “ma” noise, SNR 0=12 dB, (c) “em” noise, SNR 0=12 dB, (d) total
+noise n(t) used to corrupt the original signal, SNR =9.01 dB.
+A long-term experiment is carried out to show how the pro-
+posed method works when a signal is processed under realconditions. The ﬁrst 46,000 samples (corresponding to a bitmore than 2 min) from an MIT noise free signal are used. Thenoisy signals are split into consecutive blocks to continuouslyprocess the long-term records (except in the lowpass ﬁlteringmethod).
+Fig. 11 shows an example of the set of signals involved in
+this experiment. In Fig. 11 (a), the 46,000-samples long noise
+free record from the MIT database is depicted (record 103).
+The noisy signal is obtained by adding the noise record in
+Fig. 11 (d) attaining an SNR of 9.01 dB. The noise signal is ob-
+tained as the contribution of “ma” and “em” noise in Fig. 11 (b)
+and (c), respectively, at an SNR
+0of 12 dB in both cases. In
+Fig. 12 , the original, noisy, and reconstructed signals from
+the EMD-based, the Butterworth lowpass ﬁltering, and thewavelet-based methods are displayed in the range of sam-ples from 10,000 to 15,000, which has been arbitrarily cho-sen. The ﬁgure shows that the signiﬁcant noise componentsare eliminated by the proposed method. However, both low-pass ﬁltering and wavelet-based methods fail to remove thereal noise satisfactorily. In addition, the SERs for the EMD-
+based, the Butterworth ﬁltering, and the wavelet-based meth-ods are calculated to be 12.27, 4.65, and 9.15 dB, respectively,which again conﬁrms the superior performance of the pro-posed method when applied to the real noise. In the EMD-based method, the signal is processed in consecutive blocks of2000 samples, and, as it can be seen in Fig. 12 (c), the method
+does not introduce any distortion at the borders of consecutivesegments.
+Finally, the long-term test is repeated under the same circum-
+stances with the records 100, 103, 105, 119, and 213 at differ-ent SNRs. The results are presented in Table 1 in terms of SER
+for the corresponding methods. As can be observed here onceagain, the wavelet-based method shows less ability to deal withreal noise than the EMD-based method. We can see the behav-ior of the wavelet-based method in Fig. 12 (e) where only few
+noise components are smoothed (see also Fig. 12 (b) to com-
+pare), but it is unable to remove the strong noise components.
+These results further demonstrate that the proposed method is
+not only applicable to synthetic noise cases, but also suitablefor real noise cases.
+
+12 M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13
+-2000200400Original clean signalAmplitude
+-2000200400Noisy signal (SNR = 9.01 dB)Amplitude
+-2000200400EMD-based method (SER = 12.27 dB)Amplitude
+-2000200400Butterworth lowpass filtering method (SER = 4.65 dB)Amplitude
+1 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5
+x 104-2000200400Wavelet-based method (SER = 9.15 dB)
+SamplesAmplitude
+Fig. 12. ECG denoising for real noise. From top to bottom: (a) original signal (record 103), (b) noisy signal containing real noise, SNR =9.01 dB, (c)
+EMD-based method, SER =12.27 dB, (d) Butterworth lowpass ﬁltering method, SER =4.65 dB, (e) wavelet-based method, SER =9.15 dB.
+Table 1
+Real noise long-term experiment carried out over several records from the MIT–BIH arrhythmia database
+SNR=6 dB SNR =10 dB SNR =14 dB
+SER emdaSER buttbSER wtcSER emd SER butt SER wt SER emd SER butt SER wt
+100 11.40 5.22 6.14 13.95 7.33 10.15 16.75 8.58 14.17
+103 9.85 3.58 6.15 12.90 4.92 10.16 15.70 5.59 14.18105 9.62 5.53 6.14 11.94 7.89 10.14 14.54 9.37 14.13119 11.45 6.48 6.14 14.71 9.63 10.14 17.29 12.03 14.15213 8.87 4.45 6.13 11.89 10.14 10.13 14.74 7.06 14.13
+aSER value for the EMD-based method.
+bSER value for the Butterworth lowpass ﬁltering method.
+cSER value for the wavelet-based method.
+6. Conclusions
+A novel method for ECG enhancement based on the EMD
+is presented. Both high-frequency noise and BW removal areaddressed. Enhancement is achieved through the developmentof two EMD-based methods to address each type of artifact.
+The techniques developed are not based on simple partial sum-
+mation of IMFs, as in previous work. Rather, different IMFsare chosen and processed to successfully achieve the denoisingand BW removal. The effectiveness of the EMD in ECG en-hancement is shown through several experiments that considerreal and synthetic noise and BW . Results indicate that the EMD
+is an effective enhancement tool, especially for real noise andBW . The techniques used here can be applied in practical stressECG tests and long-term Holter monitoring as in these casesstrong noise and BW components are present in the recordedECG.
+Acknowledgment
+M. Blanco-V elasco’s work was supported in part by the
+Fondo de Investigación Sanitaria under project PI052277.
+
+M. Blanco-V elasco et al. / Computers in Biology and Medicine 38 (2008) 1 – 13 13
+References
+[1] K. Hung, Y .-T. Zhang, Implementation of a W AP-based telemedicine
+system for patient monitoring, IEEE Trans. Inf. Technol. Biomed. 7 (2)(2003) 101–107.
+[2] C.H. Salvador, M.P . Carrasco, M.A.G. de Mingo, A.M. Carrero, J.M.
+Montes, L.S. Martín, M.A. Cavero, I.F. Lozano, J.L. Monteagudo,
+Airmed-cardio: a GSM and internet services-based system for out-of-
+hospital follow-up of cardiac patients, IEEE Trans. Inf. Technol. Biomed.9 (1) (2005) 73–84.
+[3] J. Rodríguez, A. Goñi, A. Illarramendi, Real-time classiﬁcation of ECGs
+on a PDA, IEEE Trans. Inf. Technol. Biomed. 9 (1) (2005) 23–34.
+[4] V .X. Afonso, W .J. Tompkins, T.Q. Nguyen, K. Michler, S. Luo,
+Comparing stress ECG enhancement algorithms, IEEE Eng. Med. Biol.Mag. 15 (3) (1996) 37–44.
+[5] J.M. Leski, N. Henzel, ECG baseline wander and powerline interference
+reduction using nonlinear ﬁlter bank, Signal Process. 35 (4) (2004)781–793.
+[6] S. Iravanian, L. Tung, A novel algorithm for cardiac biosignal ﬁltering
+based on ﬁltered residue method, IEEE Trans. Biomed. Eng. 49 (11)(2002) 1310–1317.
+[7] J.M. Leski, Robust weighted averaging, IEEE Trans. Biomed. Eng. 49
+(8) (2002) 796–804.
+[8] P .E. Tikkanen, Nonlinear wavelet and wavelet packet denoising of
+electrocardiogram signal, Biol. Cybern. 80 (4) (1999) 259–267.
+[9] C.Y .-F. Ho, B.W .-K. Ling, T.P .-L. Wong, A.Y .-P . Chan, P .K.-S. Tam,
+Fuzzy multiwavelet denoising on ECG signal, Electron. Lett. 39 (16)(2003) 1163–1164.
+[10] E. Ercelebi, Electrocardiogram signals de-noising using lifting-based
+discrete wavelet transform, Comput. Biol. Med. 34 (6) (2004) 479–493.
+[11] S. Poornachandra, N. Kumaravel, Hyper-trim shrinkage for denoising of
+ECG signal, Digital Signal Process. 15 (3) (2005) 317–327.
+[12] V . Almenar, A. Albiol, A new adaptive scheme for ECG enhancement,
+Signal Process. 75 (3) (1999) 253–263.
+[13] J.S. Paul, M.R.S. Reddy, J. Kumar, Data processing of stress ECG using
+discrete cosine transform, Comput. Biol. Med. 28 (6) (1998) 639–658.
+[14] A.K. Barros, A. Mansour, N. Ohnishi, Removing artifacts from
+electrocardiographic signals using independent components analysis,Neurocomputing 22 (1998) 173–186.
+[15] N.E. Huang, Z. Shen, S.R. Long, M.C. Wu, H.H. Shih, Q. Zheng, N.-
+C. Y en, C.C. Tung, H.H. Liu, The empirical mode decomposition andHilbert spectrum for nonlinear and nonstationary time series analysis,Proc. R. Soc. London 454 (1998) 903–995.
+[16] N. Huang, N.O. Attoh-Okine, in: N. Huang, N.O. Attoh-Okine (Eds.),
+The Hilbert–Huang Transform in Engineering, CRC Press, Boca Raton,
+FL, 2005.
+[17] P . Flandrin, G. Rilling, P . Goncalves, Empirical mode decomposition as
+a ﬁlter bank, IEEE Signal Process. Lett. 11 (2) (2004) 112–114.
+[18] P . Flandrin, P . Goncalves, G. Rilling, Detrending and denoising with
+empirical mode decomposition, in: Proceedings of XII EUSIPCO 2004,
+Vienna, Austria, September 2004.
+[19] W . Huang, Z. Shen, N.E. Huang, Y .C. Fung, Engineering analysis of
+biological variables: an example of blood pressure over 1 day, Proc.Nat. Acad. Sci. USA 95 (9) (1998) 4816–4821.
+[20] J.I. Salisbury, Y . Sun, Assessment of chaotic parameters in nonstationary
+electrocardiograms by use of empirical mode decomposition, Ann.Biomed. Eng. 32 (10) (2004) 1348–1354.
+[21] J.C. Echevarría, J.A. Crowe, M.S. Woolfson, B.R. Hayes-Gill,
+Application of empirical mode decomposition to heart rate variability
+analysis, Med. Biol. Eng. Comput. 39 (4) (2001) 471–479.
+[22] R. Balocchi, D. Menicucci, E. Santarcangelo, L. Sebastiani, A.
+Gemignani, B. Ghelarducci, M. V aranini, Deriving the respiratorysinus arrhythmia from the heartbeat time series using empirical modedecomposition, Chaos Solitons Fractals 20 (1) (2004) 171–177.[23] H. Liang, Z. Lin, R. McCallum, Artifact reduction in electrogastrogram
+based on empirical mode decomposition method, Med. Biol. Eng.Comput. 38 (1) (2000) 35–41.
+[24] H. Liang, Q.-H. Lin, J.D.Z. Chen, Application of the empirical mode
+decomposition to the analysis of esophageal manometric data ingastroesophageal reﬂux disease, IEEE Trans. Biomed. Eng. 52 (10)(2005) 1692–1701.
+[25] A.L. Goldberger, L.A.N. Amaral, L. Glass, J.M. Hausdorff, P .C. Ivanov,
+R.G. Mark, J.E. Mietus, G.B. Moody, C.-K. Peng, H.E. Stanley,PhysioBank, PhysioToolkit, and PhysioNet: components of a newresearch resource for complex physiologic signals, Circulation 101 (23)(2000) 215–220.
+Manuel Blanco −Velasco was born in Saint Maur des Fossés, France, in
+1967. He received the engineering degree from the Universidad de Alcalá,Madrid, Spain, in 1990, the MSc in communications engineering from theUniversidad Politécnica de Madrid, Spain, in 1999, and the PhD degree fromthe Universidad de Alcalá in 2004. From 1992 to 2002, he was with theCircuits and Systems Department at the Universidad Politécnica de Madridas Assistant Professor. In April 2002, he joined the Signal Theory andCommunications Department of the Universidad de Alcalá where he is nowworking as Associate Professor. His main research interest is biomedicalsignal processing.
+Binwei Weng received the BE and ME degrees in electrical engineering
+from Shanghai Jiao Tong University, Shanghai, China, in 1997 and 2000,respectively, and the MS degree in electrical and computer engineering fromthe University of Iowa, Iowa City, in 2003. He received his Ph.D. degree inElectrical and Computer Engineering from the University of Delaware in 2006.He is currently with Philips Medical Systems in Andover, Massachusetts.His main interests are nonlinear signal processing and biomedical signalprocessing.
+Kenneth E .Barner received his B.S.E.E. degree ( magna cum laude ) from
+the Lehigh University, Bethlehem, Pennsylvania, in 1987. He received hisM.S.E.E. and Ph.D. degrees from University of Delware, Newark, Delaware,in 1989 and 1992, respectively. For his dissertation “Permutation Filters:
+A Group Theoretic Class of Non-Linear Filters,” Dr. Barner received the
+Allan P . Colburn Prize in Mathematical Sciences and Engineering for the
+most outstanding doctoral dissertation in the engineering and mathematicaldisciplines.Dr. Barner was the duPont Teaching Fellow and a Visiting Lecturer at theUniversity of Delaware in 1991 and 1992, respectively. From 1993 to 1997Dr. Barner was an Assistant Research Professor in the Department of Electricaland Computer Engineering at the University of Delaware and a ResearchEngineer at the duPont Hospital for Children. He is currently a Professor inthe Department of Electrical and Computer Engineering at the University ofDelaware. Dr. Barner is the recipient of a 1999 NSF CAREER award. Hewas the co-chair of the 2001 IEEE-EURASIP Nonlinear Signal and Image
+Processing (NSIP) W orkshop
+and a Guest Editor for a special issue of the
+EURASIP Journal of Applied Signal Processing on Nonlinear Signal andImage Processing . Dr. Barner is a member of the Nonlinear Signal and Image
+Processing Board and is co-editor of the book Nonlinear Signal and Image
+Processing: Theory, Methods, and Applications , CRC Press, 2004. Dr. Barner
+was the Technical Program co-Chair for ICASSP 2005 and is currently serving
+on the IEEE Signal Processing Theory and Methods (SPTM) and IEEE Bio-
+Imaging and Signal Processing (BISP) technical committees as well as the
+IEEE Delaware Bay Section Executive Committee . Dr. Barner has served as
+an Associate Editor of the IEEE Transactions on Signal Processing, the IEEE
+Transaction on Neural Systems and Rehabilitation Engineering, and the IEEE
+Signal Processing Magazine . Dr. Barner is currently the Editor-in-Chief of the
+journal Advances in Human–Computer Interaction , a member of the Editorial
+Board of the EURASIP Journal of Applied Signal Processing , and is serving
+as a Guest Editor for that journal on the Super-Resolution Enhancement of
+Digital Video and Empirical Mode Decomposition and the Hilbert–Huang
+Transform special issues. His research interests include signal and image
+processing, robust signal processing, nonlinear systems, communications,human–computer interaction, haptic and tactile methods, and universal access.Dr. Barner is a Member of Tau Beta Pi, Eta Kappa Nu, and Phi Sigma Kappa.

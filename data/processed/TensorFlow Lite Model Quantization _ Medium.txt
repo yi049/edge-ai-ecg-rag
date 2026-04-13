@@ -1,0 +1,249 @@
+TensorFlow Lite Model Quantization
+11 min read·Sep 14, 2023
+How哥 Follow
+Share
+TensorFlow Lite 是 TensorFlow 輕量化後的產物，適合在各種邊緣裝置包含⼿機上運
+⾏，如果想要部屬到產品上，使⽤ TensorFlow Lite 是⼀個副作⽤最⼩的選擇，
+TensorFlow Lite 還能夠量經過 Quantization 加速，來看以下介紹
+前⾔
+近年來 AI 的應⽤越來越多，但其實 AI 模型要快速的部屬應⽤，最關鍵的問題還是有
+沒有裝置跑得動，現在 model 動輒幾百萬個參數，普通的邊緣裝置根本跑不起來，於
+是⼤家開始意識到 model quantization 的重要性，因此出現了越來越多加速模型和輕
+量化模型的⽅法，最常看到的有三種
+TensorRT
+由 Nvidia 開發的⼀套輕量化模型的⽅式， TensorRT 只能跑在 Nvidia ⾃家出的 GPU
+上，主要是利⽤ CUDA 來跑最佳化後的模型，能夠部署到的邊緣裝置，⼤多都在 AGX
+Xavier 這個平台上，桌電當然也可以，只是沒有⼈會把桌電當然邊緣裝置部署，重點
+是還必須裝上 Nvidia 的顯⽰卡
+TensorRT详细入门指北，如果你还不了解 TensorRT ， 过来看看吧！
+好久不⻅各位！想我不？ 经 历 了五⼀ 还 有点后 遗 症，感 觉还没 有休息
+够，时间 过 得太快了啊啊啊。 希望⼤家也能及 时调 整⼯作 状态 ，搞 …
+zhuanlan.zhihu.com
+OpenVINO
+Open in app Sign up Sign in
+Search
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 1/20
+
+由 Intel 開發的套件，⽀援硬體加速，能夠在運算能⼒較弱的 CPU 上執⾏，不⽀援
+Nvidia GPU 和 AMD CPU
+也可以把⾏模放到 Intel 出的⼀根運算棒 (stick) 上執⾏，讓任何⼀台裝置都有基礎的 AI
+運算能⼒
+Intel ® Distribution of OpenVINO ™ Toolkit
+Optimize and deploy AI inference. Boost deep learning performance
+in computer vision, automatic speech recognition…
+www.intel.com
+Intel Movidius Neural Compute Stick 2
+Tensorflow Lite
+接下來是我們要介紹的重點 TensorFlow Lite，TFLite 是由 tensorflow 經過
+optimization 之後得到的模型，⽀援 CPU 硬體加速，最⼤的特⾊是他的廣泛使⽤性，
+任何 Andriod 裝置都可以運⾏，能夠輕易地在⼿機 App 上⾯執⾏，也可以轉換成 js
+檔並且在網站上部署
+TensorFlow
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 2/20
+
+An end-to-end open source machine learning platform for everyone.
+Discover TensorFlow's flexible ecosystem of tools…
+www.tensorflow.org
+接下來將介紹 TensorFlow Lite 量化模型的各種⽅法
+基礎格式介紹
+在進⼊量化之前，想要先釐清⼀下， TensorFlow 中會遇到的模型格式
+.onnx
+ONNX 是機器學習和深度學習模型使⽤的開放格式。它可以將來⾃不同框架 （例如
+TensorFlow 、 PyTorch 、 MATLAB 、 Caffe 、 Keras ）的深度學習和機器學習模型轉換
+成單⼀格式。順帶⼀提， onnx 要先轉換成 tensorflow 才能夠再轉成 tensorflow
+lite。
+.pb
+⼀種 binary 的儲存格式，可以只存下模型的架構，但是權重就要去另⼀個 .ckpt 抓
+取，或者也可以把權重⼀起存進 .pb 中，稱為 forzenpb 。也可以存成 .pbtxt 這個格
+式，好處是可以⽤⽂字編輯器看格式，壞處是檔案⽐較⼤。
+save_model
+是⼀種內建於 tensorflow 的 api ，也是 tensorflow 存下模型的⽅式， tensorflow 會把
+所有模型的資訊放到給定⼀個資料夾內，包含 .pb(saved_model.pb) ，權重檔
+(variables/.index, variables/.data)，⽤這類⽅式存下來的模型，可以輕易地轉成各種
+格式。2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 3/20
+
+.tflite
+Tensorflow Lite 的檔案格式，常⽤於各式邊緣裝置上，在 CPU 上運⾏得以加速，最
+簡單取得的⽅式，就是由 save_model 中轉換取得，如果有 frozenpb 也可以轉換取
+得。2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 4/20
+
+模型輕量化
+在 TensorFlow 官⽅網站中提到，他們的模型 Quantization 有這幾種⽅法
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 5/20
+
+提供四種⽅式量化模型，經過 Quantization 的檔案都會變⼩，精度也會下降⼀些，也適合不同的裝置
+上述提到的 Posting-training 的意思是說，我們不需要重新訓練模型來把他變⼩，只
+需要在他完成訓練之後，做⼀些降低精度等最佳化，就可以讓模型加速，好處是如果
+我們拿到別⼈訓練好的模型，不需要訓練的程式碼就能夠優化模型 ( 這是很常⾒的狀
+況，有模型，沒程式碼 )
+Model optimization | TensorFlow Lite
+Edge devices often have limited memory or computational power.
+Various optimizations can be applied to models so that…
+www.tensorflow.org
+下⾯詳述官網上提到的⽅式
+Post-training float16 quantization
+顧名思義，就是在訓練後，把 tflite 的權重精度從 32-bit 換成 16-bit ，雖然 weight 被
+換成 float16 ，⼤⼩變成⼀半，但模型實際在 forward 的時候，還是會把 float16 de-
+quantizate 成 float32 計算
+Get How哥’s stories in your inbox
+Join Medium for free to get updates from this writer.
+Enter your email
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 6/20
+
+Subscribe
+Remember me for faster sign in
+轉換的⽅法很簡單，就是先從 tf 的 model 轉成 tflite ，這時候的 tflite 是 32-bit ，再⽤
+簡單的幾⾏指令，就可以輸出 16-bit 的 tflite 模型
+Post-training dynamic range quantization
+這個⽅法是在模型跑 inference time 的時候，動態開啟混合精度的運算，最低可以調
+到 int8。因為是動態調整，能夠在某些重要的層提⾼精度，所以準確度的損失會⽐
+Post-training float16 quantization 還要來的少。view raw float16_quantization.py hosted with ❤ by GitHub1#把 tenflow model 放進 tflite 的 converter 內
+2converter = tf.lite.TFLiteConverter .from_keras_model (model )
+3tflite_model = converter .convert ()
+4
+5#建⽴⼀個資料夾
+6tflite_models_dir = pathlib .Path ("/tmp/mnist_tflite_models/" )
+7tflite_models_dir .mkdir (exist_ok =True , parents =True )
+8
+9#把還沒 quantize 的模型存在裡⾯
+10 tflite_model_file = tflite_models_dir /"mnist_model.tflite"
+11 tflite_model_file .write_bytes (tflite_model )
+12
+13 #重點是這兩⾏，把 target_spec.supported_types 換成 float16
+14 converter .optimizations = [tf.lite.Optimize .DEFAULT ]
+15 converter .target_spec .supported_types = [tf.float16 ]
+16
+17 #最後把 quantization 的 model 存下來
+18 tflite_fp16_model = converter .convert ()
+19 tflite_model_fp16_file = tflite_models_dir /"mnist_model_quant_f16.tflite"
+20 tflite_model_fp16_file .write_bytes (tflite_fp16_model )2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 7/20
+
+可以發現 dynamic range quantization 只有設定 converter.optimizations ，並且從所
+有範例中都可以找到這⾏，因此推斷 dynamic range quantization 應該就是基礎的
+Quantization
+Post-training integer quantization
+這是 post-training 最強的⽅法，把浮點數轉換成整數來做運算
+想要把 float 變成 int ，我們勢必要做 mapping ，⾄於 mapping 的規則，需要提供原
+始的訓練資料，從這些訓練資料中找出模型在運算 (activation) 時，浮點數的最⼤和最
+⼩值，可以讓模型的浮點數權重合理的轉換成整數⽽不掉太多精準度
+integer quantization ⼜有分成普通的 integer quantization 和 full integer
+quantization
+Integer quantization
+經過普通 integer quantization 的模型，輸⼊輸出的型態都是 float32，權重計算的型
+態全部都是 int8，但是如果遇到 int 不⽀援的 operator ，就會 de-quantize 成 float 運
+算完後再轉回 int 繼續往下傳view raw dynamic_range_quantization.py hosted with ❤ by GitHub1#把 tenflow model 放進 tflite 的 converter 內
+2converter = tf.lite.TFLiteConverter .from_keras_model (model )
+3tflite_model = converter .convert ()
+4
+5#建⽴⼀個資料夾
+6tflite_models_dir = pathlib .Path ("/tmp/mnist_tflite_models/" )
+7tflite_models_dir .mkdir (exist_ok =True , parents =True )
+8
+9#把還沒 quantize 的模型存在裡⾯
+10 tflite_model_file = tflite_models_dir /"mnist_model.tflite"
+11 tflite_model_file .write_bytes (tflite_model )
+12
+13 #Quantize model
+14 converter .optimizations = [tf.lite.Optimize .DEFAULT ]
+15
+16 #最後把 quantization 的 model 存下來
+17 tflite_quant_model = converter .convert ()
+18 tflite_model_quant_file = tflite_models_dir /"mnist_model_quant.tflite"
+19 tflite_model_quant_file .write_bytes (tflite_quant_model )2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 8/20
+
+Full integer quantization
+full integer 表⽰所有的權重包含輸處輸出都要是 int8，為了應對有些裝置 (Edge TPU)
+只⽀援全整數的運算，所以在量化的時候要注意，是不是所有的 ops 都⽀援全整數運
+算 
+view raw integer quantization.py hosted with ❤ by GitHub1#要有⼀個 representative_data_gen 讓模型針對 activation 時的值來 quantizati
+2def representative_data_gen ():
+3 for input_value in tf.data .Dataset .from_tensor_slices (train_images ).batch (1)
+4 # Model has only one input so each data point has one element.
+5 yield [input_value ]
+6
+7converter = tf.lite.TFLiteConverter .from_keras_model (model )
+8converter .optimizations = [tf.lite.Optimize .DEFAULT ]
+9converter .representative_dataset = representative_data_gen
+10
+11 #這⾏得到的模型已經是量化後的模型了
+12 tflite_model_quant = converter .convert ()
+13
+14 #之後我們觀察輸⼊輸出，型態是 float32
+15 interpreter = tf.lite.Interpreter (model_content =tflite_model_quant )
+16 input_type = interpreter .get_input_details ()[0]['dtype' ]
+17 print ('input: ' , input_type ) #float32
+18 output_type = interpreter .get_output_details ()[0]['dtype' ]
+19 print ('output: ' , output_type ) #float322026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 9/20
+
+當然要特別注意的是，由於輸⼊要是 int8 ，所以圖⽚在進⼊模型前記得要轉好型別，
+底下附上範例連結
+Post-training integer quantization | TensorFlow Lite
+Integer quantization is an optimization strategy that converts 32-bit
+floating-point numbers (such as weights and…
+www.tensorflow.org
+Quantization-aware training2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 10/20
+
+我們都知道在上述的 Post-training quantization 在精度上會有⼀些損失，為了在
+quantization 後得到更⾼精度， google research 提出⼀篇論⽂
+Quantization and Training of Neural Networks for Efficient Integer-
+Arithmetic-Only Inference
+The rising popularity of intelligent mobile devices and the daunting
+computational cost of deep learning-based models…
+arxiv.org
+主要在說，訓練模型加⼊⼀些 layer 並且不斷的 Quantize 和 De-quantize 來模擬精度
+丟失的狀況，讓模型之後被 Quantize 時還能保持⼀定的精準度
+具體做法是把已經訓練好的模型使⽤ tensorflow_model_optimization 這個 API 幫現
+有的模型加上⼀些虛擬的 quantization ，然後從原本的訓練資料中抽樣出少量的資料
+來 fintune 模型，⽤這個⽅式訓練好的模型在做任何的 Quantization 都能保持⼀定的
+精準度
+(a) 原始的網路 , (b) 加上 weight quant 和 activation quant, (c) ⽤ int 的準確度甚⾄⽐ float ⾼
+底下是有沒有經過 Quantization-aware training 的結果⽐較表格
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 11/20
+
+可以發現使⽤ Quantization-aware training 精準度幾乎接近原本的模型
+官網上有範例程式
+Quantization aware training in Keras example | TensorFlow Model
+Optimization
+Welcome to an end-to-end example for quantization aware training.
+For an introduction to what quantization aware…
+www.tensorflow.org
+Comparation
+從這張圖中可以看到，不同的量化需要經過的處理，隨著深度越往下 inference 速度
+越快，失去的精準度也越多
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 12/20
+
+Quantization Tree ，每過⼀個 node 速度就更快，準確度也損失更多，可以看到最快的 ⽅式是 quantize 成
+integer8 ，若要提⾼精度，可以使⽤ int16
+從這張表格中可以清楚的看到模型 輸⼊輸出 ，和權重的保存型態
+結論
+TensorFlow Lite 的 Quantization 沒有絕對的好壞之分，全都要看⾃⼰⽬前任務和模
+型的內容來決定適合的 Quantization ⽅式，有些模型內部包含⼀些⽬前沒有⽀援整數
+2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 13/20
+
+運算的 Operator 就只能⽤相對應的量化法
+以前寫論⽂做研究的時候⽐較常⽤ Pytorch 來實作，但⼯作後發現深度學習想要能夠
+跟應⽤緊密的結合，還是 TensorFlow ⽐較多⽀援的⽅式，所以才開始整理這篇量化
+模型的⽅法，希望讓⼈快速了解，以後忘記也可以複習
+Follow
+Written by How哥
+273 followers·5 following
+台灣科技⼤學資⼯所研究⽣，把有趣的電腦視覺論⽂整理上來，希望能幫助到有需要的⼈，聯絡信箱
+b10515007 @gmail.com
+No responses yet
+Write a response
+More from How哥TensorFlow Tensorflow Lite Optimization Deployment Deep Learning
+What are your thoughts?2026/4/9 凌晨 1:59 TensorFlow Lite Model Quantization | Medium
+https://b10515007.medium.com/tensorflow-lite-model-quantization-2b538eb5bc04 14/20

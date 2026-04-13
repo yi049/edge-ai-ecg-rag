@@ -1,0 +1,1085 @@
+Citation: Kumar, S.S.;
+Ramachandran, P . Review on
+Compressive Sensing Algorithms for
+ECG Signal for IoT Based Deep
+Learning Framework. Appl. Sci. 2022 ,
+12, 8368. https://doi.org/10.3390/
+app12168368
+Academic Editors: Lucia Billeci,
+Maurizio Varanini and
+Alessandro Tonacci
+Received: 1 July 2022
+Accepted: 17 August 2022
+Published: 21 August 2022
+Publisher’s Note: MDPI stays neutral
+with regard to jurisdictional claims in
+published maps and institutional afﬁl-
+iations.
+Copyright: © 2022 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+applied 
+sciences 
+Review
+Review on Compressive Sensing Algorithms for ECG Signal for
+IoT Based Deep Learning Framework
+Subramanyam Shashi Kumar and Prakash Ramachandran *
+Vellore Institute of Technology, Vellore 632014, India
+*Correspondence: prakash.r@vit.ac.in; Tel.: +91-6383447103
+Abstract: Nowadays, healthcare is becoming very modern, and the support of Internet of Things
+(IoT) is inevitable in a personal healthcare system. A typical personal healthcare system acquires vital
+parameters from human users and stores them in a cloud platform for further analysis. Acquiring
+fundamental biomedical signal, such as with the Electrocardiograph (ECG), is also considered for
+speciﬁc disease analysis in personal healthcare systems. When such systems are scaled up, there is
+a heavy demand for internet channel capacity to accommodate real time seamless ﬂow of discrete
+samples of biomedical signals. So, there is a keen need for real time data compression of biomedical
+signals. Compressive Sensing (CS) has recently attracted more interest due to its compactness and its
+feature of the faithful reconstruction of signals from fewer linear measurements, which facilitates
+less than Shannon’s sampling rate by exploiting the signal sparsity. The most common biomedical
+signal that is to be analyzed is the ECG signal, as the prediction of heart failure at an early stage can
+save a human life. This review is for a vast use-case of IoT framework in which CS measurements
+of ECG are acquired, communicated through Internet to a server, and the arrhythmia are analyzed
+using Machine learning (ML). Assuming this use-case speciﬁc for ECG, in this review many technical
+aspects are considered regarding various research components. The key aspect is on the investigation
+of the best sensing method, and to address this, various sensing matrices are reviewed, analyzed and
+recommended. The next aspect is the selection of the optimal sparsifying method, and the review
+recommends unexplored ECG compression algorithms as sparsifying methods. The other aspects
+are optimum reconstruction algorithms, best hardware implementations, suitable ML methods and
+effective modality of IoT. In this review all these components are considered, and a detailed review is
+presented which enables us to orchestrate the use-case speciﬁed above. This review focuses on the
+current trends in CS algorithms for ECG signal compression and its hardware implementation. The
+key to successful reconstruction of the CS method is the right selection of sensing and sparsifying
+matrix, and there are many unexplored sparsifying methods for the ECG signal. In this review, we
+shed some light on new possible sparsifying techniques. A detailed comparison table of various CS
+algorithms, sensing matrix, sparsifying techniques with different ECG dataset is tabulated to quantify
+the capability of CS in terms of appropriate performance metrics. As per the use-case speciﬁed
+above, the CS reconstructed ECG signals are to be subjected to ML analysis, and in this review the
+compressive domain inference approach is discussed. The various datasets, methodologies and
+ML models for ECG applications are studied and their model accuracies are tabulated. Mostly, the
+previous research on CS had studied the performance of CS using numerical simulation, whereas
+there are some good attempts for hardware implementations for ECG applications, and we studied the
+uniqueness of each method and supported the study with a comparison table. As a consolidation, we
+recommend new possibilities of the research components in terms of new transforms, new sparsifying
+methods, suggestions for ML approaches and hardware implementation.
+Keywords: compressed sensing (CS); electrocardiogram (ECG); biomedical signal; reconstruction;
+compression ratio; reconstruction accuracy
+Appl. Sci. 2022 ,12, 8368. https://doi.org/10.3390/app12168368 https://www.mdpi.com/journal/applsci
+
+Appl. Sci. 2022 ,12, 8368 2 of 37
+1. Introduction
+Internet of Things (IoT) is a digital revolution which happens to be larger than any
+other technological revolution and its presence is felt in each and every domain, from
+huge commercial applications to small domestic applications, and thanks to the usage of
+smart connected devices, the phenomenon tends to become Internet of Every Thing [ 1–3].
+IoT is intended to connect things of the physical world to the Internet for the exchange
+of information with a framework that comprises of various sensors, actuators wireless
+link, communication protocols, and data processing technologies that interact with each
+other to provide greater communication ability for various applications [ 4,5]. This huge
+data collected from large sensor network causes a delay in network trafﬁc which leads
+to the degradation of overall performance with respect to computational abilities, battery
+lifetime of devices and so on [ 6–8]. To optimize data transmission, various approaches
+have been explored, where CS seems to be a suitable contender to be incorporated [ 9–11].
+The need for an IoT framework is vital in biomedical applications, especially in sharing
+the remote patient’s body conditions and biomedical signals to a healthcare worker. One
+of the important biomedical signals under consideration is the Electrocardiograph (ECG)
+signal to diagnose the heart function of patients remotely. There is a compulsory need to
+compress the ECG signal before sending it to the cloud to meet the bandwidth capacity
+and to serve multiple parallel remote patients. It is also important that the quality of the
+decompressed signal should be good enough to yield accurate data analytics results in
+machine learning algorithms to predict arrhythmia [12,13].
+In applying CS to the ECG signal and to communicate the information to IoT, a detailed
+study has to be carried out on the key research and technical aspects which includes the
+investigation of the best sensing phenomenon suitable for ECG, the selection of optimal
+sparsifying methods, the study of optimal reconstruction algorithms, the right choice of
+hardware for implementation, strategies of the ML methods and IoT modalities. These key
+points will be elaborated more in Section 6 after the fundamental background is elaborated
+upon in Sections 2–5. In a nutshell, the contribution of this paper is to address the above
+key research and technical aspects through a detailed review on various transforms and
+sensing matrices that are used for CS for ECG, a review on various sparsifying methods and
+compression algorithms for ECG, a review of CS reconstruction algorithms and the proper
+performance metrics, a review of ML models for ECG classiﬁcation, a study of compressive
+learning and a review of hardware implementations and IoT methodologies. We have also
+recommended some possible outcomes from this review.
+This review article is organized as follows: Section 2 gives the theoretical concepts of
+CS with basic mathematical formulation, summarizes CS algorithms with various perfor-
+mance metrics used for classiﬁcation and evaluation of reconstructed signal quality and
+applications. Section 3 starts with introduction to ECG signal, heart and its related diseases
+and implementation of CS on the ECG Signal. Section 4 discusses the IoT Framework used
+for remote patient monitoring. Section 5 focusses on various Deep Learning algorithms and
+their application for Bio-Medical signal analysis. Section 6 presents a detailed survey of
+previous work on CS in compressing the ECG signal, its merits, demerits, application and
+comparative analysis to quantify better CS algorithm, revealing the path for new research
+directions. Finally, Section 7 outlines the paper’s conclusions.
+1.1. Compressive Sensing
+A typical IoT framework with a CS block for remote ECG monitoring is given in
+Figure 1. The accurate reconstruction of ECG signal from digital compressed information
+is very vital to meet the requirement [ 14,15]. The emergence of compressive sensing (CS)
+or Compressed Sampling is acknowledged as a deﬁning moment in the ﬁeld of signal
+processing for sensing and reconstructing a digital signal at very low sampling rates [ 16,17].
+CS has gathered a signiﬁcant identity due to its potential to reconstruct signals from
+sampled data below the Nyquist rate [ 18,19]. CS works against the conventional signal
+compression algorithm principles [ 20–22]. The efﬁcient l 1-minimization based CS method
+
+Appl. Sci. 2022 ,12, 8368 3 of 37
+to reconstruct signal using a smaller number of samples is discussed in reference [ 23] with
+mathematical background and fundamental formulation of CS framework.
+Appl. Sci. 2022 , 12, 8368 3 of 37 
+ 
+[16,17]. CS has gathered a significant identity due to its potential to reconstruct signals 
+from sampled data below the Nyquist rate [18 ,19]. CS works against the conventional 
+signal compression algorithm principles [20 –22]. The efficient l 1-minimization based CS 
+method to reconstruct signal using a smaller number of samples is discussed in reference 
+[23] with mathematical background and fund amental formulation of CS framework. 
+ 
+Figure 1. A generalized block diagram of an IoT-based healthcare system. 
+CS comprises of three process, sparse representation, sam pling, and reconstruction 
+of the signal [2 4]. A basic CS block diagram is shown in Figure 2. In 2004 , CS obtained a 
+new entity as David Donoho, Emmanuel Candes, Justin Romberg and Terence Tao came 
+with a fundamental findings on a CS mathematical basis [2 5]. 
+ 
+Figure 2. The CS compression scheme. 
+1.2. Need for CS in Bio Electric Signals 
+A continuous signal, sampled as per the Nyquist theorem, yields a large quantity of 
+samples; hence , the traditional sampling method could be incapable for high -frequency 
+signals [2 6]. Also, power consumption will be more due to the use of sensors in a large 
+quantity. Hence, the compression techniques arise as an inevitable process in conven-
+tional signal processing. When monitoring bioelectric signals using WBSNs (wireless body sensor networks) , some of the important parameters have to be considered such as 
+power consumption, device cost and data compression [2 7–29]. In orde r to achieve the 
+above limitations, data compression has to be done before transmission. However, con-
+ventional data compression methods are computationally intensive and fail to achieve 
+these parameters. Hence, CS can be adopted as the efficient data compression method-
+ology for bioelectric signals and other applications [3 0–33]. It should also be noted that in 
+spite of all the benefits of CS , it has a demerit in that the reconstruction is an iterative 
+process and requires more computation [2 4,25]. However, in an IoT framework , the 
+computation is done in cloud support by cloud platforms. 
+Figure 1. A generalized block diagram of an IoT-based healthcare system.
+CS comprises of three process, sparse representation, sampling, and reconstruction of
+the signal [ 24]. A basic CS block diagram is shown in Figure 2. In 2004, CS obtained a new
+entity as David Donoho, Emmanuel Candes, Justin Romberg and Terence Tao came with a
+fundamental ﬁndings on a CS mathematical basis [25].
+Appl. Sci. 2022 , 12, 8368 3 of 37 
+ 
+[16,17]. CS has gathered a significant identity due to its potential to reconstruct signals 
+from sampled data below the Nyquist rate [18 ,19]. CS works against the conventional 
+signal compression algorithm principles [20 –22]. The efficient l 1-minimization based CS 
+method to reconstruct signal using a smaller number of samples is discussed in reference 
+[23] with mathematical background and fund amental formulation of CS framework. 
+ 
+Figure 1. A generalized block diagram of an IoT-based healthcare system. 
+CS comprises of three process, sparse representation, sam pling, and reconstruction 
+of the signal [2 4]. A basic CS block diagram is shown in Figure 2. In 2004 , CS obtained a 
+new entity as David Donoho, Emmanuel Candes, Justin Romberg and Terence Tao came 
+with a fundamental findings on a CS mathematical basis [2 5]. 
+ 
+Figure 2. The CS compression scheme. 
+1.2. Need for CS in Bio Electric Signals 
+A continuous signal, sampled as per the Nyquist theorem, yields a large quantity of 
+samples; hence , the traditional sampling method could be incapable for high -frequency 
+signals [2 6]. Also, power consumption will be more due to the use of sensors in a large 
+quantity. Hence, the compression techniques arise as an inevitable process in conven-
+tional signal processing. When monitoring bioelectric signals using WBSNs (wireless body sensor networks) , some of the important parameters have to be considered such as 
+power consumption, device cost and data compression [2 7–29]. In orde r to achieve the 
+above limitations, data compression has to be done before transmission. However, con-
+ventional data compression methods are computationally intensive and fail to achieve 
+these parameters. Hence, CS can be adopted as the efficient data compression method-
+ology for bioelectric signals and other applications [3 0–33]. It should also be noted that in 
+spite of all the benefits of CS , it has a demerit in that the reconstruction is an iterative 
+process and requires more computation [2 4,25]. However, in an IoT framework , the 
+computation is done in cloud support by cloud platforms. 
+Figure 2. The CS compression scheme.
+1.2. Need for CS in Bio Electric Signals
+A continuous signal, sampled as per the Nyquist theorem, yields a large quantity of
+samples; hence, the traditional sampling method could be incapable for high-frequency
+signals [ 26]. Also, power consumption will be more due to the use of sensors in a large
+quantity. Hence, the compression techniques arise as an inevitable process in conventional
+signal processing. When monitoring bioelectric signals using WBSNs (wireless body sen-
+sor networks), some of the important parameters have to be considered such as power
+consumption, device cost and data compression [ 27–29]. In order to achieve the above limi-
+tations, data compression has to be done before transmission. However, conventional data
+compression methods are computationally intensive and fail to achieve these parameters.
+Hence, CS can be adopted as the efﬁcient data compression methodology for bioelectric
+signals and other applications [ 30–33]. It should also be noted that in spite of all the beneﬁts
+of CS, it has a demerit in that the reconstruction is an iterative process and requires more
+computation [ 24,25]. However, in an IoT framework, the computation is done in cloud
+support by cloud platforms.
+2. Overview of Compressive Sensing Algorithm
+CS is a data acquisition technique which results in reduction of transmitted power
+and data by combining sampling and compression through random projections. The signal
+could be recovered accurately if it has a low information rate and is sparse in nature either
+
+Appl. Sci. 2022 ,12, 8368 4 of 37
+in time or in some transform domain. The number of samples required for precise recovery
+is determined by the sparsity of the signal. The reconstruction will be accurate if the signal
+being acquired has a lesser information rate which implies the signal is sparse in any of the
+transform domains. The number of samples required for precise recovery of the original
+signal also depends on reconstruction algorithm [ 34–37]. Moreover, CS manages noise in
+the measurements effectively.
+2.1. CS Data Acquisition
+CS theory can be expressed mathematically for signal acquisition, signal x being the
+original signal can be reconstructed by utilizing m 90%negative correlation
+between CR and
+reconstructed signal
+quality
+Vanika Singhal
+et al. [218]ECG signal
+classiﬁcationCNNMIT-BIH
+Arrhythmia
+databaseAverage accuracy
+= 98%Reconstruction &
+classiﬁcation stages are
+combined as single
+frame
+Jia Li et al. [219]cardiovascular
+disease detectionCNN (LeNet-5)MIT-BIH
+arrhythmiaAchieved
+sensitivity and
+speciﬁcity of 99.4%
+99.9%To increase the
+convergence speed of
+the learning rate
+ADADELTA optimizer
+is used.
+Shadhon Chandra
+Mohonta et al.
+[220]5 types of
+Heartbeat
+classiﬁcation2D CNNMIT-BIH
+arrhythmia
+databaseThe average
+accuracy for TN4
+model is 99.65%Pan Tompkins algorithm
+was used for ECG wave
+R peak detection
+Roberta Avanzato
+et al. [167]Automated heart
+disease
+recognition1D CNNMIT-BIH
+arrhythmia
+databaseF1 Score Mean
+Accuracy = 98.33%Considered three classes
+database Normal,
+Atrial premature beat
+and Premature
+ventricular contraction.
+V . Jahmunah et al.
+[221]Automated ECG
+classiﬁcationCNN and
+GaborCNNFantasia and St.
+Petersburg
+databasesAverage success
+rate CNN = 99.55%
+GaborCNN =
+98.74%CAD, MI and CHF heart
+diseases were
+considered for
+classiﬁcation
+Xue xu et al. [222]ECG heart
+Signal
+classiﬁcationCNN and RNN MIT-BIH dataset Accuracy = 95.90%cardiac health
+application
+Yunqing Liu et al.
+[223]arrhythmia
+detectionCNN and
+inverted residual
+block (IRB)MIT-BIH
+arrhythmiaclassiﬁcation
+accuracy was
+100%,clinical applications.
+Ali Mohammad
+Alqudah et al.
+[224]cardiac
+arrhythmia
+classiﬁcation2D CNN MIT-BIH datasetoverall accuracy =
+99.13%Real-time arrhythmia
+detection Application
+
+Appl. Sci. 2022 ,12, 8368 25 of 37
+Table 3. Cont.
+Author Application DL Algorithm Database Result Remark
+Rui Fang et al.
+[225]Arrhythmia
+classiﬁcationmulti-VGGPTB-XL
+diagnostic ECG
+databaseinter-patient
+accuracy = 97.23%3-D ECG images was
+capable of diagnosing
+heart disease with more
+accurately and visual
+interpretability
+Ali Sellami et al.
+[226]heartbeat
+classiﬁcation9-layer CNNMIT-BIH
+arrhythmia
+datasetAccuracy = 99.79%Achieved high
+classiﬁcation accuracy
+for single-lead raw ECG
+data
+Amin Ullah et al.
+[227]ECG signal
+classiﬁcation1D CNN and 2D
+CNNMIT-BIH
+arrhythmiaAccuracy for 1D
+and 2D CNN was
+97.38%
+and 99.02%
+respectivelyPerformance of 2D CNN
+was better compared to
+1D CNN
+Monica ﬁra et al.
+[228]Normal and
+abnormal
+heartbeat
+classiﬁcationKNN and MLPMIT-BIH
+databaseClassiﬁcation
+accuracy for KNN
+and MLP = 92.5%
+and 93.1%
+respectivelyQuality Score for CPCS
+and PSCCS Methods are
+17.04 and 15.46
+Weibin Cao et al.
+[229]Real time ECG
+monitoringGANMIT-BIH and
+PTB datasetsRT = 0.014 sReconstruction time (RT)
+improved by 50%
+6.2.2. Learning on Direct CS Measurements
+At the decision-making block, the reconstruction of ECG signal is time consuming and
+in order to reduce the time and power usage various researches have carried out to analyze
+the signal directly on CS measurements without reconstructing the signal. Fundamentally
+CS reconstruction is all about learning the signal using iterative algorithms from the linear
+CS measurements [ 24,25] and it would be a smart way to integrate the learning along with
+ML. Anyway, a systematic approach of compressed learning of ECG signal had not been
+done, but few have implemented compressed learning on ECG. Ching-Yao Chou et al. [ 230]
+proposed a biometric user identiﬁcation using ECG known as Compressed alignment-
+aided compressive analysis (CA-CA) algorithm, this CA-CA algorithm uses PCA based
+dictionary in compressed domain, where the reconstruction of ECG signal is avoided and
+the information is directly recovered from compressed domain resulted in a reduction of
+computation time by 81.08% and classiﬁed the compressed ECG signal with high accuracy.
+Compared to compressed learning (CL), the accuracy of the proposed algorithm was
+improved by 7.11%, the accuracy dropped with respect to Reconstruction learning with
+alignment (RL-A) and this algorithm was tested only on a small ECG database.
+Another article related to compressed domain by Giulia Da Poian et al. [ 231] inves-
+tigates the problem of heart rate estimation from ECG recordings, on compressed signal.
+QRS complex locations are detected directly in the compressed sensed domain; a tem-
+plate matched ﬁltering based QRS detection approach is considered, by calculating the
+correlation of the known QRS template and a compressed ECG. Orthogonal Daubechies
+4 wavelet was considered as a sparsifying transform. Using the cross correlation and
+matched-ﬁltering detection method we compared the results with the Pan-Tompkins (PT)
+detection algorithm for CR = 75% average Sensitivity and the Positive Predictive value was
+about 95%.
+Jing Hua et al. [ 232] discussed the heartbeat classiﬁcation on wearable devices in
+CS domain. The original ECG signal is observed using a sparse binary random matrix,
+a template based QRS detection algorithm was developed to locate the QRS complexes
+directly by calculating the correlation of the compressive ECG measurements. Here signal
+reconstruction is avoided. Based on the detected QRS complexes from the compressed
+
+Appl. Sci. 2022 ,12, 8368 26 of 37
+ECG signals, the deep Boltzmann machine is used for heartbeat classiﬁcation algorithms
+under varying CRs, compared to the benchmarking method the performance was slightly
+reduced. However, it achieved lower energy consumption and is thus suitable for wearable
+devices.
+Table 4 lists down the summary of these publications and their performance in com-
+pressed domain.
+Table 4. CS Models without the Reconstruction algorithm.
+Author Application Algorithm Database Result Remark
+Ching-Yao Chou
+et al. [230]biometric user
+identiﬁcationCA-CAECG-ID and
+PhysioNet QTAccuracy = 94.16%
+CT = 6.55 s
+CR = 0.5Computation
+complexity and
+power reduced
+Giulia Da Poian
+et al. [231]Hearth rate
+estimationtemplate matched
+ﬁlteringMIT Arrhythmia
+DatabaseF measure PT =
+98.7% MF = 98.9%Detection of
+R-peak directly on
+the CS
+Measurements
+Jing Hua et al.
+[232]Heartbeat
+ClassiﬁcationTemplate based
+algorithmMIT-BIH
+arrhythmiaAccuracy 90.00% &
+81.88%
+CR = 40%DBM for
+classiﬁcation
+6.3. CS Realtime Implementations and IoT Framework
+Technologies such as the IoT and robotics systems will be essential in modernizing
+the healthcare system. Certain researches that are carried out by implementing hardware
+through IoT platform is discussed in this section. Low-complexity Field Programmable
+Gate Array (FPGA) hardware implementation was proposed for healthcare applications by
+Oussama Kerdjidj et al. in [ 233] in which the design was based on pipeline optimization
+of the Programmable Logic (PL). Simulation of MP algorithm was carried out by Vivado
+tools, and MATLAB. A low-cost Xilinx board was utilized to examine the MP algorithm
+and the above scheme was capable of attaining reduced computational time and energy
+consumption. Though OMP is more complex than the MP algorithm, the result obtained
+was similar when compared to the former one.
+Authors Hamza Djelouat et al. [ 234] aim to address issues such as power consump-
+tion and medical record security in an IoT-based health monitoring system based on CS
+technique. A unique sparse sensing matrix was constructed, with sparse Bernoulli matrix
+and linear shift feedback registers (LFSRs) architectures to realize an efﬁcient encryption
+module. Based on an orthonormal Symlet-4 wavelet matrix representation matrix, a sparsi-
+fying matrix was constructed and OMP algorithm was considered for reconstruction of the
+ECG signal. This research displayed that transmission is kept secure even if the attacker
+can acquire 95% of the information. The reconstructed ECG signal in the high quality (HQ)
+had minimal inaccuracy and can be used directly for human diagnosis. The quality of the
+reconstructed ECG in the low quality (LQ) scenario is susceptible to degradation and the
+ECG features can still be detected and utilized.
+In another hardware implementation, Yun-Hua Tseng et al. [ 235] identiﬁed the changes
+present in original and reconstructed signal of QRS complex in ECG signal. To overcome
+the above issues the authors presented a novel approach by concatenating the high ac-
+curate method known as Near-Precise Compressed (NPC) algorithm and CS algorithms
+together for the compression of ECG signal. NCP can be easily implemented using low-
+cost hardware. Here, hardware has been implemented using VLSI technology, Taiwan
+Semiconductor Manufacturing Company’s (TSMC) 0.18 µm Complementary Metal-Oxide-
+Semiconductor (CMOS) technology. NCP compresses the region of high change between
+the original and recovered signal and CS algorithm takes care of other regions of ECG
+signal compression. SNR and PRD are identiﬁed as evaluation matrics. Compared the
+
+Appl. Sci. 2022 ,12, 8368 27 of 37
+results with other algorithms such as OMP , BSBL-BO and BSBL-EM and obtained a notable
+improvement in SNR and CR.
+In order to overcome certain limits such as energy-efﬁciency, cost and proper com-
+pression technique, Kan Luo et al. [ 236] implemented a low power wireless single lead
+Bluetooth ECG monitoring device based on CS. A sparse binary matrix was explored to real-
+ize the CS compression. This compression technique with sleep and wake-up strategy aims
+to reduce the transmitted data size and consumed power. Utilization of sleep/wake-up
+scheme and CS compression reduced power consumption compared to other commercially
+available devices. The advantages of the proposed device are lesser weight, small size,
+low-cost, single-spot, real-time and wireless module with a good battery lifetime.
+A study by Hamza Djelouat et al. [ 237] investigates the efﬁciency of CS-based real-time
+ECG signal reconsruction on an IoT gateway embedded with heterogeneous multicore
+platform (HMP) featuring ARM. Patients ECG data is compressed and sent to the gateway
+through Bluetooth. The data is reconstructed and categorized at the gateway in order to
+identify irregularities in the patient’s heartbeat. The odroid xu4 is used for data processing,
+while the Shimmer3 device is used for data collecting. This technique was capable of
+handling computing latency, security and privacy issues related to cloud-based models.
+Comparison results between OMP and SP in terms of PRD shows that SP have lower
+reconstruction error and OMP performed better than SP at most CRs, increasing number of
+cores and cores frequency resulted in faster reconstruction.
+In terms of signiﬁcantly reducing the hardware complexity of the CS reconstruction
+OMP algorithm, Amey Kulkarni et al. [ 238] proposed two different modiﬁcations to the
+OMP algorithm, Thresholding technique for OMP (tOMP) and Gradient Descent OMP
+(GDOMP). To reduce reconstruction time, tOMP was used, to modify identiﬁcation stage in
+OMP algorithm and to reduce chip area GDOMP was considered. For all three algorithms,
+they implemented reconﬁgurable, parallel, and pipelined architectures which were capable
+of reconstructing various data vector sizes on 65 nm CMOS technology. This resulted in
+less reconstruction time and chip area for tOMP and GDOMP compared to OMP ASIC
+design.
+Table 5 summarizes hardware implementation on CS models and its result on various
+applications.
+6.4. Recommendations and Research Directions
+This review is all about minimizing the sampling rate of ECG for an IoT framework
+and efﬁcient decision making on users’ heart health using CS. In this review, key research
+components are considered and, in this section, new research directions and recommenda-
+tions are given. Our review shows that in CS there are so many sensing matrices deployed
+and the best sensing matrix will be the one that is easy to practically implement and ef-
+fectively reconstruct the signal. The most commonly sensing matrix used is the Gaussian
+Random matrix. Our study shows that any transforms such as FFT, DCT can also be used
+as a sensing matrix by retaining some percentage of the coefﬁcients and forcing others
+to zero. As the sparsity of the signal is the key requirement of CS, the right selection of
+sparsifying matrix is very important, and our study shows that any transform that is used
+in ECG signal compression can be used as a sparsifying operator. Few of such transforms
+are wavelet, DCT, STFT etc. The novel transforms such as 1D-DAST as a sparsiﬁer in CS
+are unexplored and future work can lead in this direction. QRS-based signal representation
+and sparsiﬁcation is much customized for ECG and dictionary based sparsiﬁcation is also
+suitable for ECG. As far as the decision making is concerned, learning directly from CS
+measurements of ECG, which is called compressive learning, is more effective in terms of
+computation time. CS reconstruction is computationally intensive task and compressive
+learning eliminates the need for reconstruction and thus is much suitable for CS framework.
+The functional requirements of CS are the speed and power of operation and the Table 5
+depicted in our review helps to identify hardware implementations that are faster and low
+power.
+
+Appl. Sci. 2022 ,12, 8368 28 of 37
+Table 5. CS models with hardware implementation. Note: when quantiﬁable data is not available it is
+marked as- .
+AuthorReconstruction
+AlgorithmSimulation Synthesis Hardware Result Remarks
+Oussama
+Kerdjidj et al.
+[233]MP MATLAB - Zynq FPGAPeak Signal to
+Noise Ratio
+(PSNR) of 23.8
+dbUtilized Static
+and Dynamic
+power
+Djelouat et al.
+[234]OMP algorithm MATLAB -Shimmer-3
+wearable deviceCR = 0.5
+PRD = 9
+& CR = 0.4,
+PRD = 2.55Reduced 35% of
+power
+Yun-Hua Tseng
+et al. [235]Near-Precise
+Compressed
+(NPC) and CS-Synopsys
+Design
+Complier,
+CadenceTSMC 0.18 µm
+CMOS
+technology
+60 MHzCR = 40
+QS = 0.85Implemented
+into Xilinx
+Kintex-7 FPGA
+Kan Luo et al.
+[236]BSBL and DCTMatlab and
+LabVIEWBLE, Analog
+front-end chips
+AD8232,
+MSP430F1611reduced power
+consumption by
+77.37%Recovered
+undistorted
+signal.
+Hamza
+Djelouat et al.
+[237]OMP and SP
+AlgorithmMATLABCode Composer
+studio (TI 4.4.8
+compiler)Odroid xu4 and
+Shimmer-3achieved
+maximum of
+47% faster
+reconstrtioncomputational
+complexity was
+overcome
+Amey Kulkarni
+et al. [238]tOMP and
+GDOMPMATLABCadence®RTL
+compiler65 nm, 1 V6 M
+CMOS
+Technology33% less RT for
+tOMP and 44%
+less chip area
+for GDOMPReduction in
+hardware
+complexity
+for OMP
+algorithm
+7. Conclusions
+In this review, a use-case of using CS measurements of ECG signal in the IoT frame-
+work is developed. The basic research and technical aspects are considered on this use-case
+based on the CS need. The theoretical key concepts of CS with mathematical formulations
+are discussed to shed some light on selection strategies of sensing matrix and reconstruc-
+tion algorithms, as well as compression ratio to assure the quality of a reconstructed ECG
+signal. Numerous CS construction (Measurement and Transformation matrix) and re-
+construction algorithms with performance metrics aiming to achieve better classiﬁcation
+accuracy, computational efﬁciency, high speed, low power and less area usage are also
+analyzed. The most appropriate sensing matrix, which has been examined by several
+CS approaches and techniques adapted to enhance the sparsity of the signal in order to
+improve the reconstruction quality, were also highlighted. Furthermore, deep learning
+algorithms, datasets, hardware implementation, and IoT framework on CS are also studied.
+Based on the review, recommendations and future research directions are given to select
+the best sensing matrix, novel deployment of sparsifying process, compressive learning
+algorithms and faster hardware implementations that consume less power. The results are
+tabulated, and the tables shed light on the research and technical aspects we considered.
+Some of the important recommendations given are to use novel compression techniques
+such as 1D-DAST as a sparsifying method, QRS based sparsiﬁcation, DCT and DFT based
+sensing methods, as well compressed domain ML models. Speciﬁcally, this paper proposes
+a generalized CS based ECG framework and provides open research directions that should
+be considered when developing a CS algorithm for achieving better classiﬁcation and
+reconstruction quality of the ECG signal.
+
+Appl. Sci. 2022 ,12, 8368 29 of 37
+Funding: This research received no external funding.
+Institutional Review Board Statement: Not applicable.
+Informed Consent Statement: Not applicable.
+Data Availability Statement: Not applicable.
+Conﬂicts of Interest: The authors declare no conﬂict of interest.
+References
+1. Sharma, N.; Madhavi, S.; Inderjit, S. The history, present and future with IoT. In Internet of Things an Big Data Analytics for Smart
+Generation ; Springer: Cham, Switzerland, 2019; pp. 27–51.
+2. Ibarra-Esquer, J.E.; Gonz ález-Navarro, F.F.; Flores-Rios, B.L.; Burtseva, L.; Astorga-Vargas, M.A. Tracking the evolution of the
+internet of things concept across different application domains. Sensors 2017 ,17, 1379. [CrossRef] [PubMed]
+3. Djelouat, H.; Amira, A.; Bensaali, F. Compressive sensing-based IoT applications: A review. J. Sens. Actuator Netw. 2018 ,7, 45.
+[CrossRef]
+4. Djelouat, H.; Zhai, X.; Al Disi, M.; Amira, A.; Bensaali, F. System-on-chip solution for patients biometric: A compressive
+sensing-based approach. IEEE Sens. J. 2018 ,18, 9629–9639. [CrossRef]
+5. Lu, Y.; Papagiannidis, S.; Alamanos, E. Internet of Things: A systematic review of the business literature from the user and
+organisational perspectives. Technol. Forecast. Soc. Change 2018 ,136, 285–297. [CrossRef]
+6. Chou, C.Y.; Chang, E.J.; Li, H.T.; Wu, A.Y. Low-complexity privacy-preserving compressive analysis using subspace-based
+dictionary for ECG telemonitoring system. IEEE Trans. Biomed. Circuits Syst. 2018 ,12, 801–811.
+7. Picariello, F.; Iadarola, G.; Balestrieri, E.; Tudosa, I.; De Vito, L. A novel compressive sampling method for ECG wearable
+measurement systems. Measurement 2021 ,167, 108259. [CrossRef]
+8. Aziz, A.; Singh, K.; Osamy, W.; Khedr, A.M. Effective algorithm for optimizing compressive sensing in IoT and periodic
+monitoring applications. J. Netw. Comput. Appl. 2019 ,126, 12–28. [CrossRef]
+9. Unde, A.S.; Deepthi, P .P . Design and analysis of compressive sensing-based lightweight encryption scheme for multimedia IoT.
+IEEE Trans. Circuits Syst. II Express Briefs 2019 ,67, 167–171. [CrossRef]
+10. Mei, Y.; Gao, Z.; Wu, Y.; Chen, W.; Zhang, J.; Ng DW, K.; Di Renzo, M. Compressive sensing based joint activity and data detection
+for grant-free massive IoT access. IEEE Trans. Wirel. Commun. 2021 ,21, 1851–1869. [CrossRef]
+11. Al Disi, M.; Djelouat, H.; Kotroni, C.; Politis, E.; Amira, A.; Bensaali, F.; Alinier, G. ECG signal reconstruction on the IoT-gateway
+and efﬁcacy of compressive sensing under real-time constraints. IEEE Access 2018 ,6, 69130–69140. [CrossRef]
+12. Rani, M.; Dhok, S.B.; Deshmukh, R.B. A systematic review of compressive sensing: Concepts, implementations and applications.
+IEEE Access 2018 ,6, 4875–4894. [CrossRef]
+13. Mishra, I.; Jain, S. Soft computing based compressive sensing techniques in signal processing: A comprehensive review. J. Intell.
+Syst. 2021 ,30, 312–326. [CrossRef]
+14. Compressed Sensing-Or: The equation Ax=b, Revisited. Available online: https://wordpress.com/ (accessed on 5 March 2022).
+15. Eldar, Y.C.; Kutyniok, G. (Eds.) Compressed Sensing: Theory and Applications ; Cambridge University Press: Cambridge, UK, 2012.
+16. Rivenson, Y.; Stern, A.; Javidi, B. Overview of compressive sensing techniques applied in holography. Appl. Opt. 2013 ,52,
+A423–A432. [CrossRef]
+17. Nahar, P .C.; Kolte, M.T. An introduction to compressive sensing and its applications. Int. J. Sci. Res. Publ. 2014 ,4, 2250–3153.
+18. Optimization Algorithms for Compressed Sensing. Available online: https://www.wisc.edu/ (accessed on 15 February 2022).
+19. Divekar, A. Theory and Applications of Compressive Sensing. Ph.D. Thesis, Purdue University, West Lafayette, IN, USA, 2010.
+20. Stankovi´ c, L.; Sejdi´ c, E.; Stankovi´ c, S.; Dakovi´ c, M.; Orovi´ c, I. A tutorial on sparse signal reconstruction and its applications in
+signal processing. Circuits Syst. Signal Processing 2019 ,38, 1206–1263. [CrossRef]
+21. Zhang, Y. On Theory of Compressive Sensing via L_1-Minimization: Simple Derivations and Extensions; 2008. Available online:
+https://link.springer.com/article/10.1007/s40305-013-0010-2 (accessed on 12 April 2022).
+22. Baraniuk, R.G. Compressive sensing [lecture notes]. IEEE Signal Processing Mag. 2007 ,24, 118–121. [CrossRef]
+23. Cand ès, E.J.; Wakin, M.B. An Introduction to Compressive Sampling. IEEE Signal Process. Mag. 2008 ,25, 21–30. [CrossRef]
+24. Foucart, S.; Holger, R. An invitation to compressive sensing. In A Mathematical Introduction to Compressive Sensing ; Birkhäuser:
+New York, NY, USA, 2013; pp. 1–39.
+25. Donoho, D.L. Compressed sensing. IEEE Trans. Inf. Theory 2006 ,52, 1289–1306. [CrossRef]
+26. Li, S.; Da Xu, L.; Wang, X. A continuous biomedical signal acquisition system based on compressed sensing in body sensor
+networks. IEEE Trans. Ind. Inform. 2013 ,9, 1764–1771. [CrossRef]
+27. Bortolotti, D.; Mangia, M.; Bartolini, A.; Rovatti, R.; Setti, G.; Benini, L. Energy-aware bio-signal compressed sensing reconstruction
+on the WBSN-gateway. IEEE Trans. Emerg. Top. Comput. 2016 ,6, 370–381. [CrossRef]
+28. Gogna, A.; Majumdar, A.; Ward, R. Semi-supervised stacked label consistent autoencoder for reconstruction and analysis of
+biomedical signals. IEEE Trans. Biomed. Eng. 2016 ,64, 2196–2205. [CrossRef]
+
+Appl. Sci. 2022 ,12, 8368 30 of 37
+29. Braojos, R.; Mamaghanian, H.; Dias, A.; Ansaloni, G.; Atienza, D.; Rinc ón, F.J.; Murali, S. Ultra-low power design of wearable
+cardiac monitoring systems. In Proceedings of the 2014 51st ACM/EDAC/IEEE Design Automation Conference (DAC), San
+Francisco, CA, USA, 1–5 June 2014; pp. 1–6.
+30. Van Helleputte, N.; Tomasik, J.M.; Galjan, W.; Mora-Sanchez, A.; Schroeder, D.; Krautschneider, W.H.; Puers, R. A ﬂexible
+system-on-chip (SoC) for biomedical signal acquisition and processing. Sens. Actuators A Phys. 2008 ,142, 361–368. [CrossRef]
+31. Mamaghanian, H.; Khaled, N.; Atienza, D.; Vandergheynst, P . Compressed sensing for real-time energy-efﬁcient ECG compression
+on wireless body sensor nodes. IEEE Trans. Biomed. Eng. 2011 ,58, 2456–2466. [CrossRef] [PubMed]
+32. Egger, M.; Ley, M.; Hanke, S. Emotion recognition from physiological signal analysis: A review. Electron. Notes Theor. Comput. Sci.
+2019 ,343, 35–55. [CrossRef]
+33. Dixon, A.M.; Allstot, E.G.; Gangopadhyay, D.; Allstot, D.J. Compressed sensing system considerations for ECG and EMG wireless
+biosensors. IEEE Trans. Biomed. Circuits Syst. 2012 ,6, 156–166. [CrossRef]
+34. Fornasier, M.; Holger, R. Compressive Sensing. Handb. Math. Methods Imaging 2015 ,1, 187–229.
+35. Ji, S.; Xue, Y.; Carin, L. Bayesian compressive sensing. IEEE Trans. Signal Processing 2008 ,56, 2346–2356. [CrossRef]
+36. Cand ès, E.J.; Romberg, J.; Tao, T. Robust uncertainty principles: Exact signal reconstruction from highly incomplete frequency
+information. IEEE Trans. Inf. Theory 2006 ,52, 489–509. [CrossRef]
+37. Candes, E.; Romberg, J. l1-Magic: Recovery of Sparse Signals via Convex Programming. 2005. Available online: https:
+//www.acm.caltech.edu/l1magic/downloads/l1magic.pdf (accessed on 14 March 2022).
+38. Cand ès, E.J.; Recht, B. Exact matrix completion via convex optimization. Found. Comput. Math. 2009 ,9, 717–772. [CrossRef]
+39. Candes, E.J.; Wakin, M.B.; Boyd, S.P . Enhancing sparsity by reweighted ℓ1 minimization. J. Fourier Anal. Appl. 2008 ,14, 877–905.
+[CrossRef]
+40. Candes, E.J.; Romberg, J.K.; Tao, T. Stable signal recovery from incomplete and inaccurate measurements. Commun. Pure Appl.
+Math. A J. Issued by Courant Inst. Math. Sci. 2006 ,59, 1207–1223. [CrossRef]
+41. Nguyen, T.L.; Shin, Y. Deterministic sensing matrices in compressive sensing: A survey. Sci. World J. 2013 ,2013 , 192795. [CrossRef]
+[PubMed]
+42. Abo-Zahhad, M.M.; Hussein, A.I.; Mohamed, A.M. Compressive sensing algorithms for signal processing applications: A survey.
+Int. J. Commun. Netw. Syst. Sci. 2015 ,8, 197.
+43. Qaisar, S.; Bilal, R.M.; Iqbal, W.; Naureen, M.; Lee, S. Compressive sensing: From theory to applications, a survey. J. Commun.
+Netw. 2013 ,15, 443–456. [CrossRef]
+44. Jie, Y.; Guo, C.; Li, M.; Feng, B. Construction of compressed sensing matrices for signal processing. Multimed. Tools Appl. 2018 ,77,
+30551–30574. [CrossRef]
+45. Selesnick, I. Introduction to Sparsity in Signal Processing ; Polytechnic Institute of New York University: New York, NY, USA, 2012;
+Available online: http://cnx.org/content/m43545/1.3/ (accessed on 23 April 2022).
+46. Gao, Y.; Peng, J.; Yue, S.; Zhao, Y. On the null space property of-minimization for in compressed sensing. J. Funct. Spaces 2015 ,
+2015 , 579853.
+47. Candes, E.J. The restricted isometry property and its implications for compressed sensing. Comptes Rendus Math. 2008 ,346,
+589–592. [CrossRef]
+48. Candes, E.; Romberg, J. Sparsity and incoherence in compressive sampling. Inverse Probl. 2007 ,23, 969. [CrossRef]
+49. Canh, T.N.; Jeon, B. Restricted structural random matrix for compressive sensing. Signal Processing Image Commun. 2021 ,
+90, 116017. [CrossRef]
+50. Horn, R.A.; Johnson, C.R. Matrix Analysis ; Cambridge University Press: Cambridge, UK, 2012.
+51. Rauhut, H. Compressive sensing and structured random matrices. Theor. Found. Numer. Methods Sparse Recovery 2010 ,9, 92.
+52. Parkale, Y.V .; Nalbalwar, S.L. Sensing Matrices in Compressed Sensing. In Computing in Engineering and Technology ; Springer:
+Singapore, 2020; pp. 113–123.
+53. Arjoune, Y.; Kaabouch, N.; El Ghazi, H.; Tamtaoui, A. A performance comparison of measurement matrices in compressive
+sensing. Int. J. Commun. Syst. 2018 ,31, e3576. [CrossRef]
+54. Stankovi´ c, S.; Ioana, C.; Li, X.; Papic, V . Algorithms for compressive sensing signal reconstruction with applications. Math. Probl.
+Eng. 2016 ,2016 , 8376531. [CrossRef]
+55. Carrillo, R.E.; Ramirez, A.B.; Arce, G.R.; Barner, K.E.; Sadler, B.M. Robust compressive sensing of sparse signals: A review.
+EURASIP J. Adv. Signal Processing 2016 ,2016 , 108. [CrossRef]
+56. Orovi´ c, I.; Leki´ c, N.; Beko, M.; Stankovi´ c, S. An analog hardware solution for compressive sensing reconstruction using gradient-
+based method. EURASIP J. Adv. Signal Processing 2019 ,2019 , 61. [CrossRef]
+57. Orovi´ c, I.; Papi´ c, V .; Ioana, C.; Li, X.; Stankovi´ c, S. Compressive sensing in signal processing: Algorithms and transform domain
+formulations. Math. Probl. Eng. 2016 ,2016 , 7616393. [CrossRef]
+58. Liquan, Z.; Ke, M.; Yanfei, J. Improved generalized sparsity adaptive matching pursuit algorithm based on compressive sensing.
+J. Electr. Comput. Eng. 2020 ,2020 , 2782149. [CrossRef]
+59. Baraniuk, R.; Davenport, M.A.; Duarte, M.F.; Hegde, C. An Introduction to Compressive Sensing. 2014. Available online:
+https://scholarship.rice.edu/bitstream/handle/1911/112302/col11133-FINAL.pdf?sequence=1 (accessed on 27 May 2022).
+60. Pope, G. Compressive sensing: A Summary of Reconstruction Algorithms. Master’s Thesis, ETH, Swiss Federal Institute of
+Technology Zurich, Department of Computer Science, Zürich, Switzerland, 2009.
+
+Appl. Sci. 2022 ,12, 8368 31 of 37
+61. Pilastri, A.L.; Tavares JM, R. Reconstruction algorithms in compressive sensing: An overview. In Proceedings of the 11th Edition
+of the Doctoral Symposium in Informatics Engineering (DSIE-16), Porto, Portugal, 2 February 2016.
+62. Meenakshi, S.B. A survey of compressive sensing based greedy pursuit reconstruction algorithms. Int. J. Image Graph. Signal
+Processing 2015 ,7, 1–10.
+63. Howard, S.D.; Calderbank, A.R.; Searle, S.J. A fast reconstruction algorithm for deterministic compressive sensing using second
+order Reed-Muller codes. In Proceedings of the 2008 42nd Annual Conference on Information Sciences and Systems, Princeton,
+NJ, USA, 19–21 March 2008; pp. 11–15.
+64. Bregman Method—Wikipedia. Available online: https://en.wikipedia.org/wiki/Bregman_method (accessed on 18 May 2022).
+65. Manchanda, R.; Sharma, K. A Review of Reconstruction Algorithms in Compressive Sensing. In Proceedings of the 2020
+International Conference on Advances in Computing, Communication & Materials (ICACCM), Dehradun, India, 21–22 August
+2020; pp. 322–325.
+66. Shen, Y.; Li, J.; Zhu, Z.; Cao, W.; Song, Y. Image reconstruction algorithm from compressed sensing measurements by dictionary
+learning. Neurocomputing 2015 ,151, 1153–1162. [CrossRef]
+67. Hu, L.; Zhou, J.; Shi, Z.; Fu, Q. A fast and accurate reconstruction algorithm for compressed sensing of complex sinusoids. IEEE
+Trans. Signal Processing 2013 ,61, 5744–5754. [CrossRef]
+68. Cormode, G.; Muthukrishnan, S. Combinatorial algorithms for compressed sensing. In International Colloquium on Structural
+Information and Communication Complexity ; Springer: Berlin/Heidelberg, Germany, 2006; pp. 280–294.
+69. Pant, J.K.; Lu, W.S.; Antoniou, A. New Improved Algorithms for Compressive Sensing Based on ℓp Norm. IEEE Trans. Circuits
+Syst. II Express Briefs 2014 ,61, 198–202. [CrossRef]
+70. Stankovi´ c, S.; Orovi´ c, I.; Amin, M. L-statistics based modiﬁcation of reconstruction algorithms for compressive sensing in the
+presence of impulse noise. Signal Processing 2013 ,93, 2927–2931. [CrossRef]
+71. Li, L.; Fang, Y.; Liu, L.; Peng, H.; Kurths, J.; Yang, Y. Overview of compressed sensing: Sensing model, reconstruction algorithm,
+and its applications. Appl. Sci. 2020 ,10, 5909. [CrossRef]
+72. Chen, S.; Donoho, D. Basis pursuit. In Proceedings of the 1994 28th Asilomar Conference on Signals, Systems and Computers,
+Paciﬁc Grove, CA, USA, 31 October–2 November 1994; Volume 1, pp. 41–44.
+73. Van Den Berg, E.; Friedlander, M.P . Probing the Pareto frontier for basis pursuit solutions. SIAM J. Sci. Comput. 2009 ,31, 890–912.
+[CrossRef]
+74. Rakotomamonjy, A. Algorithms for multiple basis pursuit denoising. In Proceedings of the SPARS’09-Signal Processing with
+Adaptive Sparse Structured Representations, St. Malo, France, 6–9 April 2009.
+75. Hale, E.T.; Yin, W.; Zhang, Y. Fixed-point continuation for ℓ1-Minimization: Methodology and convergence. SIAM J. Optim. 2008 ,
+19, 1107–1130. [CrossRef]
+76. Lee, H.; Battle, A.; Raina, R.; Ng, A. Efﬁcient sparse coding algorithms. In Advances in Neural Information Processing Systems 19 ;
+MIT Press: Cambridge, MA, USA, 2006.
+77. Yang, J.; Peng, Y.; Xu, W.; Dai, Q. Ways to sparse representation: An overview. Sci. China Ser. F Inf. Sci. 2009 ,52, 695–703.
+[CrossRef]
+78. Vince, A. A framework for the greedy algorithm. Discret. Appl. Math. 2002 ,121, 247–260. [CrossRef]
+79. Dilworth, S.J.; Kalton, N.J.; Kutzarova, D.; Temlyakov, V .N. The Thresholding Greedy Algorithm, Greedy Bases and Duality ; South
+Carolina University Columbia Dept of Mathematics: Columbia, SC, USA, 2001.
+80. Wang, D.; Han, Z. Basics for sublinear algorithms. In Sublinear Algorithms for Big Data Applications ; Springer: Cham, Switzerland,
+2015; pp. 9–21.
+81. Burer, S.; Letchford, A.N. Non-convex mixed-integer nonlinear programming: A survey. Surv. Oper. Res. Manag. Sci. 2012 ,17,
+97–106. [CrossRef]
+82. Bush, J. Bregman Algorithms. Bachelor’s Thesis, University of California, Santa Barbara, CA, USA, 2011.
+83. Yin, W.; Osher, S.; Goldfarb, D.; Darbon, J. Bregman iterative algorithms for ℓ1-Minimizationwith applications to compressed
+sensing. SIAM J. Imaging Sci. 2008 ,1, 143–168. [CrossRef]
+84. Khosravy, M.; Gupta, N.; Patel, N.; Duque, C.A. Recovery in compressive sensing: A review. Compressive Sens. Healthc. 2020 ,
+25–42. Available online: https://www.sciencedirect.com/science/article/pii/B9780128212479000202 (accessed on 5 March 2022).
+85. Movahed, A.; Panahi, A.; Durisi, G. A robust RFPI-based 1-bit compressive sensing reconstruction algorithm. In Proceedings of
+the 2012 IEEE Information Theory Workshop, Lausanne, Switzerland, 3–7 September 2012; pp. 567–571.
+86. Maleki, A.; Donoho, D.L. Optimally tuned iterative reconstruction algorithms for compressed sensing. IEEE J. Sel. Top. Signal
+Processing 2010 ,4, 330–341. [CrossRef]
+87. Marques, E.C.; Maciel, N.; Naviner, L.; Cai, H.; Yang, J. A review of sparse recovery algorithms. IEEE Access 2018 ,7, 1300–1322.
+[CrossRef]
+88. Draganic, A.; Orovic, I.; Stankovic, S. On some common compressive sensing recovery algorithms and applications-Review paper.
+arXiv 2017 , arXiv:1705.05216.
+89. Bazzi, A.; Slock, D.T.; Meilhac, L.; Panneerselvan, S. A comparative study of sparse recovery and compressed sensing algorithms
+with application to AoA estimation. In Proceedings of the 2016 IEEE 17th International Workshop on Signal Processing Advances
+in Wireless Communications (SPAWC), Edinburgh, UK, 3–6 July 2016; pp. 1–5.
+
+Appl. Sci. 2022 ,12, 8368 32 of 37
+90. Kumar, R.; Kumar, A.; Pandey, R.K. Pandey. Beta wavelet based ECG signal compression using lossless encoding with modiﬁed
+thresholding. Comput. Electr. Eng. 2013 ,39, 130–140. [CrossRef]
+91. DeVore, R.A. Deterministic constructions of compressed sensing matrices. J. Complex. 2007 ,23, 918–925. [CrossRef]
+92. Forbes, A.D. Classiﬁcation-algorithm evaluation: Five performance measures based on confusion matrices. J. Clin. Monit. 1995 ,
+11, 189–206. [CrossRef]
+93. Tharwat, A. Classiﬁcation assessment methods. Appl. Comput. Inform. 2020 ,17, 168–192. [CrossRef]
+94. Zhuang, X.; Engel, B.A.; Xiong, X.; Johannsen, C.J. Analysis of classiﬁcation results of remotely sensed data and evaluation of
+classiﬁcation algorithms. Photogramm. Eng. Remote Sens. 1995 ,61, 427–432.
+95. Smits, P .C.; Dellepiane, S.G.; Schowengerdt, R.A. Quality assessment of image classiﬁcation algorithms for land-cover mapping:
+A review and a proposal for a cost-based approach. Int. J. Remote Sens. 1999 ,20, 1461–1486. [CrossRef]
+96. Hussain, J.; Lalmuanawma, S. Feature analysis, evaluation and comparisons of classiﬁcation algorithms based on noisy intrusion
+dataset. Procedia Comput. Sci. 2016 ,92, 188–198. [CrossRef]
+97. Wu, D.; Zhu, W.P .; Swamy, M.N.S. A compressive sensing method for noise reduction of speech and audio signals. In Proceedings
+of the 2011 IEEE 54th International Midwest Symposium on Circuits and Systems (MWSCAS), Seoul, Korea, 7–10 August 2011;
+pp. 1–4.
+98. Gemmeke, J.F.; Van Hamme, H.; Cranen, B.; Boves, L. Compressive sensing for missing data imputation in noise robust speech
+recognition. IEEE J. Sel. Top. Signal Processing 2010 ,4, 272–287. [CrossRef]
+99. Stankovi´ c, S.; Orovi´ c, I. An approach to 2D signals recovering in compressive sensing context. Circuits Syst. Signal Processing 2017 ,
+36, 1700–1713. [CrossRef]
+100. Bernard, C.; Ioana, C.; Orovic, I.; Stankovic, S. Analysis of underwater signals with nonlinear time-frequency structures using
+warping-based compressive sensing algorithm. In Proceedings of the OCEANS 2015-MTS/IEEE Washington, Washington, DC,
+USA, 19–22 October 2015; pp. 1–7.
+101. Zhou, S.; Chen, Z.; Zhong, Q.; Li, H. Block compressed sampling of image signals by saliency based adaptive partitioning.
+Multimed. Tools Appl. 2019 ,78, 537–553. [CrossRef]
+102. Eslahi, N.; Aghagolzadeh, A. Compressive sensing image restoration using adaptive curvelet thresholding and nonlocal sparse
+regularization. IEEE Trans. Image Processing 2016 ,25, 3126–3140. [CrossRef] [PubMed]
+103. Medenica, M.; Zukovic, S.; Draganic, A.; Orovic, I.; Stankovic, S. Comparison of the algorithms for CS image reconstruction. ETF
+J. Electr. Eng. 2014 ,20, 29–39.
+104. Li, R.; He, W.; Liu, Z.; Li, Y.; Fu, Z. Saliency-based adaptive compressive sampling of images using measurement contrast.
+Multimed. Tools Appl. 2018 ,77, 12139–12156. [CrossRef]
+105. Costanzo, S.; Rocha, Á.; Migliore, M.D. Compressed sensing: Applications in radar and communications. Sci. World J. 2016 ,2016 ,
+5407415. [CrossRef]
+106. Potter, L.C.; Ertin, E.; Parker, J.T.; Cetin, M. Sparsity and compressed sensing in radar imaging. Proc. IEEE 2010 ,98, 1006–1020.
+[CrossRef]
+107. Ender, J.H.G. On compressive sensing applied to radar. Signal Processing 2010 ,90, 1402–1414. [CrossRef]
+108. Qiao, L.; Chen, S.; Tan, X. Sparsity preserving projections with applications to face recognition. Pattern Recognit. 2010 ,43, 331–341.
+[CrossRef]
+109. Bhateja, A.K.; Sharma, S.; Chaudhury, S.; Agrawal, N. Iris recognition based on sparse representation and k-nearest subspace
+with genetic algorithm. Pattern Recognit. Lett. 2016 ,73, 13–18. [CrossRef]
+110. Akl, A.; Feng, C.; Valaee, S. A novel accelerometer-based gesture recognition system. IEEE Trans. Signal Processing 2011 ,59,
+6197–6205. [CrossRef]
+111. Wright, J.; Ma, Y.; Mairal, J.; Sapiro, G.; Huang, T.S.; Yan, S. Sparse representation for computer vision and pattern recognition.
+Proc. IEEE 2010 ,98, 1031–1044. [CrossRef]
+112. Veeraraghavan, A.; Reddy, D.; Raskar, R. Coded strobing photography: Compressive sensing of high speed periodic videos. IEEE
+Trans. Pattern Anal. Mach. Intell. 2010 ,33, 671–686. [CrossRef]
+113. Edgar, M.P .; Sun, M.J.; Gibson, G.M.; Spalding, G.C.; Phillips, D.B.; Padgett, M.J. Real-time 3D video utilizing a compressed
+sensing time-of-ﬂight single-pixel camera. In Optical Trapping and Optical Micromanipulation XIII ; SPIE: Bellingham, DC, USA,
+2016; Volume 9922, pp. 171–178.
+114. Torruella, P .; Arenal, R.; De La Peña, F.; Saghi, Z.; Yedra, L.; Eljarrat, A.; Estrad é, S. 3D visualization of the iron oxidation state in
+FeO/Fe 3O4core–shell nano cubes from electron energy loss tomography. Nano Lett. 2016 ,16, 5068–5073. [CrossRef]
+115. Zhang, W.; Li, X.; Liu, F.; Acar, E.; Rutenbar, R.A.; Blanton, R.D. Virtual probe: A statistical framework for low-cost silicon
+characterization of nanoscale integrated circuits. IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst. 2011 ,30, 1814–1827.
+[CrossRef]
+116. Liao, C.; Tao, J.; Zeng, X.; Su, Y.; Zhou, D.; Li, X. Efﬁcient spatial variation modeling of nanoscale integrated circuits via hidden
+Markov tree. IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst. 2015 ,35, 971–984. [CrossRef]
+117. Liu, X.; Zhu, H.; Zhang, M.; Richardson, A.G.; Lucas, T.H.; Van der Spiegel, J. Design of a low-noise, high power efﬁciency
+neural recording front-end with an integrated real-time compressed sensing unit. In Proceedings of the 2015 IEEE International
+Symposium on Circuits and Systems (ISCAS), Lisbon, Portugal, 24–27 May 2015; pp. 2996–2999.
+
+Appl. Sci. 2022 ,12, 8368 33 of 37
+118. Craven, D.; McGinley, B.; Kilmartin, L.; Glavin, M.; Jones, E. Compressed sensing for bioelectric signals: A review. IEEE J. Biomed.
+Health Inform. 2014 ,19, 529–540. [CrossRef]
+119. Kowsalya, G.; Christinal, H.; Chandy, D.A.; Jebasingh, S.; Bajaj, C. Analysis of The impact of Measurement Matrices in
+Compressive Sensing for Medical Images. Adv. Math. Sci. J. 2020 ,9, 591–600. [CrossRef]
+120. Amir, A.; Zuk, O. Bacterial community reconstruction using compressed sensing. J. Comput. Biol. 2011 ,18, 1723–1741. [CrossRef]
+121. Tang, W.; Cao, H.; Duan, J.; Wang, Y.P . A compressed sensing based approach for subtyping of leukemia from gene expression
+data. J. Bioinform. Comput. Biol. 2011 ,9, 631–645. [CrossRef]
+122. Dai, W.; Sheikh, M.A.; Milenkovic, O.; Baraniuk, R.G. Compressive sensing DNA microarrays. EURASIP J. Bioinform. Syst. Biol.
+2008 ,2009 , 162824. [CrossRef]
+123. Shukla, A.; Majumdar, A. Row-sparse blind compressed sensing for reconstructing multi-channel EEG signals. Biomed. Signal
+Processing Control 2015 ,18, 174–178. [CrossRef]
+124. Davies, A.; Alwyn, S. ECG Basics. In Starting to Read ECGs ; Springer: London, UK, 2014; pp. 19–33.
+125. Sampson, M.; McGrath, A. Understanding the ECG Part 2: ECG basics. Br. J. Card. Nurs. 2015 ,10, 588–594. [CrossRef]
+126. Stroobandt, R.X.; Barold, S.S.; Sinnaeve, A.F. Serge Barold, and Alfons F. Sinnaeve. ECG from Basics to Essentials: Step by Step ; John
+Wiley & Sons: Hoboken, NJ, USA, 2016.
+127. Mozos, I.; Stoian, D. Signal-averaged ECG: Basics to current issues. In Interpreting Cardiac Electrograms-From Skin to Endocardium ;
+IntechOpen: London, UK, 2017.
+128. Chodankar, N.N.; Ohn, M.H.; Dsouza, U.J.A. Basics of electrocardiogram (ECG) and its application in diagnosis of heart ailments:
+An educational series. Borneo J. Med. Sci. BJMS 2018 ,12, 3.
+129. Elbaih, A.H.; Alkhalaf, M.M. Assessment of tachyarrhythmias–ECG basics and common pitfalls in diagnosis. South Asian J. Emerg.
+Med. 2020 ,3, 31–41. [CrossRef]
+130. Jones, S.A. ECG Notes: Interpretation and Management Guide ; FA Davis: Philadelphia, PA, USA, 2021.
+131. ECG Timeline-History of the Electrocardiogram. Available online: https://ecglibrary.com/ecghome.php (accessed on
+18 April 2022).
+132. Medicine & Health: History of the ECG Machine. Available online: https://zaeer.blogspot.com/ (accessed on 21 April 2022).
+133. Jin, H.; Lyon, A.R.; Akar, F.G. Arrhythmia mechanisms in the failing heart. Pacing Clin. Electrophysiol. 2008 ,31, 1048–1056.
+[CrossRef]
+134. Sung, R.J.; Michael, R.L. Fundamental Approaches to the Management of Cardiac Arrhythmias ; Springer Science & Business Media:
+Berlin/Heidelberg, Germany, 2000.
+135. Shinya, Y.; Kawai, M.; Niwa, F.; Myowa-Yamakoshi, M. Associations between respiratory arrhythmia and fundamental frequency
+of spontaneous crying in preterm and term infants at term-equivalent age. Dev. Psychobiol. 2016 ,58, 724–733. [CrossRef] [PubMed]
+136. Nattel, S.; Burstein, B.; Dobrev, D. Atrial remodeling and atrial ﬁbrillation: Mechanisms and implications. Circ. Arrhythmia
+Electrophysiol. 2008 ,1, 62–73. [CrossRef]
+137. LaRosa, A.R.; Pusateri, A.M.; Althouse, A.D.; Mathier, A.S.; Essien, U.R.; Magnani, J.W. Mind the gap: Deﬁcits in fundamental
+disease-speciﬁc knowledge in atrial ﬁbrillation. Int. J. Cardiol. 2019 ,292, 272–276. [CrossRef] [PubMed]
+138. Somani, S.; Russak, A.J.; Richter, F.; Zhao, S.; Vaid, A.; Chaudhry, F.; Glicksberg, B.S. Deep learning and the electrocardiogram:
+Review of the current state-of-the-art. EP Eur. 2021 ,23, 1179–1191. [CrossRef] [PubMed]
+139. Grün, D.; Rudolph, F.; Gumpfer, N.; Hannig, J.; Elsner, L.K.; von Jeinsen, B.; Keller, T. Identifying heart failure in ECG data with
+artiﬁcial intelligence—A meta-analysis. Front. Digit. Health 2021 ,2, 584555. [CrossRef] [PubMed]
+140. Dinakarrao, S.M.P .; Jantsch, A.; Shaﬁque, M. Computer-aided arrhythmia diagnosis with bio-signal processing: A survey of
+trends and techniques. ACM Comput. Surv. CSUR 2019 ,52, 1–37. [CrossRef]
+141. Sahoo, S.; Dash, M.; Behera, S.; Sabut, S. Machine learning approach to detect cardiac arrhythmias in ECG signals: A survey. Irbm
+2020 ,41, 185–194. [CrossRef]
+142. Mahdi, M.S.; Hassan, N.F. A proposed lossy image compression based on multiplication table. Kurd. J. Appl. Res. 2017 ,2, 98–102.
+[CrossRef]
+143. Jayasankar, U.; Thirumal, V .; Ponnurangam, D. A survey on data compression techniques: From the perspective of data quality,
+coding schemes, data type and applications. J. King Saud Univ. Comput. Inf. Sci. 2021 ,33, 119–140. [CrossRef]
+144. Elgendi, M.; Mohamed, A.; Ward, R. Efﬁcient ECG compression and QRS detection for e-health applications. Sci. Rep. 2017 ,7, 459.
+[CrossRef]
+145. Xu, G. IoT-assisted ECG monitoring framework with secure data transmission for health care applications. IEEE Access 2020 ,8,
+74586–74594. [CrossRef]
+146. Ramesh, G.P .; Kumar, N.M. Design of RZF antenna for ECG monitoring using IoT. Multimed. Tools Appl. 2020 ,79, 4011–4026.
+[CrossRef]
+147. Wu, T.; Redout é, J.M.; Yuce, M. A wearable, low-power, real-time ECG monitor for smart t-shirt and IoT healthcare applications.
+InAdvances in Body Area Networks I ; Springer: Cham, Switzerland, 2019; pp. 165–173.
+148. Gia, T.N.; Jiang, M.; Rahmani, A.M.; Westerlund, T.; Liljeberg, P .; Tenhunen, H. Fog computing in healthcare internet of
+things: A case study on ecg feature extraction. In Proceedings of the 2015 IEEE International Conference on Computer
+and Information Technology; Ubiquitous Computing and Communications; Dependable, Autonomic and Secure Computing;
+Pervasive Intelligence and Computing, Liverpool, UK, 26–28 October 2015; pp. 356–363.
+
+Appl. Sci. 2022 ,12, 8368 34 of 37
+149. Deshpande, U.U.; Kulkarni, M.A. Iot based real time ecg monitoring system using cypress wiced. Int. J. Adv. Res. Electr. Electron.
+Instrum. Eng. 2017 ,6. [CrossRef]
+150. Qin, Y.; Sheng, Q.Z.; Falkner, N.J.; Dustdar, S.; Wang, H.; Vasilakos, A.V . When things matter: A survey on data-centric internet of
+things. J. Netw. Comput. Appl. 2016 ,64, 137–153. [CrossRef]
+151. Chen, S.; Xu, H.; Liu, D.; Hu, B.; Wang, H. A vision of IoT: Applications, challenges, and opportunities with china perspective.
+IEEE Internet Things J. 2014 ,1, 349–359. [CrossRef]
+152. Lee, G.M.; Park, J. The IoT—Concept and Problem Statement. In IETF Standard Draft-Lee-iot-Problem-Statement-05. 2012.
+Available online: https://hal.archives-ouvertes.fr/hal-00634616 (accessed on 28 April 2022).
+153. Stankovic, J.A. Research directions for the internet of things. IEEE Internet Things J. 2014 ,1, 3–9. [CrossRef]
+154. Firouzi, F.; Farahani, B.; Weinberger, M.; DePace, G.; Aliee, F.S. IoT fundamentals: Deﬁnitions, architectures, challenges, and
+promises. In Intelligent Internet of Things ; Springer: Cham, Switzerland, 2020; pp. 3–50.
+155. Yang, Z.; Zhou, Q.; Lei, L.; Zheng, K.; Xiang, W. An IoT-cloud based wearable ECG monitoring system for smart healthcare. J.
+Med. Syst. 2016 ,40, 286. [CrossRef]
+156. Satija, U.; Ramkumar, B.; Manikandan, M.S. Real-time signal quality-aware ECG telemetry system for IoT-based health care
+monitoring. IEEE Internet Things J. 2017 ,4, 815–823. [CrossRef]
+157. Devi, R.L.; Kalaivani, V . Machine learning and IoT-based cardiac arrhythmia diagnosis using statistical and dynamic features of
+ECG. J. Supercomput. 2020 ,76, 6533–6544. [CrossRef]
+158. Zhao, Y.; Cheng, J.; Zhang, P .; Peng, X. ECG classiﬁcation using deep CNN improved by wavelet transform. Comput. Mater.
+Contin. 2020 ,64, 1615–1628. [CrossRef]
+159. Zhai, X.; Tin, C. Automated ECG classiﬁcation using dual heartbeat coupling based on convolutional neural network. IEEE Access
+2018 ,6, 27465–27472. [CrossRef]
+160. Li, Y.; Pang, Y.; Wang, J.; Li, X. Patient-speciﬁc ECG classiﬁcation by deeper CNN from generic to dedicated. Neurocomputing 2018 ,
+314, 336–346. [CrossRef]
+161. Ebrahimi, Z.; Loni, M.; Daneshtalab, M.; Gharehbaghi, A. A review on deep learning methods for ECG arrhythmia classiﬁcation.
+Expert Syst. Appl. X 2020 ,7, 100033. [CrossRef]
+162. Ji, Y.; Zhang, S.; Xiao, W. Electrocardiogram classiﬁcation based on faster regions with convolutional neural network. Sensors
+2019 ,19, 2558. [CrossRef]
+163. Al Rahhal, M.M.; Bazi, Y.; Al Zuair, M.; Othman, E.; BenJdira, B. Convolutional neural networks for electrocardiogram classiﬁca-
+tion. J. Med. Biol. Eng. 2018 ,38, 1014–1025. [CrossRef]
+164. Liu, X.; Wang, H.; Li, Z.; Qin, L. Deep learning in ECG diagnosis: A review. Knowl. Based Syst. 2021 ,227, 107187. [CrossRef]
+165. LeCun, Y.; Bengio, Y. Convolutional networks for images, speech, and time series. Handb. Brain Theory Neural Netw. 1995 ,
+3361 , 1995.
+166. Zemouri, R.; Zerhouni, N.; Racoceanu, D. Deep Learning in the biomedical applications: Recent and future status. Appl. Sci. 2019 ,
+9, 1526. [CrossRef]
+167. Avanzato, R.; Beritelli, F. Automatic ECG diagnosis using convolutional neural network. Electronics 2020 ,9, 951. [CrossRef]
+168. Baloglu, U.B.; Talo, M.; Yildirim, O.; San Tan, R.; Acharya, U.R. Classiﬁcation of myocardial infarction with multi-lead ECG
+signals and deep CNN. Pattern Recognit. Lett. 2019 ,122, 23–30. [CrossRef]
+169. Murat, F.; Yildirim, O.; Talo, M.; Baloglu, U.B.; Demir, Y.; Acharya, U.R. Application of deep learning techniques for heartbeats
+detection using ECG signals-analysis and review. Comput. Biol. Med. 2020 ,120, 103726. [CrossRef] [PubMed]
+170. Hong, S.; Zhou, Y.; Shang, J.; Xiao, C.; Sun, J. Opportunities and challenges of deep learning methods for electrocardiogram data:
+A systematic review. Comput. Biol. Med. 2020 ,122, 103801. [CrossRef] [PubMed]
+171. CNN Architectures: LeNet, AlexNet, VGG, GoogLeNet, ResNet and More-coderz.py. Available online: https://coderzpy.com/
+(accessed on 23 April 2022).
+172. Bhatt, D.; Patel, C.; Talsania, H.; Patel, J.; Vaghela, R.; Pandya, S.; Ghayvat, H. CNN Variants for Computer Vision: History,
+Architecture, Application, Challenges and Future Scope. Electronics 2021 ,10, 2470. [CrossRef]
+173. Ghosh, A.; Suﬁan, A.; Sultana, F.; Chakrabarti, A.; De, D. Fundamental concepts of convolutional neural network. In Recent Trends
+and Advances in Artiﬁcial Intelligence and INTERNET of Things ; Springer: Cham, Switzerland, 2020; pp. 519–567.
+174. Wani, M.A.; Bhat, F.A.; Afzal, S.; Khan, A.I. Basics of supervised deep learning. In Advances in Deep Learning ; Springer: Singapore,
+2020; pp. 13–29.
+175. Thilagavathy, R.; Venkataramani, B. A novel ECG signal compression using wavelet and discrete anamorphic stretch transforms.
+Biomed. Signal Processing Control. 2022 ,71, 102773.
+176. Mohammadi, F.; Sheikhani, A.; Razzazi, F.; Sharif, A.G. Non-invasive localization of the ectopic foci of focal atrial tachycardia by
+using ECG signal based sparse decomposition algorithm. Biomed. Signal Processing Control. 2021 ,70, 103014. [CrossRef]
+177. Firouzeh, F.F.; Rajan, S.; Chinneck, J.W. Maximum feasible subsystem recovery of compressed ecg signals. In Proceedings of
+the 2020 IEEE International Symposium on Medical Measurements and Applications (MeMeA), Bari, Italy, 1 June–1 July 2020;
+pp. 1–6.
+178. Liu, H.; Li, Y.; Zhou, Y.; Jing, X.; Truong, T.K. Joint power line interference suppression and ECG signal recovery in transform
+domains. Biomed. Signal Processing Control 2018 ,44, 58–66. [CrossRef]
+
+Appl. Sci. 2022 ,12, 8368 35 of 37
+179. Jha, C.K.; Kolekar, M.H. Tunable Q-wavelet based ECG data compression with validation using cardiac arrhythmia patterns.
+Biomed. Signal Processing Control 2021 ,66, 102464. [CrossRef]
+180. Tsai, T.H.; Tsai, F.L. Efﬁcient lossless compression scheme for multi-channel ECG signal processing. Biomed. Signal Processing
+Control 2020 ,59, 101879. [CrossRef]
+181. Maalej, A.; Ben-Romdhane, M.; Tlili, M.; Rivet, F.; Dallet, D.; Rebai, C. On the wavelet-based compressibility of continuous-time
+sampled ECG signal for e-health applications. Measurement 2020 ,164, 108031. [CrossRef]
+182. Polania, L.F.; Carrillo, R.E.; Blanco-Velasco, M.; Barner, K.E. On exploiting interbeat correlation in compressive sensing-based
+ECG compression. In Compressive Sensing ; International Society for Optics and Photonics: Bellingham, DC, USA, 2012; Volume
+8365, p. 83650D.
+183. Gurkan, H. Compression of ECG signals using variable-length classifıed vector sets and wavelet transforms. EURASIP J. Adv.
+Signal Processing 2012 ,2012 , 119. [CrossRef]
+184. Tawﬁc, I.; Kayhan, S. Compressed sensing of ECG signal for wireless system with new fast iterative method. Comput. Methods
+Programs Biomed. 2015 ,122, 437–449. [CrossRef]
+185. Melek, M.; Khattab, A. ECG compression using wavelet-based compressed sensing with prior support information. Biomed.
+Signal Processing Control 2021 ,68, 102786. [CrossRef]
+186. Jahanshahi, J.A.; Danyali, H.; Helfroush, M.S. Compressive sensing based the multi-channel ECG reconstruction in wireless body
+sensor networks. Biomed. Signal Processing Control 2020 ,61, 102047. [CrossRef]
+187. Sun, S.; Xing, J.; Zhou, Z.; Wang, W.; Chen, J. Comparative Study of Compressed Sensing for Heart Sound Acquisition in Wireless
+Body Sensor Networks. IEEE Access 2020 ,8, 22483–22492. [CrossRef]
+188. Abhishek, S.; Veni, S. Sparsity enhancing wavelets design for ECG and fetal ECG compression. Biomed. Signal Processing Control
+2022 ,71, 103082. [CrossRef]
+189. Pareschi, F.; Mangia, M.; Bortolotti, D.; Bartolini, A.; Benini, L.; Rovatti, R.; Setti, G. Energy analysis of decoders for rakeness-based
+compressed sensing of ECG signals. IEEE Trans. Biomed. Circuits Syst. 2017 ,11, 1278–1289. [CrossRef]
+190. Zhang, Z.; Wei, S.; Wei, D.; Li, L.; Liu, F.; Liu, C. Comparison of four recovery algorithms used in compressed sensing for ECG
+signal processing. In Proceedings of the 2016 Computing in Cardiology Conference (CinC), Vancouver, BC, Canada, 11–14
+September 2016; pp. 401–404.
+191. Picariello, E.; Balestrieri, E.; Picariello, F.; Rapuano, S.; Tudosa, I.; De Vito, L. A new method for dictionary matrix optimization in
+ECG compressed sensing. In Proceedings of the 2020 IEEE International Symposium on Medical Measurements and Applications
+(MeMeA), Bari, Italy, 1 June–1 July 2020; pp. 1–6.
+192. Liu, R.; Shu, M.; Chen, C. ECG signal denoising and reconstruction based on basis pursuit. Appl. Sci. 2021 ,11, 1591. [CrossRef]
+193. Cheng, Y.C.; Tsai, P .Y. Low-complexity compressed sensing with variable orthogonal multi-matching pursuit and partially known
+support for ECG signals. In Proceedings of the 2015 IEEE International Symposium on Circuits and Systems (ISCAS), Lisbon,
+Portugal, 24–27 May 2015; pp. 994–997.
+194. Yang, Y.; Huang, F.; Long, F.; Tang, Y. Design of an Adaptive ECG Signal Processing System Based on Compressed Sensing. In
+Proceedings of the 2020 5th International Conference on Universal Village (UV), Boston, MA, USA, 24–27 October 2020; pp. 1–5.
+195. Zhou, Y.B.; Chen, J.S. WBAN node sleep strategy and energy conservation method based on data compression. J. Interdiscip.
+Math. 2018 ,21, 1073–1078. [CrossRef]
+196. Cheng, Y.; Ye, Y.; Hou, M.; He, W.; Li, Y.; Deng, X. A fast and robust non-sparse signal recovery algorithm for wearable ECG
+telemonitoring using ADMM-based block sparse Bayesian learning. Sensors 2018 ,18, 2021. [CrossRef]
+197. Zhang, Z.; Liu, X.; Wei, S.; Gan, H.; Liu, F.; Li, Y.; Liu, F. Electrocardiogram reconstruction based on compressed sensing. IEEE
+Access 2019 ,7, 37228–37237. [CrossRef]
+198. Singh, A.; Dandapat, S. Exploiting multi-scale signal information in joint compressed sensing recovery of multi-channel ECG
+signals. Biomed. Signal Processing Control 2016 ,29, 53–66. [CrossRef]
+199. Balouchestani, M.; Raahemifar, K.; Krishnan, S. Low sampling-rate approach for ECG signals with compressed sensing theory.
+In Proceedings of the 2013 ICME International Conference on Complex Medical Engineering, Beijing, China, 25–28 May 2013;
+pp. 70–75.
+200. Liu, S.; Wu, F.Y. Self-training dictionary based approximated ℓ0 norm constraint reconstruction for compressed ECG. Biomed.
+Signal Processing Control 2021 ,68, 102768. [CrossRef]
+201. Pant, J.K.; Krishnan, S. Compressive sensing of electrocardiogram signals by promoting sparsity on the second-order difference
+and by using dictionary learning. IEEE Trans. Biomed. Circuits Syst. 2013 ,8, 293–302. [CrossRef] [PubMed]
+202. Rezaii, T.Y.; Beheshti, S.; Shamsi, M.; Eftekharifar, S. ECG signal compression and denoising via optimum sparsity order selection
+in compressed sensing framework. Biomed. Signal Processing Control 2018 ,41, 161–171. [CrossRef]
+203. Polan ía, L.F.; Plaza, R.I. Compressed sensing ECG using restricted Boltzmann machines. Biomed. Signal Processing Control 2018 ,45,
+237–245. [CrossRef]
+204. Rakshit, M.; Das, S. Electrocardiogram beat type dictionary based compressed sensing for telecardiology application. Biomed.
+Signal Processing Control 2019 ,47, 207–218. [CrossRef]
+205. ˇCerná, D.; Rebollo-Neira, L. Construction of wavelet dictionaries for ECG modeling. MethodsX 2021 ,8, 101314. [CrossRef]
+206. Daponte, P .; De Vito, L.; Iadarola, G.; Picariello, F. ECG Monitoring Based on Dynamic Compressed Sensing of Multi-Lead Signals.
+Sensors 2021 ,21, 7003. [CrossRef]
+
+Appl. Sci. 2022 ,12, 8368 36 of 37
+207. Abo-Zahhad, M.M.; Hussein, A.I.; Mohamed, A.M. Compression of ECG signal based on compressive sensing and the extraction
+of signiﬁcant features. Int. J. Commun. Netw. Syst. Sci. 2015 ,8, 97. [CrossRef]
+208. Šaliga, J.; Andr áš, I.; Dolinsk ý, P .; Michaeli, L.; Kov áˇ c, O.; Kromka, J. ECG compressed sensing method with high compression
+ratio and dynamic model reconstruction. Measurement 2021 ,183, 109803. [CrossRef]
+209. Nasimi, F.; Khayyambashi, M.R.; Movahhedinia, N.; Law, Y.W. Exploiting similar prior knowledge for compressing ECG signals.
+Biomed. Signal Processing Control 2020 ,60, 101960. [CrossRef]
+210. Shinde, A.N.; Nalbalwar, S.L.; Nandgaonkar, A.B. Parametric Analysis on Compressed Sensing Reconstruction Approach for
+Bio-signals. In Proceedings of the 2022 4th International Conference on Smart Systems and Inventive Technology (ICSSIT),
+Tirunelveli, India, 20–22 January 2022; pp. 1813–1819.
+211. Iadarola, G.; Daponte, P .; Picariello, F.; De Vito, L. A dynamic approach for Compressed Sensing of multi–lead ECG signals.
+In Proceedings of the 2020 IEEE International Symposium on Medical Measurements and Applications (MeMeA), Bari, Italy,
+1 June–1 July 2020; pp. 1–6.
+212. Daponte, P .; De Vito, L.; Iadarola, G.; Picariello, F.; Rapuano, S. Deterministic Compressed Sensing of heart sound signals.
+In Proceedings of the 2021 IEEE International Symposium on Medical Measurements and Applications (MeMeA), Lausanne,
+Switzerland, 23–25 June 2021; pp. 1–6.
+213. Zhang, H.; Dong, Z.; Wang, Z.; Guo, L.; Wang, Z. CSNet: A deep learning approach for ECG compressed sensing. Biomed. Signal
+Processing Control 2021 ,70, 103065. [CrossRef]
+214. Zheng, L.; Wang, Z.; Liang, J.; Luo, S.; Tian, S. Effective compression and classiﬁcation of ECG arrhythmia by singular value
+decomposition. Biomed. Eng. Adv. 2021 ,2, 100013. [CrossRef]
+215. Zhang, B.; Zhao, J.; Chen, X.; Wu, J. ECG data compression using a neural network model based on multi-objective optimization.
+PLoS ONE 2017 ,12, e0182500. [CrossRef]
+216. Li, W.; Chu, H.; Huang, B.; Huan, Y.; Zheng, L.; Zou, Z. Enabling on-device classiﬁcation of ECG with compressed learning for
+health IoT. Microelectron. J. 2021 ,115, 105188. [CrossRef]
+217. Zareei, S.; Deng, J.D. Impact of compression ratio and reconstruction methods on ecg classiﬁcation for e-health gadgets: A
+preliminary study. In Proceedings of the Australasian Joint Conference on Artiﬁcial Intelligence, Wellington, New Zealand, 11–14
+December 2018; Springer: Cham, Switzerland, 2018; pp. 85–97.
+218. Singhal, V .; Majumdar, A.; Ward, R.K. Semi-supervised deep blind compressed sensing for analysis and reconstruction of
+biomedical signals from compressive measurements. IEEE Access 2017 ,6, 545–553. [CrossRef]
+219. Li, J.; Si, Y.; Xu, T.; Jiang, S. Deep convolutional neural network based ECG classiﬁcation system using information fusion and
+one-hot encoding techniques. Math. Probl. Eng. 2018 ,2018 , 7354081. [CrossRef]
+220. Mohonta, S.C.; Motin, M.A.; Kumar, D.K. Electrocardiogram based arrhythmia classiﬁcation using wavelet transform with deep
+learning model. Sens. Bio-Sens. Res. 2022 ,37, 100502. [CrossRef]
+221. Jahmunah, V .; Ng EY, K.; San, T.R.; Acharya, U.R. Automated detection of coronary artery disease, myocardial infarction and
+congestive heart failure using GaborCNN model with ECG signals. Comput. Biol. Med. 2021 ,134, 104457. [CrossRef]
+222. Xu, X.; Jeong, S.; Li, J. Interpretation of electrocardiogram (ECG) rhythm by combined CNN and BiLSTM. IEEE Access 2020 ,8,
+125380–125388. [CrossRef]
+223. Liu, Y.; Qin, C.; Liu, J.; Jin, Y.; Li, Z.; Liu, C. An efﬁcient neural network-based method for patient-speciﬁc information involved
+arrhythmia detection. Knowl. Based Syst. 2022 ,250, 109021. [CrossRef]
+224. Alqudah, A.M.; Alqudah, A. Deep learning for single-lead ECG beat arrhythmia-type detection using novel iris spectrogram
+representation. Soft Comput. 2022 ,26, 1123–1139. [CrossRef]
+225. Fang, R.; Lu, C.C.; Chuang, C.T.; Chang, W.H. A visually interpretable detection method combines 3-D ECG with a multi-VGG
+neural network for myocardial infarction identiﬁcation. Comput. Methods Programs Biomed. 2022 ,219, 106762. [CrossRef]
+226. Sellami, A.; Hwang, H. A robust deep convolutional neural network with batch-weighted loss for heartbeat classiﬁcation. Expert
+Syst. Appl. 2019 ,122, 75–84. [CrossRef]
+227. Ullah, A.; Rehman, S.U.; Tu, S.; Mehmood, R.M.; Ehatisham-Ul-Haq, M. A hybrid deep CNN model for abnormal arrhythmia
+detection based on cardiac ECG signal. Sensors 2021 ,21, 951. [CrossRef] [PubMed]
+228. Fira, M.; Costin, H.N.; Gora s,, L. A Study on Dictionary Selection in Compressive Sensing for ECG Signals Compression and
+Classiﬁcation. Biosensors 2022 ,12, 146. [CrossRef]
+229. Cao, W.; Zhang, J. Real-Time Deep Compressed Sensing Reconstruction for Electrocardiogram Signals. In Proceedings of the
+2022 14th International Conference on Machine Learning and Computing (ICMLC), Guangzhou China, 18–21 February 2022; pp.
+490–494.
+230. Chou, C.Y.; Pua, Y.W.; Sun, T.W.; Wu, A.Y. Compressed-domain ECG-Based biometric user identiﬁcation using compressive
+analysis. Sensors 2020 ,20, 3279. [CrossRef]
+231. Da Poian, G.; Rozell, C.J.; Bernardini, R.; Rinaldo, R.; Clifford, G.D. Matched ﬁltering for heart rate estimation on compressive
+sensing ECG measurements. IEEE Trans. Biomed. Eng. 2017 ,65, 1349–1358. [CrossRef]
+232. Hua, J.; Xu, Y.; Tang, J.; Liu, J.; Zhang, J. ECG heartbeat classiﬁcation in compressive domain for wearable devices. J. Syst. Archit.
+2020 ,104, 101687. [CrossRef]
+233. Kerdjidj, O.; Amira, A.; Ghanem, K.; Ramzan, N.; Katsigiannis, S.; Chouireb, F. An FPGA implementation of the matching pursuit
+algorithm for a compressed sensing enabled e-Health monitoring platform. Microprocess. Microsyst. 2019 ,67, 131–139. [CrossRef]
+
+Appl. Sci. 2022 ,12, 8368 37 of 37
+234. Djelouat, H.; Al Disi, M.; Boukhenoufa, I.; Amira, A.; Bensaali, F.; Kotronis, C.; Dimitrakopoulos, G. Real-time ECG monitoring
+using compressive sensing on a heterogeneous multicore edge-device. Microprocess. Microsyst. 2020 ,72, 102839. [CrossRef]
+235. Tseng, Y.H.; Chen, Y.H.; Lu, C.W. Adaptive integration of the compressed algorithm of CS and NPC for the ECG signal compressed
+algorithm in VLSI implementation. Sensors 2017 ,17, 2288. [CrossRef]
+236. Luo, K.; Cai, Z.; Du, K.; Zou, F.; Zhang, X.; Li, J. A digital compressed sensing-based energy-efﬁcient single-spot bluetooth ecg
+node. J. Healthc. Eng. 2018 ,2018 , 2843625. [CrossRef]
+237. Djelouat, H.; Amira, A.; Bensaali, F.; Boukhennoufa, I. Secure compressive sensing for ECG monitoring. Comput. Secur. 2020 ,
+88, 101649. [CrossRef]
+238. Kulkarni, A.; Mohsenin, T. Low overhead architectures for OMP compressive sensing reconstruction algorithm. IEEE Trans.
+Circuits Syst. I Regul. Pap. 2017 ,64, 1468–1480. [CrossRef]
