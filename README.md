@@ -74,23 +74,23 @@ This system adopts a modular RAG architecture design, with the overall process d
 ```mermaid
 flowchart TD
     %% Ingestion Layer
-    A[Raw Documents (.txt/.md/.pdf)] --> B[Preprocessing: Clean + Normalize]
+    A[Raw Documents] --> B[Preprocessing: Clean + Normalize]
     B --> C[Chunking: Token-aware + Overlap]
     C --> D[Chunk Hashing]
 
     %% Indexing Layer
     D --> E[Embedding: SentenceTransformers MiniLM]
     E --> F[Chunk Cache / Hash Store]
-    F --> G[Vector DB: ChromaDB (Persistent)]
+    F --> G[Vector DB: ChromaDB]
 
     %% Retrieval Layer
     H[User Query] --> I[Query Embedding]
-    I --> J[Vector Similarity Search (Top-K)]
+    I --> J[Vector Similarity Search]
     J --> K[Optional Reranking: CrossEncoder]
 
     %% Generation Layer
-    K --> L[Prompt Construction (Context + History + Query)]
-    L --> M[LLM Inference (LiteLLM)]
+    K --> L[Prompt Construction _Context + History + Query]
+    L --> M[LLM Inference ]
     M --> N[Response + Source Attribution]
 
     %% Knowledge Output Layer
