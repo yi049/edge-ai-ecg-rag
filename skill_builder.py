@@ -12,6 +12,10 @@ import argparse
 from datetime import datetime
 from typing import List, Dict, Any, Tuple
 
+CURRENT_DIR = Path(__file__).resolve().parent
+if str(CURRENT_DIR) not in sys.path:
+    sys.path.insert(0, str(CURRENT_DIR))
+
 from dotenv import load_dotenv
 import litellm
 

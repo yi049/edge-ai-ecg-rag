@@ -84,6 +84,15 @@ def load_collection():
         sys.exit(1)
 
 
+_reranker = None
+
+def get_reranker():
+    global _reranker
+    if _reranker is None:
+        print("[INFO] Loading reranker...")
+        _reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+    return _reranker
+
 def retrieve_chunks(query, query_vec, collection, top_k):
 
     where_filter = None
@@ -218,14 +227,6 @@ def single(embed_model, collection, top_k, model, query):
     print("\n" + resp)
     print(format_sources(chunks))
 
-_reranker = None
-
-def get_reranker():
-    global _reranker
-    if _reranker is None:
-        print("[INFO] Loading reranker...")
-        _reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
-    return _reranker
 # ------------------------
 # Main
 # ------------------------
